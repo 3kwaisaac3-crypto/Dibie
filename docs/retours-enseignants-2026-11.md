@@ -59,4 +59,6 @@
 
 ## 5. Essai hors ligne sur un vrai téléphone
 
-Fait par Isaac le 2026-11-27, avec la version de production de cette branche : **concluant**. L'application était servie depuis le PC sur le Wi-Fi local. Sur le téléphone, Chrome Android avait le réglage « Insecure origins treated as secure » activé pour l'adresse du PC : le service worker exige une adresse sécurisée. Après une visite en ligne, le téléphone a été mis en mode avion, et les jeux ont continué à marcher. À refaire en HTTPS réel une fois l'application déployée.
+Fait par Isaac le 2026-11-27, avec la version de production de cette branche : **concluant**. L'application était servie depuis le PC sur le Wi-Fi local. Sur le téléphone, Chrome Android avait le réglage « Insecure origins treated as secure » activé pour l'adresse du PC : le service worker exige une adresse sécurisée. Après une visite en ligne, le téléphone a été mis en mode avion, et les jeux ont continué à marcher.
+
+Refait par Isaac le 2026-11-30 en HTTPS réel, sur l'application déployée (https://dibie.vercel.app), sans aucun réglage de Chrome : **concluant**. C'est la situation des enseignants et des élèves.
