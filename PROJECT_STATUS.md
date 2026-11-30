@@ -32,7 +32,7 @@
 - [x] Dashboard Enseignant (score total et nombre de parties par profil)
 - [ ] Dashboard Parent (texte d'attente seulement, aucune donnée)
 - [x] Dashboard Admin (gestion vocab)
-- [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion ; à refaire en HTTPS réel une fois déployé)
+- [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion) ; refait en HTTPS réel le 2026-11-30 sur https://dibie.vercel.app, sans réglage Chrome : concluant
 - [x] Bilingue Français/Anglais
 - [x] Responsive (mobile/tablette/desktop)
 
@@ -144,7 +144,7 @@ npm run dev
 Utilisez uniquement des données fictives : les profils et les rôles ne sont pas sécurisés.
 
 ### 3. Tests Enseignants (Fin Septembre)
-- Déployer sur Vercel (gratuit)
+- [x] Déployer sur Vercel (gratuit) : fait le 2026-11-30, https://dibie.vercel.app (projet « dibie », équipe Vercel DIBIE, version de `main` au commit 64f79fe)
 - Partager lien avec 40 enseignants
 - Recueillir feedback Google Form
 
