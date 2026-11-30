@@ -31,3 +31,6 @@ dist-ssr
 # Tests de bout en bout (Playwright)
 test-results/
 playwright-report/
+
+# Suivi local des plans (superpowers)
+.superpowers/

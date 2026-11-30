@@ -41,6 +41,10 @@ self.addEventListener('fetch', event => {
   // Ne gérer que les requêtes GET
   if (request.method !== 'GET') return
 
+  // Ne gérer que les requêtes du site : une réponse d'un autre site (Firebase,
+  // Google) n'est jamais mise en cache, elle serait resservie périmée
+  if (new URL(request.url).origin !== self.location.origin) return
+
   // Navigation : network-first avec fallback vers le cache (offline-first).
   // Une nouvelle version en ligne est donc toujours servie sans attendre.
   // La réponse n'est jamais écrite dans le cache : / et /index.html sont
