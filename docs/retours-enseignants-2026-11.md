@@ -57,6 +57,15 @@
 - **Fiche, proverbe P1 du jeu 6** : non coché.
 - **Fiche, remarque « CE1/CE2 » sur les tables de multiplication** : le sens n'est pas clair.
 
+**Décisions d'Isaac (2026-11-30) sur ces points :**
+
+- Images pour les noms de thèmes en SIL-CP : vraie fonctionnalité (illustrations à créer), mise dans la feuille de route.
+- WEB, « corner flag » et code aléatoire du jeu 5 : gardés tels quels (l'autre livret répond « Oui » au code, rien ne montre un problème).
+- « Message codé » et proverbe P1, laissés vides sur la fiche : à reposer à un enseignant au prochain retour.
+- Remarque « CE1/CE2 » sur les tables : à faire préciser par l'enseignant.
+- Calcul mental : choix M1 à M10 validés par Isaac ; reste l'avis d'un enseignant anglophone.
+- SOL en CE1-CE2 : les deux entrées sont gardées (deux sens, deux sujets).
+
 ## 5. Essai hors ligne sur un vrai téléphone
 
 Fait par Isaac le 2026-11-27, avec la version de production de cette branche : **concluant**. L'application était servie depuis le PC sur le Wi-Fi local. Sur le téléphone, Chrome Android avait le réglage « Insecure origins treated as secure » activé pour l'adresse du PC : le service worker exige une adresse sécurisée. Après une visite en ligne, le téléphone a été mis en mode avion, et les jeux ont continué à marcher.
