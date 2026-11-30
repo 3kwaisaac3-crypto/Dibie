@@ -208,6 +208,6 @@ Chaque lot a sa pull request, ses tests unitaires, ses tests de bout en bout et 
 ## 8. Risques
 
 - **Quotas gratuits** : environ 40 classes × 30 élèves × 10 parties par jour, soit environ 12 000 écritures par jour : sous la limite de 20 000. Au-delà, il faut passer à l'offre payante (Blaze).
-- **Codes devinés** : 32⁸ codes enfant possibles, et `list` est interdit. Le risque est faible, mais pas nul : on ne peut pas limiter le nombre d'essais sans Cloud Functions.
+- **Codes devinés** : 31⁸ codes enfant possibles (environ 850 milliards), et `list` est interdit. Le risque est faible, mais pas nul : on ne peut pas limiter le nombre d'essais sans Cloud Functions.
 - **Connexion anonyme** : si Chrome est vidé, l'appareil perd son `uid`. Le profil se récupère avec le code enfant (lot 5).
 - **Juridique** : les brouillons ne remplacent pas l'avis d'un juriste.
