@@ -3,8 +3,9 @@
 // DIBIE/pedagogie/calcul-mental-familles-lot0-v0.1.md (V0.3, dépôt JARVIS),
 // questions 1 à 12 tranchées par Isaac le 2026-11-12.
 //
-// PROVISOIRE, SANS SOURCE, À VALIDER PAR UN ENSEIGNANT de chaque sous-système
-// (décision D4 ; choix 1a : base provisoire, jeu marqué « démonstration »).
+// SANS SOURCE ; choix M1 à M10 validés par Isaac le 2026-11-30, bornes et
+// tables relues par un enseignant francophone (fiche du 25/11/2026) ; reste
+// l'avis d'un enseignant anglophone (décision D4 ; jeu marqué « démonstration »).
 // Les programmes disent quelles notions sont étudiées, pas jusqu'où un élève
 // calcule de tête : aucune de ces bornes n'a de source.
 //
