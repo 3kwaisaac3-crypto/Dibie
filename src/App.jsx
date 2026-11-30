@@ -5,6 +5,7 @@ import vocabData from './data/vocabulaire.json'
 
 // Pages
 import Profiles from './pages/Profiles'
+import PrivacyPage from './pages/PrivacyPage'
 import RoleSelect from './pages/RoleSelect'
 import StudentDashboard from './pages/StudentDashboard'
 import TeacherDashboard from './pages/TeacherDashboard'
@@ -58,7 +59,10 @@ export default function App() {
   // Page réellement affichée : jamais de page vide, même si la page conservée
   // n'est pas accessible avec cette session
   let page = currentPage
-  if (!sessionValid) {
+  if (currentPage === 'privacy') {
+    // Accessible à tous, avec ou sans profil
+    page = 'privacy'
+  } else if (!sessionValid) {
     page = currentPage === 'roleSelect' ? 'roleSelect' : 'profiles'
   } else if (!(user?.isAdult ? ADULT_PAGES : STUDENT_PAGES).includes(currentPage)) {
     page = user?.isAdult ? 'roleSelect' : 'studentDashboard'
@@ -82,6 +86,7 @@ export default function App() {
         </div>
       )}
 
+      {page === 'privacy' && <PrivacyPage />}
       {page === 'profiles' && <Profiles />}
       {page === 'roleSelect' && <RoleSelect />}
       {page === 'studentDashboard' && <StudentDashboard />}

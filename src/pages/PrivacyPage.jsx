@@ -1,0 +1,56 @@
+import React from 'react'
+import { useAppStore } from '../stores/appStore'
+import '../styles/PrivacyPage.css'
+
+// Page « Données personnelles » (sauvegarde en ligne, lot 0 ; spec
+// docs/superpowers/specs/2026-11-30-sauvegarde-en-ligne-design.md §5.6).
+// BROUILLON : à faire relire par un juriste (loi camerounaise de 2024 sur les
+// données personnelles) avant le pilote.
+const SECTIONS = [
+  {
+    fr: ['Ce qui est collecté', 'Seulement si le profil rejoint une classe : pseudonyme, niveau, classe et scores des parties. Jamais de vrai nom, de photo, de numéro de téléphone ni de lieu. Choisis un pseudonyme : n’écris pas ton vrai nom.'],
+    en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. Never a real name, photo, phone number or place. Choose a nickname: do not write your real name.']
+  },
+  {
+    fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre.'],
+    en: ['Who sees it', 'The class teacher; the parent who received the child code; Isaac (Dibiè), to analyse the pilot. Nobody else.']
+  },
+  {
+    fr: ['Combien de temps', 'Les données sont gardées jusqu’à la fin de l’année scolaire 2026-2027, puis supprimées, sauf accord renouvelé de l’école.'],
+    en: ['How long', 'Data is kept until the end of the 2026-2027 school year, then deleted, unless the school renews its agreement.']
+  },
+  {
+    fr: ['Demander la suppression', 'Demandez à l’enseignant de retirer l’élève de sa classe : ses scores en ligne sont alors supprimés. Vous pouvez aussi écrire à isaac@dibie.cm.'],
+    en: ['Asking for deletion', 'Ask the teacher to remove the pupil from the class: their online scores are then deleted. You can also write to isaac@dibie.cm.']
+  },
+  {
+    fr: ['Sans classe', 'Un profil qui ne rejoint aucune classe reste seulement sur ce téléphone : rien n’est envoyé.'],
+    en: ['Without a class', 'A profile that joins no class stays only on this phone: nothing is sent.']
+  }
+]
+
+export default function PrivacyPage() {
+  const { language, closePrivacy } = useAppStore()
+  const t = (fr, en) => (language === 'fr' ? fr : en)
+
+  return (
+    <div className="privacy">
+      <div className="privacy__container">
+        <h1>{t('Données personnelles', 'Personal data')}</h1>
+        <p className="privacy__draft" role="note">
+          {t('Brouillon à faire relire par un juriste.', 'Draft to be reviewed by a lawyer.')}
+        </p>
+        {SECTIONS.map(section => {
+          const [title, text] = section[language === 'fr' ? 'fr' : 'en']
+          return (
+            <section key={section.fr[0]} className="privacy__section">
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </section>
+          )
+        })}
+        <button className="privacy__back" onClick={closePrivacy}>{t('Retour', 'Back')}</button>
+      </div>
+    </div>
+  )
+}

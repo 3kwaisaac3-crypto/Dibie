@@ -3,7 +3,7 @@ import { useAppStore } from '../stores/appStore'
 import './RoleSelect.css'
 
 export default function RoleSelect() {
-  const { user, setUser, setRole, setCurrentPage, logout, language } = useAppStore()
+  const { user, setUser, setRole, setCurrentPage, logout, language, openPrivacy } = useAppStore()
   // Espace adulte : simple question, déjà franchie si l'adulte est entré
   const [unlocked, setUnlocked] = useState(user?.isAdult === true)
   const [question] = useState(() => ({ a: 12 + Math.floor(Math.random() * 8), b: 3 + Math.floor(Math.random() * 7) }))
@@ -90,6 +90,9 @@ export default function RoleSelect() {
           <button className="role-select__back" onClick={logout}>
             {language === 'fr' ? 'Retour aux profils' : 'Back to profiles'}
           </button>
+          <button className="role-select__privacy" onClick={() => openPrivacy('roleSelect')}>
+            {language === 'fr' ? 'Données personnelles' : 'Personal data'}
+          </button>
         </div>
       </div>
     )
@@ -121,6 +124,9 @@ export default function RoleSelect() {
         </div>
         <button className="role-select__back" onClick={logout}>
           {language === 'fr' ? 'Retour aux profils' : 'Back to profiles'}
+        </button>
+        <button className="role-select__privacy" onClick={() => openPrivacy('roleSelect')}>
+          {language === 'fr' ? 'Données personnelles' : 'Personal data'}
         </button>
       </div>
     </div>

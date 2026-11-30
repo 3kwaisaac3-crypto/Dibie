@@ -7,7 +7,7 @@ import '../styles/Profiles.css'
 // Entrée de l'application : profils locaux à pseudonyme, sans courriel ni mot
 // de passe (décision d'Isaac du 2026-11-01, Q1).
 export default function Profiles() {
-  const { language, setLanguage, setUser, setRole, setCurrentPage } = useAppStore()
+  const { language, setLanguage, setUser, setRole, setCurrentPage, openPrivacy } = useAppStore()
   const t = (fr, en) => (language === 'fr' ? fr : en)
 
   const [profiles, setProfiles] = useState(getProfiles)
@@ -119,6 +119,10 @@ export default function Profiles() {
 
         <button className="profiles__adult" onClick={() => setCurrentPage('roleSelect')}>
           {t('Espace adulte', 'Adult area')}
+        </button>
+
+        <button className="profiles__privacy" onClick={() => openPrivacy('profiles')}>
+          {t('Données personnelles', 'Personal data')}
         </button>
 
         <div className="profiles__language">
