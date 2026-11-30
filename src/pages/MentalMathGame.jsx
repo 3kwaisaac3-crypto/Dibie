@@ -186,8 +186,8 @@ export default function MentalMathGame() {
           </p>
           <p className="anagram-select__hint mm-class-line">{classLine()}</p>
           <p className="pairs-select__empty mm-demo" role="note">
-            {t('Démonstration : calculs générés, réglages à valider par un enseignant.',
-              'Demo: generated sums, settings to be checked by a teacher.')}
+            {t('Démonstration : calculs générés, réglages relus par un enseignant francophone.',
+              'Demo: generated sums, settings still to be checked by an English-speaking teacher.')}
           </p>
 
           <div className="anagram-select__section">

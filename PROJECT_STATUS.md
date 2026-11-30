@@ -27,7 +27,7 @@
 - [x] Quiz « définition → mot » (phase 7, lot A, 2026-11-17, branche `feature/quiz-moteur-d`) : moteur D « Choix » (`src/utils/choiceGames.js`, générique, réutilisable par l'intrus) et jeu L8 alimenté par le vocabulaire ; pas de SIL-CP ; 6 questions / 3 propositions en CE1-CE2, 8 / 4 en CM1-CM2 ; deux essais (10 puis 5 points), questions ratées reproposées une fois sans points ; jamais deux fois le même mot réponse dans une série ; mauvaises réponses du même sujet et du même niveau, règles de L4 contre une deuxième bonne réponse ; `gameType` `quizDefinition` ; sujets jouables : CE1-CE2 31/33 (FR et EN), CM1-CM2 29/51 (FR) et 28/51 (EN) ; choix C1 à C8 validés par Isaac le 2026-11-17 ; à valider par un enseignant ; essai sur un vrai téléphone concluant (Isaac, 2026-11-17, Wi-Fi local, hors ligne non essayé) ; voir `docs/quiz.md`
 - [x] L'intrus (phase 7, lot C, 2026-11-17, fusionné le 2026-11-28, pull request n° 35) : jeu L9 sur le moteur D (`src/utils/intrusGame.js`, moteur inchangé) ; 60 items rédigés (30 CE1-CE2, 30 CM1-CM2, FR et EN) dans `src/data/intrus.json`, avec un premier jet des raisons fausses du CM ; seuls les items « VALIDÉE PAR ISAAC » ou plus sont montrés (P6) ; les 60 items gardés par une enseignante (20/11/2026) et validés par Isaac le 2026-11-28 : statut VALIDÉ ; CE1-CE2 : consigne et raison affichée ; CM1-CM2 : intrus puis « pourquoi ? » parmi 3 raisons ; règles d'essais et de points du quiz ; `gameType` `intrus` ; choix I1 à I10 à valider par Isaac puis par un enseignant ; voir `docs/intrus.md`
 - [x] Retours des enseignants (2026-11-27, branche `feature/retours-enseignants`) : fiche de relecture, livrets FR et anglais des anagrammes mystères, quiz et intrus dépouillés ; parcours des jeux 2, 3 et 6 et thèmes du jeu 4 passés à `validated` ; A14 retiré, Maman / Papa / Mum donnés d'office, variantes anglaises à virgules retirées, « treated mosquito net », verbe des indices entre guillemets, TRICOT redéfini, NDOLÉ inactif (doublon de NDOLÈ), « 4,500 » en anglais au calcul mental, quiz ouvert en SIL-CP (3 questions, avec un parent) ; numéros de partie en CE1-CE2 changés ; voir `docs/retours-enseignants-2026-11.md`
-- [ ] Calcul mental M6 (phase 7, lot B, 2026-11-18, branche `feature/calcul-mental-m6`) : réglé sur la classe du profil (SIL à CM2, Class 1 à Class 6) ; familles et bornes du lot 0 recopiées dans `src/data/calcul-mental.js` (PROVISOIRES, sans source, jeu marqué « démonstration ») ; `src/utils/mentalMath.js` énumère les calculs et tire des séries de 10 (par famille ou mélange de la classe) ; saisie au pavé ; 10 points par calcul trouvé même après des erreurs, indice après 2 erreurs, « Voir la réponse » après 3 (0 point), réponses vues reprises une fois sans points ; pas de chronomètre ; `gameType` `mentalMath` ; choix M1 à M10 à valider par Isaac puis par un enseignant de chaque sous-système ; voir `docs/calcul-mental.md`
+- [x] Calcul mental M6 (phase 7, lot B, 2026-11-18, fusionné, pull request n° 36) : réglé sur la classe du profil (SIL à CM2, Class 1 à Class 6) ; familles et bornes du lot 0 recopiées dans `src/data/calcul-mental.js` (PROVISOIRES, sans source, jeu marqué « démonstration ») ; `src/utils/mentalMath.js` énumère les calculs et tire des séries de 10 (par famille ou mélange de la classe) ; saisie au pavé ; 10 points par calcul trouvé même après des erreurs, indice après 2 erreurs, « Voir la réponse » après 3 (0 point), réponses vues reprises une fois sans points ; pas de chronomètre ; `gameType` `mentalMath` ; choix M1 à M10 validés par Isaac le 2026-11-30 ; relu par un enseignant francophone (25/11/2026, « 4,500 » en anglais) ; reste un enseignant anglophone ; voir `docs/calcul-mental.md`
 - [x] Dashboard Élève (scores, badges, streaks)
 - [x] Dashboard Enseignant (score total et nombre de parties par profil)
 - [ ] Dashboard Parent (texte d'attente seulement, aucune donnée)
@@ -40,7 +40,7 @@
 - [x] 1 533 entrées structurées
 - [x] Niveaux : SIL-CP, CE1-CE2, CM1-CM2 (mappés Class 1-6)
 - [x] Sujets : 94 (Maison, Transport, Alimentation, etc.)
-- [ ] Doublons : 2 paires de même mot et même niveau restent dans `vocabulaire.json` (NDOLÉ / NDOLÈ et SOL, en CE1-CE2)
+- [x] Doublons : NDOLÉ désactivé, NDOLÈ gardé (relecture enseignant, 2026-11-27) ; les deux SOL de CE1-CE2 sont gardés, ce sont deux sens dans deux sujets (sol / Soil en Environnement, note sol / G en Musique ; décision d'Isaac du 2026-11-30)
 - [x] Définitions bilingues
 
 ### Infrastructure
@@ -155,7 +155,7 @@ Utilisez uniquement des données fictives : les profils et les rôles ne sont pa
 ### Phase 2 (Septembre)
 - [ ] Intégrer Anthropic API pour indices IA
 - [x] Ajouter jeu Anagrammes (2026-11-02)
-- [x] Anagrammes mystères, lot 1 (2026-11-03), lot 2, jeu 5 (2026-11-04), lot 3 partie 1, jeux 2 et 3 (2026-11-05) ; lot 3 partie 2, jeu 6 (2026-11-06) ; lot 4 (validation enseignant) à faire
+- [x] Anagrammes mystères, lot 1 (2026-11-03), lot 2, jeu 5 (2026-11-04), lot 3 partie 1, jeux 2 et 3 (2026-11-05) ; lot 3 partie 2, jeu 6 (2026-11-06) ; lot 4 : validation enseignant faite (novembre 2026, `docs/retours-enseignants-2026-11.md`), trophées encore à faire
 - [x] Ajouter jeu Pyramides et pavé numérique (2026-11-03)
 - [ ] Ajouter jeu Dominos
 - [ ] Améliorer UI animations

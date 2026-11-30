@@ -1,6 +1,6 @@
 # Calcul mental (M6) : note de conception du lot B
 
-**Statut** : conception validée par Isaac le 2026-11-17 (« écris ainsi ») ; choix M1 à M10 (§8) à valider par Isaac, puis par un enseignant de chaque sous-système.
+**Statut** : conception validée par Isaac le 2026-11-17 (« écris ainsi ») ; choix M1 à M10 (§8) **validés par Isaac le 2026-11-30** ; bornes, tables, indices, SIL / Class 1 et grands nombres relus par un enseignant francophone le 25/11/2026 (M9 révisé, voir `docs/retours-enseignants-2026-11.md`) ; reste l'avis d'un enseignant anglophone.
 **Branche** : `feature/calcul-mental-m6`.
 **Références** : fiche M6 de `catalogue-jeux-v0.2.md` ; cadrage de la phase 7 (`cadrage-phase7-quiz-intrus-calcul-mental-v0.1.md`, §3.3, P8 à P11) ; **`DIBIE/pedagogie/calcul-mental-familles-lot0-v0.1.md` (V0.3)**, familles et bornes par classe, 12 questions tranchées par Isaac le 2026-11-12 ; `src/data/reglages-maths.js`.
 
@@ -142,7 +142,7 @@ Un indice par type de forme, avec les nombres du calcul. Ils aident à raisonner
 - Modifiés : `src/App.jsx`, `src/pages/StudentDashboard.jsx`, `PROJECT_STATUS.md`.
 - Inchangés : `src/data/reglages-maths.js` (importé : `MATH_CLASSES`, `resolveMathClass`), `src/components/NumberPad.jsx`.
 
-## 8. Choix à valider (M1 à M10)
+## 8. Choix M1 à M10 (validés par Isaac le 2026-11-30)
 
 | # | Choix | Proposition |
 |---|---|---|
