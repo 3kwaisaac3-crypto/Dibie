@@ -211,3 +211,26 @@ Chaque lot a sa pull request, ses tests unitaires, ses tests de bout en bout et 
 - **Codes devinés** : 31⁸ codes enfant possibles (environ 850 milliards), et `list` est interdit. Le risque est faible, mais pas nul : on ne peut pas limiter le nombre d'essais sans Cloud Functions.
 - **Connexion anonyme** : si Chrome est vidé, l'appareil perd son `uid`. Le profil se récupère avec le code enfant (lot 5).
 - **Juridique** : les brouillons ne remplacent pas l'avis d'un juriste.
+
+## 9. Bilan des lots 0 et 1 (2026-12-01)
+
+Faits, fusionnés (pull request n° 42) et essayés sur un vrai téléphone. Écarts à cette conception, décidés pendant la réalisation :
+
+- **Connexion Google** : par fenêtre surgissante (`signInWithPopup`), pas par redirection (§5.8). La redirection casse quand le site n'est pas sur le domaine Firebase.
+- **Connexion enseignant** : gardée dans `localStorage` (`initializeAuth` avec `browserLocalPersistence`), pas dans IndexedDB. Firebase crée tout de même une petite base IndexedDB `firebase-heartbeat-database` : c'est un compteur technique, accepté.
+- **Règles** :
+  - seuls de vrais comptes (Google ou courriel, pas les connexions anonymes) créent des classes ;
+  - le code de classe doit suivre le format exact ;
+  - `className` doit faire partie des 12 classes connues.
+- **Réseau muet** (Wi-Fi sans Internet) : lectures et écritures limitées à 15 s (`NETWORK_TIMEOUT_MS`), puis « Connexion Internet nécessaire ». La liste des classes est lue depuis le serveur.
+- **Courriel vérifié** : non exigé pour créer une classe, faute d'écran de vérification.
+
+**Points reportés, à traiter dans les lots suivants :**
+
+- Les règles ne fixent ni ne vérifient `createdAt` (`request.time`) : un enseignant peut fausser le tri et l'analyse du pilote.
+- Les règles acceptent un nom de classe fait seulement d'espaces (l'application nettoie la saisie).
+- Lot 3, export CSV : neutraliser les champs qui commencent par `=`, `+` ou `@` (injection de formule dans les tableurs).
+- `createClass` réessaie après tout refus `permission-denied`, pas seulement un code déjà pris.
+- Taille : 484 Ko sur 500 Ko compressés ; surveiller à chaque lot (Firebase est chargé à part).
+- La page « Données personnelles » annonce la suppression des scores en ligne, qui n'existera qu'au lot 3 : ne pas la montrer aux familles du pilote avant.
+- Le parcours en ligne a été vérifié sur l'émulateur par un script hors du dépôt : à intégrer aux tests automatiques quand un environnement d'émulateur sera prévu pour les tests e2e.
