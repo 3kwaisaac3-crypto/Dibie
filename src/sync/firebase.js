@@ -31,6 +31,7 @@ export function loadFirebase() {
         // Auth
         GoogleAuthProvider: authMod.GoogleAuthProvider,
         signInWithPopup: authMod.signInWithPopup,
+        signInAnonymously: authMod.signInAnonymously,
         signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
         createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
         signOut: authMod.signOut,
@@ -42,6 +43,10 @@ export function loadFirebase() {
         where: fsMod.where,
         getDocs: fsMod.getDocs,
         getDocsFromServer: fsMod.getDocsFromServer,
+        getDoc: fsMod.getDoc,
+        setDoc: fsMod.setDoc,
+        updateDoc: fsMod.updateDoc,
+        arrayUnion: fsMod.arrayUnion,
         writeBatch: fsMod.writeBatch,
         serverTimestamp: fsMod.serverTimestamp
       }

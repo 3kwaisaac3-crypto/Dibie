@@ -1,0 +1,82 @@
+// Rattachement d'un profil élève à sa classe (sauvegarde en ligne, lot 2 ;
+// spec docs/superpowers/specs/2026-11-30-sauvegarde-en-ligne-design.md §5.1 à
+// §5.4). Chaque fonction reçoit ctx = { auth, db, fb } (loadFirebase, ou un
+// faux dans les tests) : aucun import de Firebase ici.
+import { CLASS_CODE_LENGTH, CHILD_CODE_LENGTH, generateCode, normalizeCode, isValidCode } from './codes.js'
+import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
+
+const erreur = (code, message) => Object.assign(new Error(message), { code })
+
+// Identifiant de l'appareil : l'utilisateur déjà connecté (un enseignant sur
+// son propre téléphone, par exemple), sinon une connexion anonyme, invisible
+// pour l'enfant
+export async function ensureDeviceUser(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { auth, fb } = ctx
+  if (auth.currentUser?.uid) return auth.currentUser.uid
+  const { user } = await withTimeout(fb.signInAnonymously(auth), timeoutMs)
+  return user.uid
+}
+
+// Rejoint la classe dont le code est saisi. Crée en une seule écriture l'élève
+// (pseudonyme, niveau, classe, sous-système du profil) et son code enfant.
+// Code enfant déjà pris : les règles refusent (permission-denied), on en tire
+// un autre, au plus maxTries fois.
+export async function joinClass(ctx, profile, rawCode, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const classCode = normalizeCode(rawCode)
+  if (!isValidCode(classCode, CLASS_CODE_LENGTH)) throw erreur('invalid-code', 'Code de classe mal formé')
+
+  const { db, fb } = ctx
+  const uid = await ensureDeviceUser(ctx, { timeoutMs })
+  const snap = await withTimeout(fb.getDoc(fb.doc(db, 'classCodes', classCode)), timeoutMs)
+  if (!snap.exists()) throw erreur('class-not-found', 'Aucune classe avec ce code')
+  const { classId } = snap.data()
+
+  const studentRef = fb.doc(fb.collection(db, 'classes', classId, 'students'))
+  const base = {
+    pseudonym: profile.name,
+    level: profile.level,
+    class: profile.class ?? null,
+    subsystem: profile.subsystem ?? 'fr',
+    classCode,
+    deviceUids: [uid],
+    parentUids: []
+  }
+  for (let essai = 0; essai < maxTries; essai++) {
+    const childCode = generateCode(CHILD_CODE_LENGTH, random)
+    const batch = fb.writeBatch(db)
+    batch.set(studentRef, {
+      pseudonym: base.pseudonym,
+      level: base.level,
+      class: base.class,
+      subsystem: base.subsystem,
+      classCode,
+      childCode,
+      deviceUids: base.deviceUids,
+      parentUids: base.parentUids,
+      createdAt: fb.serverTimestamp()
+    })
+    batch.set(fb.doc(db, 'childCodes', childCode), { classId, studentId: studentRef.id })
+    try {
+      await withTimeout(batch.commit(), timeoutMs)
+      return { classId, studentId: studentRef.id, childCode, classCode }
+    } catch (e) {
+      if (e?.code !== 'permission-denied') throw e
+    }
+  }
+  throw erreur('code-collision', 'Aucun code enfant libre')
+}
+
+// Nouvel identifiant d'appareil (enseignant déconnecté sur un téléphone
+// partagé, connexion anonyme perdue…) : il s'ajoute à l'élève en prouvant le
+// code enfant (règles : firestore.rules)
+export async function rejoinWithChildCode(ctx, cloud, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const uid = await ensureDeviceUser(ctx, { timeoutMs })
+  await withTimeout(
+    fb.updateDoc(fb.doc(db, 'classes', cloud.classId, 'students', cloud.studentId), {
+      deviceUids: fb.arrayUnion(uid),
+      joinCode: cloud.childCode
+    }),
+    timeoutMs
+  )
+}
