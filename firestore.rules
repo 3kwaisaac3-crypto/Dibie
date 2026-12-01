@@ -2,7 +2,8 @@ rules_version = '2';
 
 // Règles Firestore de Dibiè — sauvegarde en ligne, lot 1 (spec
 // docs/superpowers/specs/2026-11-30-sauvegarde-en-ligne-design.md §5.4).
-// Lot 1 : classes, codes de classe, admins. Tout le reste est refusé.
+// Lot 1 : classes, codes de classe, admins. Lot 2 : élèves, codes enfant,
+// scores. Tout le reste est refusé.
 // Tests : firestore-rules/rules.test.js (npm run test:rules).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -79,6 +80,105 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['classId'])
         && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid
         && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.code == code;
+
+      allow update, delete: if false;
+    }
+
+    // --- Lot 2 : élèves, codes enfant, scores ---------------------------------
+
+    // Code enfant : 8 signes du même alphabet que le code de classe
+    function isChildCode(code) {
+      return code is string && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$');
+    }
+
+    function classDoc(classId) {
+      return get(/databases/$(database)/documents/classes/$(classId)).data;
+    }
+
+    function studentDoc(classId, studentId) {
+      return get(/databases/$(database)/documents/classes/$(classId)/students/$(studentId)).data;
+    }
+
+    // Enseignant de la classe, admin, appareil de l'élève ou parent lié
+    function canReadStudent(classId, student) {
+      return signedIn() && (
+        classDoc(classId).teacherUid == request.auth.uid
+        || isAdmin()
+        || request.auth.uid in student.deviceUids
+        || request.auth.uid in student.parentUids
+      );
+    }
+
+    // Score envoyé par l'appareil : seulement des champs simples, bornés
+    function isValidScore(d) {
+      return d.keys().hasOnly(['gameType', 'score', 'niveau', 'date', 'details'])
+        && d.gameType is string && d.gameType.size() > 0 && d.gameType.size() <= 40
+        && d.score is number && d.score >= 0 && d.score <= 100000
+        && d.date is string && d.date.size() <= 40
+        && (!('niveau' in d) || d.niveau == null || (d.niveau is string && d.niveau.size() <= 20))
+        && (!('details' in d) || (d.details is map && d.details.size() <= 20));
+    }
+
+    match /classes/{classId}/students/{studentId} {
+      allow read: if canReadStudent(classId, resource.data);
+
+      // Un appareil rejoint la classe : il connaît le code de classe, crée son
+      // code enfant dans la même écriture et ne met que son propre uid
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['pseudonym', 'level', 'class', 'subsystem', 'classCode', 'childCode', 'deviceUids', 'parentUids', 'createdAt'])
+        && request.resource.data.pseudonym is string
+        && request.resource.data.pseudonym.size() > 0
+        && request.resource.data.pseudonym.size() <= 20
+        && request.resource.data.level in ['SIL-CP', 'CE1-CE2', 'CM1-CM2']
+        && request.resource.data.subsystem in ['fr', 'en']
+        && isClassNameOk({ 'className': request.resource.data.get('class', null) })
+        && request.resource.data.classCode == classDoc(classId).code
+        && isChildCode(request.resource.data.childCode)
+        && request.resource.data.deviceUids == [request.auth.uid]
+        && request.resource.data.parentUids == []
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/childCodes/$(request.resource.data.childCode)).data.classId == classId
+        && getAfter(/databases/$(database)/documents/childCodes/$(request.resource.data.childCode)).data.studentId == studentId;
+
+      // Rattachement d'un nouvel appareil avec le code enfant : il s'ajoute à
+      // deviceUids sans rien retirer ni modifier d'autre
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deviceUids', 'joinCode'])
+        && request.resource.data.deviceUids.hasAll(resource.data.deviceUids)
+        && request.resource.data.deviceUids.size() == resource.data.deviceUids.size() + 1
+        && request.auth.uid in request.resource.data.deviceUids
+        && isChildCode(request.resource.data.joinCode)
+        && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.classId == classId
+        && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.studentId == studentId;
+
+      allow delete: if false;
+
+      match /scores/{scoreId} {
+        allow read: if canReadStudent(classId, studentDoc(classId, studentId));
+
+        allow create: if signedIn()
+          && request.auth.uid in studentDoc(classId, studentId).deviceUids
+          && isValidScore(request.resource.data);
+
+        // Renvoi d'un score déjà arrivé (réponse perdue) : identique, accepté
+        allow update: if signedIn()
+          && request.auth.uid in studentDoc(classId, studentId).deviceUids
+          && request.resource.data == resource.data;
+
+        allow delete: if false;
+      }
+    }
+
+    // Code enfant -> élève. Lecture d'un code connu (get), jamais la liste.
+    match /childCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if signedIn()
+        && isChildCode(code)
+        && request.resource.data.keys().hasOnly(['classId', 'studentId'])
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)/students/$(request.resource.data.studentId)).data.childCode == code
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)/students/$(request.resource.data.studentId)).data.deviceUids == [request.auth.uid];
 
       allow update, delete: if false;
     }
