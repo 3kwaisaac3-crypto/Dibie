@@ -17,17 +17,20 @@ export function loadFirebase() {
         import('firebase/firestore')
       ])
       const app = appMod.initializeApp(FIREBASE_CONFIG)
-      const auth = authMod.getAuth(app)
+      // Connexion gardée dans localStorage, pas dans IndexedDB (CLAUDE.md)
+      const auth = authMod.initializeAuth(app, {
+        persistence: authMod.browserLocalPersistence,
+        popupRedirectResolver: authMod.browserPopupRedirectResolver
+      })
       const db = fsMod.initializeFirestore(app, { localCache: fsMod.memoryLocalCache() })
       if (USE_EMULATOR) {
-        authMod.connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true })
-        fsMod.connectFirestoreEmulator(db, 'localhost', 8080)
+        authMod.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+        fsMod.connectFirestoreEmulator(db, '127.0.0.1', 8080)
       }
       const fb = {
         // Auth
         GoogleAuthProvider: authMod.GoogleAuthProvider,
-        signInWithRedirect: authMod.signInWithRedirect,
-        getRedirectResult: authMod.getRedirectResult,
+        signInWithPopup: authMod.signInWithPopup,
         signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
         createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
         signOut: authMod.signOut,

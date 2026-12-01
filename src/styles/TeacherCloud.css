@@ -1,0 +1,139 @@
+/* Section « Ma classe en ligne » de l'espace Enseignant */
+.teacher-cloud {
+  margin-bottom: 30px;
+  padding: 20px;
+  border: 2px solid #2196F3;
+  border-radius: 8px;
+  background: #f5faff;
+}
+
+.teacher-cloud h3 {
+  margin: 20px 0 10px;
+  color: #1565c0;
+  font-size: 1.05rem;
+}
+
+.teacher-cloud__hint {
+  margin: 8px 0;
+  color: #555;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.teacher-cloud__message {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e6b84a;
+  border-radius: 6px;
+  background: #fff8df;
+  color: #5f4a00;
+}
+
+.teacher-cloud__form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.teacher-cloud__form label {
+  margin-top: 6px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.teacher-cloud__form input,
+.teacher-cloud__form select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.teacher-cloud__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.teacher-cloud__account {
+  justify-content: space-between;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.teacher-cloud__btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #2196F3;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.teacher-cloud__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.teacher-cloud__btn--secondary {
+  background: white;
+  color: #1565c0;
+  border: 1px solid #2196F3;
+}
+
+.teacher-cloud__btn--google {
+  margin-top: 4px;
+  background: white;
+  color: #333;
+  border: 1px solid #bbb;
+}
+
+.teacher-cloud__created {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.teacher-cloud__classes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.teacher-cloud__class {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.teacher-cloud__class-name {
+  font-weight: bold;
+}
+
+.teacher-cloud__class-level {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.teacher-cloud__code {
+  font-family: monospace;
+  font-size: 1.3rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  color: #0d47a1;
+}
+
+.teacher-cloud__class .teacher-cloud__code {
+  margin-left: auto;
+}

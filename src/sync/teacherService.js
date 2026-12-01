@@ -7,8 +7,10 @@ const CLASS_NAME_MAX = 40
 
 // --- Connexion -------------------------------------------------------------
 
-// Google par redirection : plus fiable que la fenêtre surgissante sur mobile
-export const signInWithGoogle = ({ auth, fb }) => fb.signInWithRedirect(auth, new fb.GoogleAuthProvider())
+// Google par fenêtre surgissante (un onglet sur mobile) : la redirection casse
+// quand le site n'est pas sur le domaine Firebase (cloisonnement des données
+// entre sites dans Chrome)
+export const signInWithGoogle = ({ auth, fb }) => fb.signInWithPopup(auth, new fb.GoogleAuthProvider())
 
 export const signInWithEmail = ({ auth, fb }, email, password) =>
   fb.signInWithEmailAndPassword(auth, String(email).trim(), password)
