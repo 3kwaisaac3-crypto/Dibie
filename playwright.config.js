@@ -11,6 +11,15 @@ const PORT = 4173
 const BUILD_PORT = 4174
 const externalUrl = process.env.DIBIE_URL
 
+// Tests sans Firebase, même si un .env.local existe : les variables déjà
+// présentes passent avant les fichiers .env dans Vite (sauvegarde en ligne)
+const SANS_FIREBASE = {
+  VITE_FIREBASE_API_KEY: '',
+  VITE_FIREBASE_AUTH_DOMAIN: '',
+  VITE_FIREBASE_PROJECT_ID: '',
+  VITE_FIREBASE_APP_ID: ''
+}
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
@@ -40,14 +49,14 @@ export default defineConfig({
       // Jamais de réutilisation : un serveur resté ouvert sur une autre branche
       // ferait tester la mauvaise version. Pour un serveur déjà lancé : DIBIE_URL.
       reuseExistingServer: false,
-      env: { BROWSER: 'none' },
+      env: { BROWSER: 'none', ...SANS_FIREBASE },
       timeout: 60_000
     },
     {
       command: `node node_modules/vite/bin/vite.js build && node node_modules/vite/bin/vite.js preview --port ${BUILD_PORT} --strictPort`,
       url: `http://localhost:${BUILD_PORT}`,
       reuseExistingServer: false,
-      env: { BROWSER: 'none' },
+      env: { BROWSER: 'none', ...SANS_FIREBASE },
       timeout: 120_000
     }
   ]

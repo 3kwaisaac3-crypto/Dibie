@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// Règles Firestore de Dibiè — sauvegarde en ligne, lot 1 (spec
+// docs/superpowers/specs/2026-11-30-sauvegarde-en-ligne-design.md §5.4).
+// Lot 1 : classes, codes de classe, admins. Tout le reste est refusé.
+// Tests : firestore-rules/rules.test.js (npm run test:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Admin (Isaac) : document admins/{uid} créé à la main dans la console
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isClassTeacher(data) {
+      return signedIn() && data.teacherUid == request.auth.uid;
+    }
+
+    // Vrai compte enseignant (Google ou courriel) : jamais une connexion
+    // anonyme, réservée aux téléphones d'élèves (lot 2)
+    function isRealAccount() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Code de classe : 6 signes de l'alphabet sans 0/O ni 1/I/L (src/sync/codes.js)
+    function isClassCode(code) {
+      return code is string && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$');
+    }
+
+    // Classe précise facultative : une des classes connues (src/db/index.js)
+    function isClassNameOk(data) {
+      return !('className' in data) || data.className == null || data.className in [
+        'SIL', 'CP', 'CE1', 'CE2', 'CM1', 'CM2',
+        'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'
+      ];
+    }
+
+    // Classe : créée par son enseignant, en même temps que son code
+    match /classes/{classId} {
+      allow read: if isClassTeacher(resource.data) || isAdmin();
+
+      allow create: if isClassTeacher(request.resource.data)
+        && isRealAccount()
+        && request.resource.data.keys().hasOnly(['name', 'level', 'subsystem', 'className', 'teacherUid', 'code', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.level in ['SIL-CP', 'CE1-CE2', 'CM1-CM2']
+        && request.resource.data.subsystem in ['fr', 'en']
+        && isClassCode(request.resource.data.code)
+        && isClassNameOk(request.resource.data)
+        // Le code est écrit dans la même écriture groupée et pointe sur cette classe
+        && getAfter(/databases/$(database)/documents/classCodes/$(request.resource.data.code)).data.classId == classId;
+
+      // Renommer seulement : ni l'enseignant, ni le code, ni le niveau ne changent
+      allow update: if isClassTeacher(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'className'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && isClassNameOk(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // Code de classe -> classe. Lecture d'un code connu (get), jamais la liste.
+    match /classCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+
+      // Code libre, qui pointe sur une classe créée dans la même écriture par
+      // cet enseignant, avec ce code
+      allow create: if isRealAccount()
+        && isClassCode(code)
+        && request.resource.data.keys().hasOnly(['classId'])
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.code == code;
+
+      allow update, delete: if false;
+    }
+
+    // Liste des admins : gérée à la main dans la console, jamais par l'application
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

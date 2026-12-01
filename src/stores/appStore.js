@@ -60,6 +60,12 @@ export const useAppStore = create(persist((set) => ({
   // Absente de partialize : elle n'est pas conservée au rechargement.
   crosswordMatiere: null,
   openCrossword: (matiere = null) => set({ crosswordMatiere: matiere, currentPage: 'crosswordGame' }),
+
+  // Page « Données personnelles » : accessible sans profil ; on y revient à la
+  // page d'où l'on vient (profils ou espace adulte)
+  privacyReturnTo: 'profiles',
+  openPrivacy: (from) => set({ privacyReturnTo: from, currentPage: 'privacy' }),
+  closePrivacy: () => set(s => ({ currentPage: s.privacyReturnTo })),
   
   // Game state
   gameState: {

@@ -235,3 +235,23 @@ test('Script du service worker construit : version et liste réécrites', async 
   expect(script).toMatch(/const CACHE_NAME = "dibie-[0-9a-f]{12}"/)
   expect(script).toMatch(/const urlsToCache = \[.*"\/assets\/.*\.js"/)
 })
+
+// Firebase, Google : une réponse venant d'un autre site n'est jamais mise en
+// cache (elle serait resservie périmée). Le serveur de développement (port
+// 4173) est une autre origine que le build (port 4174) et répond avec CORS.
+test('Requête vers un autre site : jamais mise en cache', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.profiles')).toBeVisible()
+  await attendreServiceWorker(page)
+  const autreSite = 'http://localhost:4173/favicon.svg'
+  const statut = await page.evaluate(async (url) => (await fetch(url)).status, autreSite)
+  expect(statut).toBe(200)
+  // Laisse au service worker le temps d'écrire en cache s'il le faisait
+  await page.waitForTimeout(500)
+  const urls = await page.evaluate(async () => {
+    const listes = await Promise.all((await caches.keys()).map(async n => (await (await caches.open(n)).keys()).map(r => r.url)))
+    return listes.flat()
+  })
+  expect(urls.length).toBeGreaterThan(0)
+  expect(urls.filter(u => u.startsWith('http://localhost:4173/'))).toEqual([])
+})

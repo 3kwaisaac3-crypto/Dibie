@@ -1,0 +1,71 @@
+/* Page « Données personnelles » : même cadre que l'écran des profils */
+.privacy {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.privacy__container {
+  background: white;
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  max-width: 560px;
+  width: 90%;
+  color: #333;
+}
+
+.privacy h1 {
+  margin: 0 0 12px;
+  color: #4a4fb5;
+  font-size: 1.5rem;
+}
+
+.privacy__draft {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px solid #e6b84a;
+  border-radius: 6px;
+  background-color: #fff8df;
+  color: #5f4a00;
+  font-size: 0.85rem;
+}
+
+.privacy__section h2 {
+  margin: 16px 0 4px;
+  font-size: 1.05rem;
+}
+
+.privacy__section p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.privacy__back,
+.profiles__privacy,
+.role-select__privacy {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px solid #667eea;
+  border-radius: 6px;
+  background: white;
+  color: #4a4fb5;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.profiles__privacy,
+.role-select__privacy {
+  margin-top: 12px;
+  border: none;
+  text-decoration: underline;
+  font-size: 0.9rem;
+}
