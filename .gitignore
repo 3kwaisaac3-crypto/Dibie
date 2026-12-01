@@ -34,3 +34,6 @@ playwright-report/
 
 # Suivi local des plans (superpowers)
 .superpowers/
+
+.vercel
+.env*
