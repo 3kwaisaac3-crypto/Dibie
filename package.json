@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "lint": "eslint src",
     "test": "node --test \"src/**/*.test.js\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-dibie \"node --test firestore-rules/rules.test.js\"",
     "test:e2e": "playwright test",
     "test:e2e:rapport": "playwright show-report"
   },
@@ -18,11 +19,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "1.64.1",
     "@vitejs/plugin-react": "^6.1.1",
     "eslint": "^9.0.0",
     "eslint-plugin-react": "^7.37.0",
     "eslint-plugin-react-hooks": "^5.1.0",
+    "firebase-tools": "^15.37.0",
     "globals": "^15.0.0",
     "postcss": "^8.4.32",
     "vite": "^8.2.2"
