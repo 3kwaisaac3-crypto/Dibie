@@ -249,3 +249,37 @@ test('Badges par famille d\'anagrammes : classiques et mystères, sans changer l
   assert.equal(stats.score, 70)
   assert.deepEqual((await db.getUserStats('u2')).badges, [])
 })
+
+// Sauvegarde en ligne, lot 2 : identifiant de score et rattachement du profil
+test('saveScore donne un id unique à chaque score', async () => {
+  await db.saveScore('prof_a', 'quiz', 10, 'CE1-CE2')
+  await db.saveScore('prof_a', 'quiz', 20, 'CE1-CE2')
+  const [a, b] = lire('dibieScores')
+  assert.match(a.id, /^sc_[0-9a-z]+_[0-9a-z]{6}$/)
+  assert.match(b.id, /^sc_[0-9a-z]+_[0-9a-z]{6}$/)
+  assert.notEqual(a.id, b.id)
+  assert.deepEqual(db.getScores().map(s => s.id), [a.id, b.id])
+})
+
+test('ensureScoreIds complète les anciens scores, une seule fois', () => {
+  stockage.set('dibieScores', JSON.stringify([
+    { userId: 'p', gameType: 'quiz', score: 5, date: '2026-11-01T10:00:00.000Z' },
+    { id: 'sc_existant_aaaaaa', userId: 'p', gameType: 'quiz', score: 6, date: '2026-11-02T10:00:00.000Z' },
+    { userId: 'p', gameType: 'pyramid', score: 7, date: '2026-11-03T10:00:00.000Z' }
+  ]))
+  assert.equal(db.ensureScoreIds(), 2)
+  const apres = lire('dibieScores')
+  assert.ok(apres.every(s => typeof s.id === 'string' && s.id.startsWith('sc_')))
+  assert.equal(apres[1].id, 'sc_existant_aaaaaa')
+  assert.equal(db.ensureScoreIds(), 0)
+  assert.deepEqual(lire('dibieScores').map(s => s.id), apres.map(s => s.id))
+})
+
+test('setProfileCloud rattache un profil existant ; profil inconnu → false', () => {
+  const { profile } = db.createProfile({ name: 'Awa', level: 'CE1-CE2' })
+  assert.equal(db.getProfile(profile.id).cloud, null)
+  const cloud = { classId: 'c1', studentId: 's1', childCode: 'ABCDEFGH', classCode: 'K7M2PX' }
+  assert.equal(db.setProfileCloud(profile.id, cloud), true)
+  assert.deepEqual(db.getProfile(profile.id).cloud, cloud)
+  assert.equal(db.setProfileCloud('inconnu', cloud), false)
+})

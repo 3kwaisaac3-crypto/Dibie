@@ -106,7 +106,11 @@ export const PROFILE_NAME_MAX = 20
 // Classes possibles pour un niveau et un sous-système
 export const classesOf = (level, subsystem) => CLASSES[subsystem]?.[level] ?? []
 
-export const getProfiles = () => lireTableau(PROFILES_KEY).filter(p => typeof p.id === 'string' && typeof p.name === 'string')
+// cloud : rattachement à une classe en ligne ({ classId, studentId, childCode,
+// classCode }), ou null (sauvegarde en ligne, lot 2)
+export const getProfiles = () => lireTableau(PROFILES_KEY)
+  .filter(p => typeof p.id === 'string' && typeof p.name === 'string')
+  .map(p => ({ ...p, cloud: p.cloud ?? null }))
 
 export const getProfile = (id) => getProfiles().find(p => p.id === id) ?? null
 
@@ -126,7 +130,7 @@ export const createProfile = ({ name, level, class: className = null, subsystem 
     id = `prof_${Math.random().toString(36).slice(2, 9)}`
   } while (profiles.some(p => p.id === id))
 
-  const profile = { id, name: pseudo, level, class: className, subsystem, createdAt: new Date().toISOString() }
+  const profile = { id, name: pseudo, level, class: className, subsystem, createdAt: new Date().toISOString(), cloud: null }
   try {
     const bruts = lireBrut(PROFILES_KEY)
     if (bruts === null) return { error: 'storage' }
@@ -192,6 +196,10 @@ export const saveUserProgress = async (userId, wordId, isCorrect, timeTaken, { g
   }
 }
 
+// Identifiant d'un score : sert à l'envoyer en ligne une seule fois
+// (sauvegarde en ligne, lot 2)
+const newScoreId = () => `sc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`
+
 // Sauvegarder score
 // details (facultatif) : informations de la partie, ex. graine de la grille
 export const saveScore = async (userId, gameType, score, niveau, details = {}) => {
@@ -199,6 +207,7 @@ export const saveScore = async (userId, gameType, score, niveau, details = {}) =
     const scores = JSON.parse(localStorage.getItem('dibieScores') || '[]')
     scores.push({
       ...details,
+      id: newScoreId(),
       userId,
       gameType,
       score,
@@ -271,6 +280,44 @@ export const clearMysteryInProgress = (userId) => {
     console.error('Erreur effacement partie mystère:', e)
     return false
   }
+}
+
+// Tous les scores locaux (lecture seule ; liste vide si illisible)
+export const getScores = () => lireTableau('dibieScores')
+
+// Donne un identifiant aux scores d'avant le lot 2 qui n'en ont pas ; renvoie
+// le nombre de scores complétés (0 si rien à faire ou stockage illisible)
+export const ensureScoreIds = () => {
+  const scores = lireBrut('dibieScores')
+  if (!Array.isArray(scores)) return 0
+  let completes = 0
+  const avecIds = scores.map(s => {
+    if (s === null || typeof s !== 'object' || typeof s.id === 'string') return s
+    completes++
+    return { ...s, id: newScoreId() }
+  })
+  if (completes === 0) return 0
+  try {
+    localStorage.setItem('dibieScores', JSON.stringify(avecIds))
+  } catch (e) {
+    console.error('Erreur identifiants de scores:', e)
+    return 0
+  }
+  return completes
+}
+
+// Rattache un profil local à sa classe en ligne ; false si profil inconnu ou
+// écriture impossible
+export const setProfileCloud = (profileId, cloud) => {
+  const bruts = lireBrut(PROFILES_KEY)
+  if (!Array.isArray(bruts) || !bruts.some(p => p?.id === profileId)) return false
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(bruts.map(p => (p?.id === profileId ? { ...p, cloud } : p))))
+  } catch (e) {
+    console.error('Erreur rattachement profil:', e)
+    return false
+  }
+  return true
 }
 
 // Obtenir scores utilisateur
