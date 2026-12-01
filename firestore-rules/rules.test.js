@@ -126,6 +126,32 @@ test('enseignant : liste ses propres classes, pas celles des autres', async () =
   await assertFails(getDocs(collection(db, 'classes')))
 })
 
+test('connexion anonyme (téléphone d\'élève) : ne crée pas de classe', async () => {
+  const db = env.authenticatedContext('anonyme1', { firebase: { sign_in_provider: 'anonymous' } }).firestore()
+  await assertFails(creerClasse(db, { teacherUid: 'anonyme1' }))
+})
+
+test('code hors format (minuscules, longueur, signes interdits) : refusé', async () => {
+  const db = env.authenticatedContext('prof1').firestore()
+  for (const code of ['k7m2px', 'K7M2PXX', 'K7M2P0', 'MERDE']) {
+    await assertFails(creerClasse(db, { classId: `c-${code}`, code }))
+  }
+})
+
+test('className : seulement une classe connue ou null, à la création comme au renommage', async () => {
+  const db = env.authenticatedContext('prof1').firestore()
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'classes', 'c9'), { ...classe('prof1', 'Q3W4ER'), className: { piege: true } })
+  batch.set(doc(db, 'classCodes', 'Q3W4ER'), { classId: 'c9' })
+  await assertFails(batch.commit())
+  const batch2 = writeBatch(db)
+  batch2.set(doc(db, 'classes', 'c8'), { ...classe('prof1', 'R5T6YU'), className: null })
+  batch2.set(doc(db, 'classCodes', 'R5T6YU'), { classId: 'c8' })
+  await assertSucceeds(batch2.commit())
+  await assertSucceeds(updateDoc(doc(db, 'classes', 'c8'), { className: 'Class 3' }))
+  await assertFails(updateDoc(doc(db, 'classes', 'c8'), { className: 'x'.repeat(500) }))
+})
+
 test('personne ne crée ni ne lit un document admins', async () => {
   const db = env.authenticatedContext('prof1').firestore()
   await assertFails(setDoc(doc(db, 'admins', 'prof1'), { role: 'admin' }))

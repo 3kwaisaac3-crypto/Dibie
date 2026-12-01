@@ -41,6 +41,7 @@ export function loadFirebase() {
         query: fsMod.query,
         where: fsMod.where,
         getDocs: fsMod.getDocs,
+        getDocsFromServer: fsMod.getDocsFromServer,
         writeBatch: fsMod.writeBatch,
         serverTimestamp: fsMod.serverTimestamp
       }

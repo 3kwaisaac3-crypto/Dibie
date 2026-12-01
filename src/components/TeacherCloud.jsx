@@ -22,6 +22,8 @@ export default function TeacherCloud() {
   const [status, setStatus] = useState('loading')
   const [teacher, setTeacher] = useState(null)
   const [classes, setClasses] = useState([])
+  // État de la liste : jamais « Aucune classe » si elle n'a pas été lue
+  const [classesState, setClassesState] = useState('loading') // loading | ok | error
   const [message, setMessage] = useState(null)
   const [busy, setBusy] = useState(false)
   const [email, setEmail] = useState('')
@@ -62,11 +64,12 @@ export default function TeacherCloud() {
   useEffect(() => {
     if (status !== 'signedIn' || !ctx) return undefined
     let cancelled = false
+    setClassesState('loading')
     listMyClasses(ctx)
-      .then(list => { if (!cancelled) setClasses(list) })
-      .catch(e => { if (!cancelled) setMessage(describeCloudError(e)) })
+      .then(list => { if (!cancelled) { setClasses(list); setClassesState('ok') } })
+      .catch(e => { if (!cancelled) { setClassesState('error'); setMessage(describeCloudError(e)) } })
     return () => { cancelled = true }
-  }, [status, ctx, created])
+  }, [status, ctx, created, attempt])
 
   // Lance une action Firebase ; l'erreur s'affiche en clair
   const run = async (action) => {
@@ -154,7 +157,13 @@ export default function TeacherCloud() {
           )}
 
           <h3>{t('Mes classes', 'My classes')}</h3>
-          {classes.length === 0
+          {classesState === 'loading' && <p className="teacher-cloud__hint">{t('Chargement des classes…', 'Loading classes…')}</p>}
+          {classesState === 'error' && (
+            <button className="teacher-cloud__btn" onClick={() => setAttempt(n => n + 1)}>
+              {t('Réessayer', 'Try again')}
+            </button>
+          )}
+          {classesState === 'ok' && (classes.length === 0
             ? <p className="teacher-cloud__hint">{t('Aucune classe pour le moment.', 'No class yet.')}</p>
             : (
               <ul className="teacher-cloud__classes">
@@ -168,7 +177,7 @@ export default function TeacherCloud() {
                   </li>
                 ))}
               </ul>
-              )}
+              ))}
 
           <form className="teacher-cloud__form" onSubmit={handleCreateClass}>
             <h3>{t('Créer une classe', 'Create a class')}</h3>

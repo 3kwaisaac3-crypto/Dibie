@@ -30,6 +30,7 @@ function fauxCtx({ uid = 'prof1', commitEchecs = [], docs = {} } = {}) {
         }
       }
     },
+    getDocsFromServer: async (q) => fb.getDocs(q),
     getDocs: async (q) => {
       const tous = Object.entries(docs).filter(([chemin]) => chemin.startsWith(`${q.chemin}/`))
       const retenus = tous.filter(([, data]) => (q.filtres || []).every(f => data[f.champ] === f.valeur))
@@ -92,6 +93,19 @@ test('createClass : nom vide refusé avant tout envoi (« invalid-name »), pas 
   assert.match(describeCloudError({ code: 'invalid-name' }).fr, /nom de la classe/)
 })
 
+test('createClass : réseau annoncé mais muet (commit sans réponse) → « unavailable » après le délai, sans nouvel essai', { timeout: 2000 }, async () => {
+  const { ctx, ecrits } = fauxCtx()
+  let commits = 0
+  const batchMuet = ctx.fb.writeBatch
+  ctx.fb.writeBatch = () => ({ ...batchMuet(), set: () => {}, commit: () => { commits++; return new Promise(() => {}) } })
+  await assert.rejects(
+    createClass(ctx, { name: 'CE1 A', level: 'CE1-CE2', subsystem: 'fr' }, { random: tirage(), timeoutMs: 20 }),
+    e => e.code === 'unavailable'
+  )
+  assert.equal(commits, 1)
+  assert.equal(ecrits.length, 0)
+})
+
 test('createClass : sans enseignant connecté, erreur « auth/not-signed-in »', async () => {
   const { ctx } = fauxCtx({ uid: null })
   await assert.rejects(createClass(ctx, { name: 'CE1 A', level: 'CE1-CE2', subsystem: 'fr' }), e => e.code === 'auth/not-signed-in')
@@ -108,6 +122,21 @@ test('listMyClasses : seulement les classes de l\'enseignant, la plus récente d
   })
   const classes = await listMyClasses(ctx)
   assert.deepEqual(classes.map(c => [c.id, c.name, c.code]), [['b', 'Récente', 'BBBBBB'], ['a', 'Ancienne', 'AAAAAA']])
+})
+
+test('listMyClasses : serveur injoignable → « unavailable », jamais une liste vide tirée du cache', { timeout: 2000 }, async () => {
+  const { ctx } = fauxCtx({ docs: {} })
+  // Firestore hors ligne : la lecture ordinaire répond avec le cache (vide),
+  // la lecture « depuis le serveur » échoue
+  ctx.fb.getDocs = async () => ({ docs: [], metadata: { fromCache: true } })
+  ctx.fb.getDocsFromServer = async () => { throw Object.assign(new Error('injoignable'), { code: 'unavailable' }) }
+  await assert.rejects(listMyClasses(ctx), e => e.code === 'unavailable')
+})
+
+test('listMyClasses : serveur muet → « unavailable » après le délai', { timeout: 2000 }, async () => {
+  const { ctx } = fauxCtx({ docs: {} })
+  ctx.fb.getDocsFromServer = () => new Promise(() => {})
+  await assert.rejects(listMyClasses(ctx, { timeoutMs: 20 }), e => e.code === 'unavailable')
 })
 
 test('describeCloudError : hors ligne, identifiants, compte existant, mot de passe court, autre', () => {

@@ -5,6 +5,19 @@ import { CLASS_CODE_LENGTH, generateCode } from './codes.js'
 
 const CLASS_NAME_MAX = 40
 
+// Wi-Fi sans Internet, portail captif, données mobiles mortes : le téléphone se
+// croit en ligne et Firestore attend sans fin. Au-delà de ce délai, on répond
+// « Connexion Internet nécessaire » au lieu de rester bloqué.
+export const NETWORK_TIMEOUT_MS = 15000
+
+function withTimeout(promise, timeoutMs) {
+  let timer
+  const delai = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Pas de réponse du serveur'), { code: 'unavailable' })), timeoutMs)
+  })
+  return Promise.race([promise, delai]).finally(() => clearTimeout(timer))
+}
+
 // --- Connexion -------------------------------------------------------------
 
 // Google par fenêtre surgissante (un onglet sur mobile) : la redirection casse
@@ -34,7 +47,7 @@ const currentUid = (auth) => {
 // Crée la classe et son code en une seule écriture groupée (règles :
 // firestore.rules). Code déjà pris : les règles refusent (permission-denied),
 // on tire un autre code, au plus maxTries fois.
-export async function createClass(ctx, { name, level, subsystem, className = null }, { random = Math.random, maxTries = 5 } = {}) {
+export async function createClass(ctx, { name, level, subsystem, className = null }, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
   const teacherUid = currentUid(ctx.auth)
   const classRef = fb.doc(fb.collection(db, 'classes'))
@@ -53,7 +66,7 @@ export async function createClass(ctx, { name, level, subsystem, className = nul
     batch.set(classRef, { ...data, code, createdAt: fb.serverTimestamp() })
     batch.set(fb.doc(db, 'classCodes', code), { classId: classRef.id })
     try {
-      await batch.commit()
+      await withTimeout(batch.commit(), timeoutMs)
       return { classId: classRef.id, code }
     } catch (e) {
       if (e?.code !== 'permission-denied') throw e
@@ -64,11 +77,14 @@ export async function createClass(ctx, { name, level, subsystem, className = nul
 
 const millis = (v) => (typeof v?.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : Number(v) || 0)
 
-// Classes de l'enseignant connecté, la plus récente d'abord
-export async function listMyClasses(ctx) {
+// Classes de l'enseignant connecté, la plus récente d'abord. Lecture depuis le
+// serveur : hors réseau, une lecture ordinaire répondrait avec le cache (vide
+// au premier chargement) et l'enseignant croirait ses classes perdues.
+export async function listMyClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
   const uid = currentUid(ctx.auth)
-  const snap = await fb.getDocs(fb.query(fb.collection(db, 'classes'), fb.where('teacherUid', '==', uid)))
+  const requete = fb.query(fb.collection(db, 'classes'), fb.where('teacherUid', '==', uid))
+  const snap = await withTimeout(fb.getDocsFromServer(requete), timeoutMs)
   return snap.docs
     .map(d => {
       const v = d.data()
