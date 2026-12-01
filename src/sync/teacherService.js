@@ -1,0 +1,104 @@
+// Comptes enseignants et classes (sauvegarde en ligne, lot 1 ; spec §5.1 à
+// §5.4). Chaque fonction reçoit ctx = { auth, db, fb } (loadFirebase, ou un
+// faux dans les tests) : aucun import de Firebase ici.
+import { CLASS_CODE_LENGTH, generateCode } from './codes.js'
+
+const CLASS_NAME_MAX = 40
+
+// --- Connexion -------------------------------------------------------------
+
+// Google par redirection : plus fiable que la fenêtre surgissante sur mobile
+export const signInWithGoogle = ({ auth, fb }) => fb.signInWithRedirect(auth, new fb.GoogleAuthProvider())
+
+export const signInWithEmail = ({ auth, fb }, email, password) =>
+  fb.signInWithEmailAndPassword(auth, String(email).trim(), password)
+
+export const createEmailAccount = ({ auth, fb }, email, password) =>
+  fb.createUserWithEmailAndPassword(auth, String(email).trim(), password)
+
+export const signOut = ({ auth, fb }) => fb.signOut(auth)
+
+// callback(user | null) ; renvoie la fonction de désabonnement
+export const onTeacherChange = ({ auth, fb }, callback) => fb.onAuthStateChanged(auth, callback)
+
+// --- Classes ---------------------------------------------------------------
+
+const currentUid = (auth) => {
+  const uid = auth?.currentUser?.uid
+  if (!uid) throw Object.assign(new Error('Enseignant non connecté'), { code: 'auth/not-signed-in' })
+  return uid
+}
+
+// Crée la classe et son code en une seule écriture groupée (règles :
+// firestore.rules). Code déjà pris : les règles refusent (permission-denied),
+// on tire un autre code, au plus maxTries fois.
+export async function createClass(ctx, { name, level, subsystem, className = null }, { random = Math.random, maxTries = 5 } = {}) {
+  const { db, fb } = ctx
+  const teacherUid = currentUid(ctx.auth)
+  const classRef = fb.doc(fb.collection(db, 'classes'))
+  const data = {
+    name: String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, CLASS_NAME_MAX),
+    level,
+    subsystem,
+    className: className || null,
+    teacherUid
+  }
+  // Sinon les règles refuseraient (permission-denied), pris à tort pour un code déjà pris
+  if (data.name === '') throw Object.assign(new Error('Nom de classe vide'), { code: 'invalid-name' })
+  for (let essai = 0; essai < maxTries; essai++) {
+    const code = generateCode(CLASS_CODE_LENGTH, random)
+    const batch = fb.writeBatch(db)
+    batch.set(classRef, { ...data, code, createdAt: fb.serverTimestamp() })
+    batch.set(fb.doc(db, 'classCodes', code), { classId: classRef.id })
+    try {
+      await batch.commit()
+      return { classId: classRef.id, code }
+    } catch (e) {
+      if (e?.code !== 'permission-denied') throw e
+    }
+  }
+  throw Object.assign(new Error('Aucun code de classe libre'), { code: 'code-collision' })
+}
+
+const millis = (v) => (typeof v?.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : Number(v) || 0)
+
+// Classes de l'enseignant connecté, la plus récente d'abord
+export async function listMyClasses(ctx) {
+  const { db, fb } = ctx
+  const uid = currentUid(ctx.auth)
+  const snap = await fb.getDocs(fb.query(fb.collection(db, 'classes'), fb.where('teacherUid', '==', uid)))
+  return snap.docs
+    .map(d => {
+      const v = d.data()
+      return { id: d.id, name: v.name, level: v.level, subsystem: v.subsystem, className: v.className ?? null, code: v.code, createdAt: v.createdAt ?? null }
+    })
+    .sort((a, b) => millis(b.createdAt) - millis(a.createdAt))
+}
+
+// --- Messages d'erreur -----------------------------------------------------
+
+const MESSAGES = {
+  offline: {
+    fr: 'Connexion Internet nécessaire. Les jeux marchent toujours sans réseau.',
+    en: 'Internet connection needed. The games still work offline.'
+  },
+  credentials: { fr: 'Courriel ou mot de passe incorrect.', en: 'Wrong email or password.' },
+  exists: { fr: 'Ce courriel a déjà un compte : connectez-vous.', en: 'This email already has an account: sign in.' },
+  weak: { fr: 'Mot de passe trop court : 6 caractères au moins.', en: 'Password too short: at least 6 characters.' },
+  name: { fr: 'Donnez un nom de la classe.', en: 'Give the class a name.' },
+  other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
+}
+
+const CODES = {
+  unavailable: 'offline',
+  'auth/network-request-failed': 'offline',
+  'auth/wrong-password': 'credentials',
+  'auth/invalid-credential': 'credentials',
+  'auth/user-not-found': 'credentials',
+  'auth/invalid-email': 'credentials',
+  'auth/email-already-in-use': 'exists',
+  'auth/weak-password': 'weak',
+  'invalid-name': 'name'
+}
+
+export const describeCloudError = (error) => MESSAGES[CODES[error?.code] ?? 'other']
