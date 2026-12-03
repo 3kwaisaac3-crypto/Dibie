@@ -1,0 +1,29 @@
+/* Élèves d'une classe (espace Enseignant, sauvegarde en ligne, lot 3) */
+.class-students { flex-basis: 100%; margin-top: 8px; }
+.class-students__hint { margin: 6px 0; color: #555; font-size: 0.9rem; line-height: 1.4; }
+.class-students__message {
+  margin: 0 0 10px; padding: 10px 12px; border: 1px solid #e6b84a;
+  border-radius: 6px; background: #fff8df; color: #5f4a00;
+}
+.class-students__scroll { overflow-x: auto; }
+.class-students__table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.class-students__table th, .class-students__table td {
+  padding: 8px 6px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle;
+}
+.class-students__row--open { background: #e8f2fd; }
+.class-students__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.class-students__btn {
+  min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px;
+  background: #1976d2; color: #fff; font-size: 1rem; cursor: pointer;
+}
+.class-students__btn--small { padding: 8px 10px; }
+.class-students__btn--secondary { background: #eee; color: #222; margin-left: 8px; }
+.class-students__btn--danger { background: #c62828; }
+.class-students__btn:disabled { opacity: 0.6; cursor: default; }
+.class-students__card { margin-top: 12px; padding: 12px; border: 1px solid #bbb; border-radius: 8px; background: #fff; }
+.class-students__card h4 { margin: 0 0 6px; }
+.class-students__childcode { margin: 4px 0 12px; font-family: monospace; font-size: 1.6rem; font-weight: bold; letter-spacing: 0.15em; }
+.class-students__games { list-style: none; margin: 8px 0 14px; padding: 0; }
+.class-students__games li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid #eee; }
+.class-students__games span { color: #555; font-size: 0.9rem; }
+.class-students__confirm p { margin: 0 0 8px; color: #7a1c1c; }
