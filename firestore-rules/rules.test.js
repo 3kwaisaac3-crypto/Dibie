@@ -5,7 +5,7 @@
 import { test, before, after, beforeEach } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing'
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, arrayUnion, writeBatch, serverTimestamp } from 'firebase/firestore'
 
 let env
 
@@ -156,4 +156,156 @@ test('personne ne crée ni ne lit un document admins', async () => {
   const db = env.authenticatedContext('prof1').firestore()
   await assertFails(setDoc(doc(db, 'admins', 'prof1'), { role: 'admin' }))
   await assertFails(getDoc(doc(db, 'admins', 'isaac')))
+})
+
+// --- Lot 2 : élèves, codes enfant, scores ----------------------------------
+
+const ANONYME = { firebase: { sign_in_provider: 'anonymous' } }
+const appareil = (uid = 'app1') => env.authenticatedContext(uid, ANONYME).firestore()
+
+const eleve = (uid, overrides = {}) => ({
+  pseudonym: 'Awa', level: 'CE1-CE2', class: 'CE1', subsystem: 'fr',
+  classCode: 'K7M2PX', childCode: 'ABCD2345',
+  deviceUids: [uid], parentUids: [], createdAt: serverTimestamp(),
+  ...overrides
+})
+
+// Classe c1 (code K7M2PX) de prof1, posée sans les règles
+async function avecClasse() {
+  await avecDonnees(async db => {
+    await setDoc(doc(db, 'classes', 'c1'), { ...classe('prof1', 'K7M2PX'), createdAt: new Date() })
+    await setDoc(doc(db, 'classCodes', 'K7M2PX'), { classId: 'c1' })
+  })
+}
+
+// Crée l'élève s1 et son code enfant en une écriture groupée, comme joinClass
+function creerEleve(db, uid, { donnees = {}, code = donnees.childCode ?? 'ABCD2345', pointe = { classId: 'c1', studentId: 's1' } } = {}) {
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'classes', 'c1', 'students', 's1'), eleve(uid, { childCode: code, ...donnees }))
+  batch.set(doc(db, 'childCodes', code), pointe)
+  return batch.commit()
+}
+
+// Élève s1 (appareil app1, code ABCD2345) posé sans les règles
+async function avecEleve() {
+  await avecClasse()
+  await avecDonnees(async db => {
+    await setDoc(doc(db, 'classes', 'c1', 'students', 's1'), { ...eleve('app1'), createdAt: new Date() })
+    await setDoc(doc(db, 'childCodes', 'ABCD2345'), { classId: 'c1', studentId: 's1' })
+  })
+}
+
+const SCORE = { gameType: 'quiz', score: 30, niveau: 'CE1-CE2', date: '2026-12-01T10:00:00.000Z', details: { seed: 12, language: 'fr' } }
+const refScore = (db, id = 'sc_1') => doc(db, 'classes', 'c1', 'students', 's1', 'scores', id)
+
+test('appareil (anonyme) : crée un élève avec le bon code de classe', async () => {
+  await avecClasse()
+  await assertSucceeds(creerEleve(appareil(), 'app1'))
+})
+
+test('élève : refusé si code de classe faux, deviceUids d\'un autre, parentUids non vide', async () => {
+  await avecClasse()
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { classCode: 'Q3W4ER' } }))
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { deviceUids: ['autre'] } }))
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { parentUids: ['parent1'] } }))
+})
+
+test('élève : refusé si pseudonyme vide ou trop long, champ inconnu, niveau inconnu', async () => {
+  await avecClasse()
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { pseudonym: '' } }))
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { pseudonym: 'x'.repeat(21) } }))
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { vraiNom: 'Jean' } }))
+  await assertFails(creerEleve(appareil(), 'app1', { donnees: { level: 'CM3' } }))
+})
+
+test('élève : code enfant hors format, déjà pris, ou absent de l\'écriture : refusé', async () => {
+  await avecClasse()
+  await assertFails(creerEleve(appareil(), 'app1', { code: 'abcd2345' }))
+  await assertFails(creerEleve(appareil(), 'app1', { code: 'ABCD234' }))
+  await assertFails(setDoc(doc(appareil(), 'classes', 'c1', 'students', 's2'), eleve('app1', { childCode: 'QQQQ2345' })))
+  await avecDonnees(db => setDoc(doc(db, 'childCodes', 'ABCD2345'), { classId: 'autre', studentId: 'x' }))
+  await assertFails(creerEleve(appareil(), 'app1'))
+})
+
+test('code enfant qui ne pointe pas sur l\'élève créé : refusé', async () => {
+  await avecClasse()
+  await assertFails(creerEleve(appareil(), 'app1', { pointe: { classId: 'c1', studentId: 'autre' } }))
+})
+
+test('appareil de l\'élève : écrit un score valide ; renvoi identique accepté ; modification et suppression refusées', async () => {
+  await avecEleve()
+  const db = appareil('app1')
+  await assertSucceeds(setDoc(refScore(db), SCORE))
+  await assertSucceeds(setDoc(refScore(db), SCORE))
+  await assertFails(setDoc(refScore(db), { ...SCORE, score: 999 }))
+  await assertFails(deleteDoc(refScore(db)))
+})
+
+test('autre appareil : n\'écrit pas de score pour cet élève', async () => {
+  await avecEleve()
+  await assertFails(setDoc(refScore(appareil('intrus')), SCORE))
+})
+
+test('score invalide : négatif, trop grand, sans gameType, champ inconnu, details non objet', async () => {
+  await avecEleve()
+  const db = appareil('app1')
+  await assertFails(setDoc(refScore(db, 'a'), { ...SCORE, score: -1 }))
+  await assertFails(setDoc(refScore(db, 'b'), { ...SCORE, score: 100001 }))
+  const sansType = { ...SCORE }
+  delete sansType.gameType
+  await assertFails(setDoc(refScore(db, 'c'), sansType))
+  await assertFails(setDoc(refScore(db, 'd'), { ...SCORE, vraiNom: 'Jean' }))
+  await assertFails(setDoc(refScore(db, 'e'), { ...SCORE, details: 'texte' }))
+})
+
+test('nouvel appareil : se rattache avec le bon code enfant, puis écrit un score', async () => {
+  await avecEleve()
+  const db = appareil('app2')
+  await assertSucceeds(updateDoc(doc(db, 'classes', 'c1', 'students', 's1'), { deviceUids: arrayUnion('app2'), joinCode: 'ABCD2345' }))
+  await assertSucceeds(setDoc(refScore(db, 'sc_2'), SCORE))
+})
+
+test('rattachement refusé : mauvais code enfant, retrait d\'un autre appareil, autre champ modifié', async () => {
+  await avecEleve()
+  const ref = doc(appareil('app2'), 'classes', 'c1', 'students', 's1')
+  await assertFails(updateDoc(ref, { deviceUids: arrayUnion('app2'), joinCode: 'QQQQ2345' }))
+  await assertFails(updateDoc(ref, { deviceUids: ['app2'], joinCode: 'ABCD2345' }))
+  await assertFails(updateDoc(ref, { deviceUids: arrayUnion('app2'), joinCode: 'ABCD2345', pseudonym: 'Autre' }))
+})
+
+test('rattachement : sans le code enfant dans la requête, refusé même si le code est déjà stocké ; seul son propre uid s\'ajoute', async () => {
+  await avecEleve()
+  const ref = (uid) => doc(appareil(uid), 'classes', 'c1', 'students', 's1')
+  await assertSucceeds(updateDoc(ref('app2'), { deviceUids: arrayUnion('app2'), joinCode: 'ABCD2345' }))
+  // le code est resté dans le document : un intrus qui connaît les identifiants ne doit pas passer
+  await assertFails(updateDoc(ref('intrus'), { deviceUids: arrayUnion('intrus') }))
+  // un appareil déjà rattaché ne peut pas ajouter l'uid d'un autre
+  await assertFails(updateDoc(ref('app2'), { deviceUids: arrayUnion('complice'), joinCode: 'ABCD2345' }))
+  // un troisième appareil avec le bon code passe toujours
+  await assertSucceeds(updateDoc(ref('app3'), { deviceUids: arrayUnion('app3'), joinCode: 'ABCD2345' }))
+})
+
+test('lectures : enseignant de la classe, admin et appareil de l\'élève lisent ; autre enseignant et intrus non', async () => {
+  await avecEleve()
+  await avecDonnees(async db => {
+    await setDoc(doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1'), SCORE)
+    await setDoc(doc(db, 'admins', 'isaac'), { role: 'admin' })
+  })
+  const prof = env.authenticatedContext('prof1').firestore()
+  await assertSucceeds(getDoc(doc(prof, 'classes', 'c1', 'students', 's1')))
+  await assertSucceeds(getDocs(collection(prof, 'classes', 'c1', 'students')))
+  await assertSucceeds(getDocs(collection(prof, 'classes', 'c1', 'students', 's1', 'scores')))
+  const admin = env.authenticatedContext('isaac').firestore()
+  await assertSucceeds(getDocs(collection(admin, 'classes', 'c1', 'students', 's1', 'scores')))
+  await assertSucceeds(getDoc(doc(appareil('app1'), 'classes', 'c1', 'students', 's1')))
+  const autre = env.authenticatedContext('prof2').firestore()
+  await assertFails(getDoc(doc(autre, 'classes', 'c1', 'students', 's1')))
+  await assertFails(getDocs(collection(autre, 'classes', 'c1', 'students', 's1', 'scores')))
+  await assertFails(getDoc(doc(appareil('intrus'), 'classes', 'c1', 'students', 's1')))
+})
+
+test('childCodes : get si connecté, jamais list', async () => {
+  await avecEleve()
+  await assertSucceeds(getDoc(doc(appareil('x'), 'childCodes', 'ABCD2345')))
+  await assertFails(getDocs(collection(appareil('x'), 'childCodes')))
 })

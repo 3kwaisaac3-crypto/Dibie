@@ -10,7 +10,7 @@ const CLASS_NAME_MAX = 40
 // « Connexion Internet nécessaire » au lieu de rester bloqué.
 export const NETWORK_TIMEOUT_MS = 15000
 
-function withTimeout(promise, timeoutMs) {
+export function withTimeout(promise, timeoutMs) {
   let timer
   const delai = new Promise((resolve, reject) => {
     timer = setTimeout(() => reject(Object.assign(new Error('Pas de réponse du serveur'), { code: 'unavailable' })), timeoutMs)
@@ -104,6 +104,8 @@ const MESSAGES = {
   exists: { fr: 'Ce courriel a déjà un compte : connectez-vous.', en: 'This email already has an account: sign in.' },
   weak: { fr: 'Mot de passe trop court : 6 caractères au moins.', en: 'Password too short: at least 6 characters.' },
   name: { fr: 'Donnez un nom de la classe.', en: 'Give the class a name.' },
+  badCode: { fr: 'Ce code de classe n’est pas valide : il a 6 signes, sans 0, O, 1, I ni L.', en: 'This class code is not valid: it has 6 characters, without 0, O, 1, I or L.' },
+  noClass: { fr: 'Aucune classe n’a ce code. Vérifiez-le auprès de l’enseignant.', en: 'No class has this code. Check it with the teacher.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
 
@@ -116,7 +118,9 @@ const CODES = {
   'auth/invalid-email': 'credentials',
   'auth/email-already-in-use': 'exists',
   'auth/weak-password': 'weak',
-  'invalid-name': 'name'
+  'invalid-name': 'name',
+  'invalid-code': 'badCode',
+  'class-not-found': 'noClass'
 }
 
 export const describeCloudError = (error) => MESSAGES[CODES[error?.code] ?? 'other']

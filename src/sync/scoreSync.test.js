@@ -1,0 +1,168 @@
+// File d'envoi des scores (sauvegarde en ligne, lot 2). Firebase est remplacé
+// par un faux en mémoire, passé dans ctx : aucun réseau.
+import { test, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+
+const stockage = new Map()
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: key => (stockage.has(key) ? stockage.get(key) : null),
+    setItem: (key, value) => { stockage.set(key, String(value)) },
+    removeItem: key => { stockage.delete(key) }
+  }
+})
+
+const { SENT_KEY, sanitizeScore, pendingScores, pendingCount, syncProfile } = await import('./scoreSync.js')
+
+const CLOUD = { classId: 'c1', studentId: 's1', childCode: 'ABCD2345', classCode: 'K7M2PX' }
+const PROFIL = { id: 'prof_x', name: 'Awa', level: 'CE1-CE2', cloud: CLOUD }
+const score = (id, date, extra = {}) => ({ id, userId: 'prof_x', gameType: 'quiz', score: 30, niveau: 'CE1-CE2', date, ...extra })
+const poser = (scores) => stockage.set('dibieScores', JSON.stringify(scores))
+const envoyes = () => JSON.parse(stockage.get(SENT_KEY) ?? '[]')
+
+beforeEach(() => stockage.clear())
+
+// echecs : erreurs levées aux premiers setDoc (dans l'ordre des appels)
+function fauxCtx({ echecs = [], uid = 'app1' } = {}) {
+  const ecrits = []
+  const misAJour = []
+  const fb = {
+    doc: (db, ...segments) => ({ chemin: segments.join('/') }),
+    arrayUnion: (...valeurs) => ({ arrayUnion: valeurs }),
+    setDoc: async (ref, data) => {
+      const echec = echecs.shift()
+      if (echec) throw echec
+      ecrits.push({ chemin: ref.chemin, data })
+    },
+    updateDoc: async (ref, data) => { misAJour.push({ chemin: ref.chemin, data }) }
+  }
+  return { ctx: { auth: { currentUser: { uid } }, db: {}, fb }, ecrits, misAJour }
+}
+const erreur = code => Object.assign(new Error(code), { code })
+
+test('sanitizeScore : garde les 4 champs et des details simples', () => {
+  const r = sanitizeScore(score('sc_1', '2026-12-01T10:00:00.000Z', { seed: 12, language: 'fr', gagne: true }))
+  assert.deepEqual(r, {
+    gameType: 'quiz', score: 30, niveau: 'CE1-CE2', date: '2026-12-01T10:00:00.000Z',
+    details: { seed: 12, language: 'fr', gagne: true }
+  })
+})
+
+test('sanitizeScore : retire objets, tableaux, longs textes et clés au-delà de 20 ; jamais id ni userId', () => {
+  const extra = { objet: { a: 1 }, liste: [1], long: 'x'.repeat(101), nul: null }
+  for (let i = 0; i < 25; i++) extra[`k${i}`] = i
+  const { details, ...reste } = sanitizeScore(score('sc_1', 'd', extra))
+  assert.equal(Object.keys(details).length, 20)
+  for (const interdit of ['objet', 'liste', 'long', 'nul', 'id', 'userId']) assert.ok(!(interdit in details), interdit)
+  assert.deepEqual(Object.keys(reste).sort(), ['date', 'gameType', 'niveau', 'score'])
+})
+
+test('sanitizeScore : niveau absent → null', () => {
+  assert.equal(sanitizeScore({ ...score('sc_1', 'd'), niveau: undefined }).niveau, null)
+})
+
+test('pendingScores : profil non rattaché → []', () => {
+  assert.deepEqual(pendingScores({ id: 'prof_x', cloud: null }, [score('a', '2026-01-01')], []), [])
+})
+
+test('pendingScores : exclut envoyés, autre profil, sans id ; trie par date', () => {
+  const scores = [
+    score('c', '2026-03-01'), score('a', '2026-01-01'), score('b', '2026-02-01'),
+    { ...score('d', '2026-04-01'), userId: 'autre' },
+    { ...score('e', '2026-05-01'), id: undefined }
+  ]
+  assert.deepEqual(pendingScores(PROFIL, scores, ['b']).map(s => s.id), ['a', 'c'])
+})
+
+test('pendingCount : lit le téléphone', () => {
+  poser([score('a', '2026-01-01'), score('b', '2026-02-01')])
+  stockage.set(SENT_KEY, JSON.stringify(['a']))
+  assert.equal(pendingCount(PROFIL), 1)
+  stockage.set(SENT_KEY, 'illisible')
+  assert.equal(pendingCount(PROFIL), 2)
+})
+
+test('syncProfile : envoie les 3 scores en attente, chacun une fois, au bon chemin', async () => {
+  poser([score('sc_b', '2026-02-01'), score('sc_a', '2026-01-01'), score('sc_c', '2026-03-01')])
+  const { ctx, ecrits } = fauxCtx()
+  const r = await syncProfile(ctx, PROFIL)
+  assert.deepEqual(r, { sent: 3, pending: 0 })
+  assert.deepEqual(ecrits.map(e => e.chemin), [
+    'classes/c1/students/s1/scores/sc_a',
+    'classes/c1/students/s1/scores/sc_b',
+    'classes/c1/students/s1/scores/sc_c'
+  ])
+  assert.deepEqual(envoyes().sort(), ['sc_a', 'sc_b', 'sc_c'])
+})
+
+test('syncProfile : envoi idempotent, un second appel n\'écrit rien', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx, ecrits } = fauxCtx()
+  await syncProfile(ctx, PROFIL)
+  const r = await syncProfile(ctx, PROFIL)
+  assert.deepEqual(r, { sent: 0, pending: 0 })
+  assert.equal(ecrits.length, 1)
+})
+
+test('syncProfile : réponse perdue puis renvoi → même chemin, même contenu', async () => {
+  poser([score('sc_a', '2026-01-01', { seed: 1 })])
+  const premier = fauxCtx({ echecs: [erreur('unavailable')] })
+  assert.equal((await syncProfile(premier.ctx, PROFIL)).error, 'unavailable')
+  assert.deepEqual(envoyes(), [])
+  const second = fauxCtx()
+  await syncProfile(second.ctx, PROFIL)
+  assert.equal(second.ecrits[0].chemin, 'classes/c1/students/s1/scores/sc_a')
+  assert.deepEqual(second.ecrits[0].data.details, { seed: 1 })
+})
+
+test('syncProfile : coupure au milieu → { sent: 1, pending: 2 }, le rappel envoie les 2 restants', async () => {
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01'), score('sc_c', '2026-03-01')])
+  const { ctx } = fauxCtx({ echecs: [null, erreur('unavailable')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 1, pending: 2, error: 'unavailable' })
+  assert.deepEqual(envoyes(), ['sc_a'])
+  const suite = fauxCtx()
+  assert.deepEqual(await syncProfile(suite.ctx, PROFIL), { sent: 2, pending: 0 })
+  assert.deepEqual(envoyes().sort(), ['sc_a', 'sc_b', 'sc_c'])
+})
+
+test('syncProfile : permission refusée → rattachement par code enfant, puis envoi', async () => {
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
+  const { ctx, ecrits, misAJour } = fauxCtx({ uid: 'app2', echecs: [erreur('permission-denied')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 2, pending: 0 })
+  assert.deepEqual(misAJour, [{ chemin: 'classes/c1/students/s1', data: { deviceUids: { arrayUnion: ['app2'] }, joinCode: 'ABCD2345' } }])
+  assert.equal(ecrits.length, 2)
+})
+
+test('syncProfile : permission toujours refusée après rattachement → error, rien de marqué envoyé', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx, misAJour } = fauxCtx({ echecs: [erreur('permission-denied'), erreur('permission-denied')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 1, error: 'permission-denied' })
+  assert.equal(misAJour.length, 1)
+  assert.deepEqual(envoyes(), [])
+})
+
+test('syncProfile : rattachement impossible (réseau) → error du rattachement', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx } = fauxCtx({ echecs: [erreur('permission-denied')] })
+  ctx.fb.updateDoc = async () => { throw erreur('unavailable') }
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 1, error: 'unavailable' })
+})
+
+test('pendingScores : un score inenvoyable (score null, date absente, sans type) ne bloque pas les autres', () => {
+  const scores = [
+    score('mauvais1', '2026-01-01', { score: null }),
+    { ...score('mauvais2', '2026-01-02'), date: undefined },
+    { ...score('mauvais3', '2026-01-03'), gameType: '' },
+    score('bon', '2026-01-04')
+  ]
+  assert.deepEqual(pendingScores(PROFIL, scores, []).map(s => s.id), ['bon'])
+})
+
+test('syncProfile : score refusé définitivement (invalid-argument) → écarté, les suivants partent', async () => {
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
+  const { ctx, ecrits } = fauxCtx({ echecs: [erreur('invalid-argument')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 1, pending: 0 })
+  assert.deepEqual(ecrits.map(e => e.chemin), ['classes/c1/students/s1/scores/sc_b'])
+  assert.deepEqual((await syncProfile(fauxCtx().ctx, PROFIL)), { sent: 0, pending: 0 })
+})
