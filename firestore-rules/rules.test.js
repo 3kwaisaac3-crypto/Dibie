@@ -309,3 +309,66 @@ test('childCodes : get si connecté, jamais list', async () => {
   await assertSucceeds(getDoc(doc(appareil('x'), 'childCodes', 'ABCD2345')))
   await assertFails(getDocs(collection(appareil('x'), 'childCodes')))
 })
+
+// --- Lot 3 : résumé de l'élève (stats) et suppression par l'enseignant -----
+
+const STATS = { points: 50, games: 2, lastGame: 'quiz', lastDate: '2026-12-01T10:00:00.000Z', byGame: { quiz: { games: 2, points: 50, best: 30 } } }
+const refEleve = (db) => doc(db, 'classes', 'c1', 'students', 's1')
+
+test('stats : l\'appareil de l\'élève écrit un résumé valide ; refusé pour un autre appareil, un champ en plus, des points négatifs, byGame de 31 entrées, un autre champ modifié', async () => {
+  await avecEleve()
+  await assertSucceeds(updateDoc(refEleve(appareil('app1')), { stats: STATS }))
+  await assertFails(updateDoc(refEleve(appareil('intrus')), { stats: STATS }))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: { ...STATS, vraiNom: 'Jean' } }))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: { ...STATS, points: -1 } }))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: { ...STATS, games: 1.5 } }))
+  const trop = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`jeu${i}`, { games: 1 }]))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: { ...STATS, byGame: trop } }))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: STATS, pseudonym: 'Autre' }))
+  await assertFails(updateDoc(refEleve(appareil('app1')), { stats: { ...STATS, lastGame: 'x'.repeat(41) } }))
+})
+
+// Élève s1 avec un score, un parent lié (parent1), un admin (isaac)
+async function avecEleveEtScore() {
+  await avecEleve()
+  await avecDonnees(async db => {
+    await setDoc(doc(db, 'classes', 'c1', 'students', 's1'), { ...eleve('app1'), parentUids: ['parent1'], createdAt: new Date() })
+    await setDoc(doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1'), SCORE)
+    await setDoc(doc(db, 'admins', 'isaac'), { role: 'admin' })
+  })
+}
+
+test('suppression : l\'enseignant de la classe supprime un score, le code enfant puis l\'élève', async () => {
+  await avecEleveEtScore()
+  const prof = env.authenticatedContext('prof1').firestore()
+  await assertSucceeds(deleteDoc(doc(prof, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1')))
+  const lot = writeBatch(prof)
+  lot.delete(doc(prof, 'childCodes', 'ABCD2345'))
+  lot.delete(refEleve(prof))
+  await assertSucceeds(lot.commit())
+})
+
+test('suppression : refusée pour un autre enseignant, l\'admin, l\'appareil de l\'élève, un parent lié', async () => {
+  await avecEleveEtScore()
+  const refSc = (db) => doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1')
+  const intrus = {
+    autre: env.authenticatedContext('prof2').firestore(),
+    admin: env.authenticatedContext('isaac').firestore(),
+    appareil: appareil('app1'),
+    parent: env.authenticatedContext('parent1').firestore()
+  }
+  for (const [qui, db] of Object.entries(intrus)) {
+    await assertFails(deleteDoc(refSc(db)), `score par ${qui}`)
+    await assertFails(deleteDoc(doc(db, 'childCodes', 'ABCD2345')), `code par ${qui}`)
+    await assertFails(deleteDoc(refEleve(db)), `élève par ${qui}`)
+  }
+})
+
+test("suppression : des scores restés après la suppression de l'élève peuvent encore être effacés par l'enseignant, pas par un autre", async () => {
+  await avecEleveEtScore()
+  const prof = env.authenticatedContext('prof1').firestore()
+  await assertSucceeds(deleteDoc(refEleve(prof)))
+  const refSc = (db) => doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1')
+  await assertFails(deleteDoc(refSc(env.authenticatedContext('prof2').firestore())))
+  await assertSucceeds(deleteDoc(refSc(prof)))
+})

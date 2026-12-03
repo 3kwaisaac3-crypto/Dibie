@@ -119,6 +119,23 @@ service cloud.firestore {
         && (!('details' in d) || (d.details is map && d.details.size() <= 20));
     }
 
+    // Résumé de l'élève, écrit par son appareil (lot 3) : champs simples, bornés
+    function isValidStats(s) {
+      return s is map
+        && s.keys().hasOnly(['points', 'games', 'lastGame', 'lastDate', 'byGame'])
+        && s.keys().hasAll(['points', 'games', 'lastGame', 'lastDate', 'byGame'])
+        && s.points is int && s.points >= 0 && s.points <= 10000000
+        && s.games is int && s.games >= 0 && s.games <= 100000
+        && (s.lastGame == null || (s.lastGame is string && s.lastGame.size() <= 40))
+        && (s.lastDate == null || (s.lastDate is string && s.lastDate.size() <= 40))
+        && s.byGame is map && s.byGame.size() <= 30;
+    }
+
+    // Enseignant de la classe : seul à supprimer (jamais l'admin, l'appareil ni le parent)
+    function isTeacherOfClass(classId) {
+      return signedIn() && classDoc(classId).teacherUid == request.auth.uid;
+    }
+
     match /classes/{classId}/students/{studentId} {
       allow read: if canReadStudent(classId, resource.data);
 
@@ -151,7 +168,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.classId == classId
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.studentId == studentId;
 
-      allow delete: if false;
+      // Résumé : l'appareil de l'élève ne change que `stats`
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.deviceUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats'])
+        && isValidStats(request.resource.data.stats);
+
+      // Suppression d'un élève (avec ses scores et son code enfant) : l'enseignant de la classe
+      allow delete: if isTeacherOfClass(classId);
 
       match /scores/{scoreId} {
         allow read: if canReadStudent(classId, studentDoc(classId, studentId));
@@ -165,7 +189,7 @@ service cloud.firestore {
           && request.auth.uid in studentDoc(classId, studentId).deviceUids
           && request.resource.data == resource.data;
 
-        allow delete: if false;
+        allow delete: if isTeacherOfClass(classId);
       }
     }
 
@@ -180,7 +204,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)/students/$(request.resource.data.studentId)).data.childCode == code
         && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)/students/$(request.resource.data.studentId)).data.deviceUids == [request.auth.uid];
 
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() && classDoc(resource.data.classId).teacherUid == request.auth.uid;
     }
 
     // Liste des admins : gérée à la main dans la console, jamais par l'application
