@@ -5,6 +5,7 @@ import { getProfiles } from '../db/index.js'
 import { loadFirebase } from './firebase.js'
 import { pendingCount, syncProfile } from './scoreSync.js'
 import { ensureDeviceUser } from './studentService.js'
+import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 
 const BASE_DELAY_MS = 30000
 const MAX_DELAY_MS = 600000
@@ -27,7 +28,7 @@ export function runSyncOnce({ load = loadFirebase, online = () => navigator.onLi
     let sent = 0
     let pending = total
     try {
-      const ctx = await load()
+      const ctx = await withTimeout(load(), NETWORK_TIMEOUT_MS)
       await ensureDeviceUser(ctx)
       for (const p of profils) {
         if (pendingCount(p) === 0) continue

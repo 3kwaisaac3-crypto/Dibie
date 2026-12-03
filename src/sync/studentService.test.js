@@ -132,3 +132,25 @@ test('messages : code de classe mal tapé, classe inconnue', () => {
   assert.match(describeCloudError({ code: 'class-not-found' }).fr, /Aucune classe/)
   assert.match(describeCloudError({ code: 'class-not-found' }).en, /No class/)
 })
+
+test('joinClass : réponse perdue puis nouvel essai avec « resume » → même élève, pas de doublon', async () => {
+  const essais = []
+  const premier = fauxCtx({ docs: AVEC_CLASSE, commitEchecs: [Object.assign(new Error('muet'), { code: 'unavailable' })] })
+  await assert.rejects(joinClass(premier.ctx, PROFIL, 'K7M2PX', { random: tirage(), onAttempt: r => essais.push(r) }), e => e.code === 'unavailable')
+  assert.equal(essais.length, 1)
+  // l'écriture est finalement arrivée au serveur : l'élève existe
+  const resume = essais[0]
+  const second = fauxCtx({ docs: { ...AVEC_CLASSE, [`classes/c1/students/${resume.studentId}`]: { deviceUids: ['app1'] } } })
+  const r = await joinClass(second.ctx, PROFIL, 'K7M2PX', { resume })
+  assert.deepEqual(r, { classId: 'c1', studentId: resume.studentId, childCode: resume.childCode, classCode: 'K7M2PX' })
+  assert.equal(second.ecrits.length, 0)
+})
+
+test('joinClass : « resume » alors que l\'élève n\'existe pas → même identifiant et même code enfant réécrits', async () => {
+  const resume = { classId: 'c1', studentId: 'stud1', childCode: 'ABCD2345', classCode: 'K7M2PX' }
+  const { ctx, ecrits } = fauxCtx({ docs: AVEC_CLASSE })
+  const r = await joinClass(ctx, PROFIL, 'K7M2PX', { resume })
+  assert.equal(r.studentId, 'stud1')
+  assert.equal(r.childCode, 'ABCD2345')
+  assert.equal(ecrits[0][0].chemin, 'classes/c1/students/stud1')
+})

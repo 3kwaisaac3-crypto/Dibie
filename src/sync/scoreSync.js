@@ -53,13 +53,20 @@ export function sanitizeScore(score) {
   }
 }
 
+// Un score que les règles refuseraient toujours (valeur absente ou illisible)
+// est écarté : il ne doit pas bloquer les suivants
+const estEnvoyable = (s) =>
+  typeof s.gameType === 'string' && s.gameType.length > 0 && s.gameType.length <= 40 &&
+  typeof s.score === 'number' && Number.isFinite(s.score) && s.score >= 0 && s.score <= 100000 &&
+  typeof s.date === 'string' && s.date.length <= 40
+
 // Scores du profil rattaché, avec un id, pas encore envoyés, du plus ancien
 // au plus récent
 export function pendingScores(profile, scores, sentIds) {
   if (!profile?.cloud) return []
   const envoyes = new Set(sentIds)
   return scores
-    .filter(s => s && s.userId === profile.id && typeof s.id === 'string' && !envoyes.has(s.id))
+    .filter(s => s && s.userId === profile.id && typeof s.id === 'string' && estEnvoyable(s) && !envoyes.has(s.id))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
 }
 
@@ -92,6 +99,8 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
         await envoyer(s)
       }
     } catch (e) {
+      // Refus définitif de ce seul score : on l'écarte et on continue
+      if (e?.code === 'invalid-argument') { marquerEnvoye(s.id); continue }
       return { sent, pending: file.length - sent, error: e?.code ?? 'unknown' }
     }
     marquerEnvoye(s.id)

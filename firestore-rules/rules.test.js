@@ -273,6 +273,18 @@ test('rattachement refusé : mauvais code enfant, retrait d\'un autre appareil, 
   await assertFails(updateDoc(ref, { deviceUids: arrayUnion('app2'), joinCode: 'ABCD2345', pseudonym: 'Autre' }))
 })
 
+test('rattachement : sans le code enfant dans la requête, refusé même si le code est déjà stocké ; seul son propre uid s\'ajoute', async () => {
+  await avecEleve()
+  const ref = (uid) => doc(appareil(uid), 'classes', 'c1', 'students', 's1')
+  await assertSucceeds(updateDoc(ref('app2'), { deviceUids: arrayUnion('app2'), joinCode: 'ABCD2345' }))
+  // le code est resté dans le document : un intrus qui connaît les identifiants ne doit pas passer
+  await assertFails(updateDoc(ref('intrus'), { deviceUids: arrayUnion('intrus') }))
+  // un appareil déjà rattaché ne peut pas ajouter l'uid d'un autre
+  await assertFails(updateDoc(ref('app2'), { deviceUids: arrayUnion('complice'), joinCode: 'ABCD2345' }))
+  // un troisième appareil avec le bon code passe toujours
+  await assertSucceeds(updateDoc(ref('app3'), { deviceUids: arrayUnion('app3'), joinCode: 'ABCD2345' }))
+})
+
 test('lectures : enseignant de la classe, admin et appareil de l\'élève lisent ; autre enseignant et intrus non', async () => {
   await avecEleve()
   await avecDonnees(async db => {

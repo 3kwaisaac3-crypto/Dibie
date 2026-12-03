@@ -24,7 +24,7 @@ export async function ensureDeviceUser(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } =
 // (pseudonyme, niveau, classe, sous-système du profil) et son code enfant.
 // Code enfant déjà pris : les règles refusent (permission-denied), on en tire
 // un autre, au plus maxTries fois.
-export async function joinClass(ctx, profile, rawCode, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+export async function joinClass(ctx, profile, rawCode, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS, resume = null, onAttempt = () => {} } = {}) {
   const classCode = normalizeCode(rawCode)
   if (!isValidCode(classCode, CLASS_CODE_LENGTH)) throw erreur('invalid-code', 'Code de classe mal formé')
 
@@ -34,7 +34,16 @@ export async function joinClass(ctx, profile, rawCode, { random = Math.random, m
   if (!snap.exists()) throw erreur('class-not-found', 'Aucune classe avec ce code')
   const { classId } = snap.data()
 
-  const studentRef = fb.doc(fb.collection(db, 'classes', classId, 'students'))
+  // Reprise après une réponse perdue : si l'élève de l'essai précédent existe
+  // déjà, on le reprend au lieu d'en créer un second
+  const reprise = resume?.classId === classId && resume?.classCode === classCode ? resume : null
+  if (reprise) {
+    const existant = await withTimeout(fb.getDoc(fb.doc(db, 'classes', classId, 'students', reprise.studentId)), timeoutMs).catch(() => null)
+    if (existant?.exists()) return { classId, studentId: reprise.studentId, childCode: reprise.childCode, classCode }
+  }
+  const studentRef = reprise
+    ? fb.doc(db, 'classes', classId, 'students', reprise.studentId)
+    : fb.doc(fb.collection(db, 'classes', classId, 'students'))
   const base = {
     pseudonym: profile.name,
     level: profile.level,
@@ -45,7 +54,8 @@ export async function joinClass(ctx, profile, rawCode, { random = Math.random, m
     parentUids: []
   }
   for (let essai = 0; essai < maxTries; essai++) {
-    const childCode = generateCode(CHILD_CODE_LENGTH, random)
+    const childCode = reprise && essai === 0 ? reprise.childCode : generateCode(CHILD_CODE_LENGTH, random)
+    onAttempt({ classId, studentId: studentRef.id, childCode, classCode })
     const batch = fb.writeBatch(db)
     batch.set(studentRef, {
       pseudonym: base.pseudonym,

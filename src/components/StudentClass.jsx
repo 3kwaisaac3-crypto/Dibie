@@ -8,6 +8,18 @@ import { pendingCount } from '../sync/scoreSync'
 import { runSyncOnce } from '../sync/syncScheduler'
 import '../styles/StudentClass.css'
 
+// Dernier rattachement commencé et pas terminé (réponse perdue, stockage
+// plein…) : au nouvel essai, on reprend le même élève au lieu d'en créer un autre
+const JOIN_KEY = 'dibieJoinPending'
+const lireReprise = (profileId) => {
+  try {
+    const r = JSON.parse(localStorage.getItem(JOIN_KEY) || 'null')
+    return r?.profileId === profileId ? r : null
+  } catch { return null }
+}
+const noterReprise = (profileId, r) => { try { localStorage.setItem(JOIN_KEY, JSON.stringify({ profileId, ...r })) } catch { /* sans effet */ } }
+const effacerReprise = () => { try { localStorage.removeItem(JOIN_KEY) } catch { /* sans effet */ } }
+
 // Section « Ma classe » du tableau de bord élève (sauvegarde en ligne, lot 2).
 // Affichée seulement si Firebase est configuré. Les jeux ne l'attendent jamais.
 export default function StudentClass() {
@@ -30,13 +42,18 @@ export default function StudentClass() {
     try {
       const ctx = await loadFirebase()
       const profile = getProfile(user.id) ?? user
-      const result = await joinClass(ctx, profile, code)
+      const result = await joinClass(ctx, profile, code, { resume: lireReprise(user.id), onAttempt: r => noterReprise(user.id, r) })
       ensureScoreIds()
       const nouveau = { classId: result.classId, studentId: result.studentId, childCode: result.childCode, classCode: result.classCode }
-      setProfileCloud(user.id, nouveau)
+      // Enregistrement local impossible (stockage plein) : on le dit, sans
+      // effacer la reprise, pour que le prochain essai retrouve le même élève
+      if (!setProfileCloud(user.id, nouveau)) throw Object.assign(new Error('stockage'), { code: 'storage-full' })
+      effacerReprise()
       setCloud(nouveau)
       refresh(nouveau)
+      // Deux passages : un envoi déjà en cours a pu être calculé avant le rattachement
       await runSyncOnce()
+      if (pendingCount({ ...user, cloud: nouveau }) > 0) await runSyncOnce()
       refresh(nouveau)
     } catch (err) {
       setMessage(describeCloudError(err))

@@ -148,3 +148,21 @@ test('syncProfile : rattachement impossible (réseau) → error du rattachement'
   ctx.fb.updateDoc = async () => { throw erreur('unavailable') }
   assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 1, error: 'unavailable' })
 })
+
+test('pendingScores : un score inenvoyable (score null, date absente, sans type) ne bloque pas les autres', () => {
+  const scores = [
+    score('mauvais1', '2026-01-01', { score: null }),
+    { ...score('mauvais2', '2026-01-02'), date: undefined },
+    { ...score('mauvais3', '2026-01-03'), gameType: '' },
+    score('bon', '2026-01-04')
+  ]
+  assert.deepEqual(pendingScores(PROFIL, scores, []).map(s => s.id), ['bon'])
+})
+
+test('syncProfile : score refusé définitivement (invalid-argument) → écarté, les suivants partent', async () => {
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
+  const { ctx, ecrits } = fauxCtx({ echecs: [erreur('invalid-argument')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 1, pending: 0 })
+  assert.deepEqual(ecrits.map(e => e.chemin), ['classes/c1/students/s1/scores/sc_b'])
+  assert.deepEqual((await syncProfile(fauxCtx().ctx, PROFIL)), { sent: 0, pending: 0 })
+})

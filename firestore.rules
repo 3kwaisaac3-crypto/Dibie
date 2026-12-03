@@ -144,9 +144,9 @@ service cloud.firestore {
       // deviceUids sans rien retirer ni modifier d'autre
       allow update: if signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deviceUids', 'joinCode'])
-        && request.resource.data.deviceUids.hasAll(resource.data.deviceUids)
-        && request.resource.data.deviceUids.size() == resource.data.deviceUids.size() + 1
-        && request.auth.uid in request.resource.data.deviceUids
+        && request.resource.data.deviceUids == resource.data.deviceUids.concat([request.auth.uid])
+        && !(request.auth.uid in resource.data.deviceUids)
+        && 'joinCode' in request.writeFields
         && isChildCode(request.resource.data.joinCode)
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.classId == classId
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.studentId == studentId;
