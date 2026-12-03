@@ -12,6 +12,9 @@ const erreur = (code, message) => Object.assign(new Error(message), { code })
 // pour l'enfant
 export async function ensureDeviceUser(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { auth, fb } = ctx
+  // Au démarrage, la connexion gardée dans le téléphone n'est lue qu'après un
+  // instant : sans cette attente, on créerait un nouvel appareil à chaque fois
+  if (typeof auth.authStateReady === 'function') await withTimeout(auth.authStateReady(), timeoutMs)
   if (auth.currentUser?.uid) return auth.currentUser.uid
   const { user } = await withTimeout(fb.signInAnonymously(auth), timeoutMs)
   return user.uid

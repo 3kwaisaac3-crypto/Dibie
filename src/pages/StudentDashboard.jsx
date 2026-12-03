@@ -3,6 +3,8 @@ import { useAppStore } from '../stores/appStore'
 import { getUserStats } from '../db/index'
 import { libelleMatiere } from '../data/sujets-matieres'
 import { libelleNiveau } from '../data/niveaux'
+import StudentClass from '../components/StudentClass'
+import { isCloudConfigured } from '../sync/firebaseConfig'
 import '../styles/StudentDashboard.css'
 
 export default function StudentDashboard() {
@@ -73,6 +75,8 @@ export default function StudentDashboard() {
           </button>
         </div>
       </div>
+
+      {isCloudConfigured() && <StudentClass />}
 
       {/* Stats */}
       <div className="student-dashboard__stats">

@@ -101,6 +101,13 @@ test('ensureDeviceUser : garde l\'utilisateur courant (enseignant sur le même t
   assert.equal(connexions(), 0)
 })
 
+test('ensureDeviceUser : attend la lecture de la connexion gardée avant de décider', async () => {
+  const { ctx, connexions } = fauxCtx({ uid: null })
+  ctx.auth.authStateReady = async () => { ctx.auth.currentUser = { uid: 'gardé', isAnonymous: true } }
+  assert.equal(await ensureDeviceUser(ctx), 'gardé')
+  assert.equal(connexions(), 0)
+})
+
 test('joinClass : code enfant déjà pris (permission-denied) → autre code, puis succès', async () => {
   const pris = Object.assign(new Error('pris'), { code: 'permission-denied' })
   const { ctx, ecrits } = fauxCtx({ docs: AVEC_CLASSE, commitEchecs: [pris] })

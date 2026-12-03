@@ -216,6 +216,8 @@ export const saveScore = async (userId, gameType, score, niveau, details = {}) =
     })
     localStorage.setItem('dibieScores', JSON.stringify(scores))
     console.log('✅ Score sauvegardé:', score)
+    // Prévient l'envoi en ligne (sans l'attendre) qu'une partie vient de finir
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('dibie:score-saved'))
   } catch (e) {
     console.error('Erreur save score:', e)
   }
