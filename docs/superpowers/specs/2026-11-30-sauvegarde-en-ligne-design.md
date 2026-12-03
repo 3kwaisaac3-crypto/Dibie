@@ -234,3 +234,24 @@ Faits, fusionnés (pull request n° 42) et essayés sur un vrai téléphone. Éc
 - Taille : 484 Ko sur 500 Ko compressés ; surveiller à chaque lot (Firebase est chargé à part).
 - La page « Données personnelles » annonce la suppression des scores en ligne, qui n'existera qu'au lot 3 : ne pas la montrer aux familles du pilote avant.
 - Le parcours en ligne a été vérifié sur l'émulateur par un script hors du dépôt : à intégrer aux tests automatiques quand un environnement d'émulateur sera prévu pour les tests e2e.
+
+## 10. Bilan du lot 2 (2026-12-03)
+
+Fait, fusionné (pull request n° 44), déployé et essayé sur un téléphone et un ordinateur. Écarts à cette conception, décidés pendant la réalisation :
+
+- **File d'envoi** : déduite des scores locaux et de la liste `dibieSyncSent` des identifiants déjà confirmés, au lieu d'une copie `dibieSyncQueue` (§5.5). Chaque score reçoit un `id`, y compris les anciens.
+- **Section « Ma classe »** : dans le tableau de bord élève, pas sur l'écran des profils (§5.6).
+- **Rattachement par code enfant** : dès le lot 2 (un téléphone partagé continue d'envoyer les scores quand l'enseignant se déconnecte). La règle exige le code enfant dans la requête, et un appareil n'ajoute que son propre identifiant.
+- **Appareil** : l'utilisateur déjà connecté est gardé (`ensureDeviceUser`), sinon connexion anonyme, après attente de la lecture de la connexion gardée (`authStateReady`).
+- **Scores inenvoyables** (valeur absente ou illisible) : écartés, ils ne bloquent pas la file. Un refus `invalid-argument` écarte ce seul score.
+- **Rattachement interrompu** : l'élève de l'essai précédent est repris (`dibieJoinPending`), sans doublon.
+- **`createdAt`** de l'élève : exigé égal à `request.time`.
+
+**Points reportés, à traiter dans les lots suivants :**
+
+- Les valeurs de `details` ne sont pas bornées par les règles (seulement le nombre de clés) ; le nombre de scores par élève n'est pas limité.
+- Tout refus de création de l'élève compte comme une collision de code enfant, et s'affiche comme une erreur générale.
+- `dibieSyncSent` n'est jamais purgée ; `deviceUids` n'a pas de limite.
+- Un élève supprimé à la main dans la console bloque ses envois (rattachement `not-found`).
+- Taille : fichier principal 282,8 Ko compressés (limite 300 Ko) ; total avec les morceaux Firebase, chargés à la demande, environ 515 Ko selon l'addition des fichiers (la mesure de 484 Ko du §9 n'est pas reproductible) : à clarifier.
+- Reste inchangé du §9 : CSV (lot 3), page « Données personnelles » à ne pas montrer aux familles avant le lot 3.
