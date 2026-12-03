@@ -1,7 +1,7 @@
 // File d'envoi des scores (sauvegarde en ligne, lot 2 ; spec §5.5). Il n'y a
 // pas de copie des scores : la file est déduite des scores locaux et de la
 // liste des identifiants déjà confirmés par le serveur (SENT_KEY).
-import { getScores } from '../db/index.js'
+import { getScores, setProfileCloud } from '../db/index.js'
 import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 import { rejoinWithChildCode } from './studentService.js'
 import { computeStats, estEnvoyable } from './stats.js'
@@ -9,6 +9,9 @@ import { computeStats, estEnvoyable } from './stats.js'
 export const SENT_KEY = 'dibieSyncSent'
 // { [profileId]: nombre de scores couverts par le dernier résumé confirmé }
 export const STATS_KEY = 'dibieSyncStats'
+// Identifiant du profil dont l'enseignant a retiré l'élève : le tableau de bord
+// de l'élève l'explique une fois, puis efface la clé
+export const REMOVED_KEY = 'dibieRemovedNotice'
 const MAX_DETAILS = 20
 const MAX_DETAIL_TEXT = 100
 const CHAMPS_SCORE = ['id', 'userId', 'gameType', 'score', 'niveau', 'date']
@@ -92,6 +95,24 @@ export const needsStats = (profile) => !!profile?.cloud && lireStats()[profile.i
 // Nombre de scores en attente, lu dans le téléphone (sans Firebase)
 export const pendingCount = (profile) => pendingScores(profile, getScores(), lireEnvoyes()).length
 
+// Le code enfant n'existe plus (lecture permise à tout appareil connecté) ?
+async function codeEnfantAbsent(ctx, cloud, timeoutMs) {
+  try {
+    const snap = await withTimeout(ctx.fb.getDoc(ctx.fb.doc(ctx.db, 'childCodes', cloud.childCode)), timeoutMs)
+    return !snap.exists()
+  } catch {
+    return false
+  }
+}
+
+// L'enseignant a supprimé l'élève : le profil quitte la classe, ses scores
+// restent dans le téléphone et pourront partir vers une autre classe
+function detacher(profile, sent) {
+  setProfileCloud(profile.id, null)
+  try { localStorage.setItem(REMOVED_KEY, profile.id) } catch { /* sans effet */ }
+  return { sent, pending: 0, error: 'student-removed' }
+}
+
 // Envoie les scores en attente du profil, un par un, dans l'ordre, puis son
 // résumé. Chaque id confirmé est noté aussitôt : une coupure ne fait rien
 // renvoyer deux fois.
@@ -109,7 +130,15 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
     } catch (e) {
       if (e?.code !== 'permission-denied' || rattache) throw e
       rattache = true
-      await rejoinWithChildCode(ctx, profile.cloud, { timeoutMs })
+      try {
+        await rejoinWithChildCode(ctx, profile.cloud, { timeoutMs })
+      } catch (err) {
+        // Rattachement impossible : si le code enfant n'existe plus, l'enseignant a supprimé l'élève
+        if (['permission-denied', 'not-found'].includes(err?.code) && await codeEnfantAbsent(ctx, profile.cloud, timeoutMs)) {
+          throw Object.assign(new Error('Élève supprimé'), { code: 'student-removed' })
+        }
+        throw err
+      }
       return action()
     }
   }
@@ -124,6 +153,7 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
     } catch (e) {
       // Refus définitif de ce seul score : on l'écarte et on continue
       if (e?.code === 'invalid-argument') { marquerEnvoye(s.id); continue }
+      if (e?.code === 'student-removed') return detacher(profile, sent)
       return { sent, pending: file.length - sent, error: e?.code ?? 'unknown' }
     }
     marquerEnvoye(s.id)
@@ -138,6 +168,7 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
         timeoutMs
       ))
     } catch (e) {
+      if (e?.code === 'student-removed') return detacher(profile, sent)
       return { sent, pending: 0, error: e?.code ?? 'unknown' }
     }
     noterStats(profile.id, scores.length)

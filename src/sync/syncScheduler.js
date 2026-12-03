@@ -32,10 +32,13 @@ export function runSyncOnce({ load = loadFirebase, online = () => navigator.onLi
       const ctx = await withTimeout(load(), NETWORK_TIMEOUT_MS)
       await ensureDeviceUser(ctx)
       for (const p of profils) {
-        if (pendingCount(p) === 0 && !needsStats(p)) continue
+        const avant = pendingCount(p)
+        if (avant === 0 && !needsStats(p)) continue
         const r = await syncProfile(ctx, p)
         sent += r.sent
         pending -= r.sent
+        // Élève supprimé par l'enseignant : ce profil n'attend plus rien, les autres continuent
+        if (r.error === 'student-removed') { pending -= avant - r.sent; continue }
         if (r.error) return { sent, pending, error: r.error }
       }
     } catch (e) {
@@ -63,7 +66,7 @@ export function startSyncScheduler({ run = runSyncOnce, setTimer = setTimeout, c
     clearTimer(minuteur)
     const r = await run().catch(() => ({ sent: 0, pending: 1, error: 'unknown' }))
     if (arrete) return
-    if (r.error || r.pending > 0) planifier(nextDelay(echecs++))
+    if ((r.error && r.error !== 'student-removed') || r.pending > 0) planifier(nextDelay(echecs++))
     else echecs = 0
   }
   const auRetourReseau = () => { echecs = 0; declencher() }

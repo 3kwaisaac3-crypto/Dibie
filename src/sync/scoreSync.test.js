@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   }
 })
 
-const { SENT_KEY, STATS_KEY, sanitizeScore, pendingScores, pendingCount, needsStats, syncProfile } = await import('./scoreSync.js')
+const { SENT_KEY, STATS_KEY, REMOVED_KEY, sanitizeScore, pendingScores, pendingCount, needsStats, syncProfile } = await import('./scoreSync.js')
 
 const CLOUD = { classId: 'c1', studentId: 's1', childCode: 'ABCD2345', classCode: 'K7M2PX' }
 const PROFIL = { id: 'prof_x', name: 'Awa', level: 'CE1-CE2', cloud: CLOUD }
@@ -24,12 +24,13 @@ const envoyes = () => JSON.parse(stockage.get(SENT_KEY) ?? '[]')
 beforeEach(() => stockage.clear())
 
 // echecs : erreurs levées aux premiers setDoc (dans l'ordre des appels)
-function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1' } = {}) {
+function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1', docs = {} } = {}) {
   const ecrits = []
   const misAJour = []
   const fb = {
     doc: (db, ...segments) => ({ chemin: segments.join('/') }),
     arrayUnion: (...valeurs) => ({ arrayUnion: valeurs }),
+    getDoc: async (ref) => ({ exists: () => ref.chemin in docs }),
     setDoc: async (ref, data) => {
       const echec = echecs.shift()
       if (echec) throw echec
@@ -226,4 +227,44 @@ test('syncProfile : stats refusées (appareil inconnu) → rattachement par code
   assert.equal(misAJour.length, 2)
   assert.deepEqual(Object.keys(misAJour[0].data).sort(), ['deviceUids', 'joinCode'])
   assert.deepEqual(Object.keys(misAJour[1].data), ['stats'])
+})
+
+const profilsLocaux = () => JSON.parse(stockage.get('dibieProfiles') ?? '[]')
+
+test('syncProfile : élève supprimé (rattachement refusé, code enfant absent) → profil détaché, scores locaux intacts, student-removed', async () => {
+  stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
+  const { ctx, ecrits } = fauxCtx({ echecs: [erreur('permission-denied')], echecsMaj: [erreur('permission-denied')], docs: {} })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 0, error: 'student-removed' })
+  assert.equal(ecrits.length, 0)
+  assert.equal(profilsLocaux()[0].cloud, null)
+  assert.equal(stockage.get(REMOVED_KEY), 'prof_x')
+  assert.equal(JSON.parse(stockage.get('dibieScores')).length, 2)
+  assert.deepEqual(envoyes(), [])
+  assert.equal(pendingCount(profilsLocaux()[0]), 0)
+})
+
+test('syncProfile : un nouveau rattachement renvoie les scores jamais envoyés après un détachement', async () => {
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
+  stockage.set(SENT_KEY, JSON.stringify(['sc_a']))
+  const nouveau = { ...PROFIL, cloud: { ...CLOUD, studentId: 's2' } }
+  assert.deepEqual(pendingScores(nouveau, JSON.parse(stockage.get('dibieScores')), envoyes()).map(s => s.id), ['sc_b'])
+})
+
+test('syncProfile : permission refusée alors que le code enfant existe encore → error permission-denied, profil toujours rattaché', async () => {
+  stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx } = fauxCtx({ echecs: [erreur('permission-denied')], echecsMaj: [erreur('permission-denied')], docs: { 'childCodes/ABCD2345': {} } })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 1, error: 'permission-denied' })
+  assert.deepEqual(profilsLocaux()[0].cloud, CLOUD)
+  assert.equal(stockage.get(REMOVED_KEY), undefined)
+})
+
+test("syncProfile : élève supprimé découvert pendant l'écriture du résumé → détaché aussi", async () => {
+  stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+  poser([score('sc_a', '2026-01-01')])
+  stockage.set(SENT_KEY, JSON.stringify(['sc_a']))
+  const { ctx } = fauxCtx({ echecsMaj: [erreur('permission-denied'), erreur('not-found')], docs: {} })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 0, error: 'student-removed' })
+  assert.equal(profilsLocaux()[0].cloud, null)
 })
