@@ -43,6 +43,24 @@ test('runSyncOnce : hors ligne → Firebase jamais chargé, scores restent en at
   assert.deepEqual(appels, [])
 })
 
+test('runSyncOnce : tous les scores envoyés mais stats à écrire → Firebase chargé', async () => {
+  poserProfilEtScore()
+  stockage.set('dibieSyncSent', JSON.stringify(['sc_1']))
+  const { appels, load } = espion()
+  const r = await runSyncOnce({ load, online: () => true })
+  assert.deepEqual(appels, ['load'])
+  assert.ok(r.error)
+})
+
+test('runSyncOnce : scores envoyés et stats à jour → Firebase jamais chargé', async () => {
+  poserProfilEtScore()
+  stockage.set('dibieSyncSent', JSON.stringify(['sc_1']))
+  stockage.set('dibieSyncStats', JSON.stringify({ p1: 1 }))
+  const { appels, load } = espion()
+  assert.deepEqual(await runSyncOnce({ load, online: () => true }), { sent: 0, pending: 0 })
+  assert.deepEqual(appels, [])
+})
+
 test('runSyncOnce : chargement de Firebase impossible → erreur, rien de perdu', async () => {
   poserProfilEtScore()
   const { load } = espion()

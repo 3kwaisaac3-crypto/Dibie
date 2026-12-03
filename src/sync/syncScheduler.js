@@ -3,7 +3,7 @@
 // envoyer et que le téléphone est en ligne.
 import { getProfiles } from '../db/index.js'
 import { loadFirebase } from './firebase.js'
-import { pendingCount, syncProfile } from './scoreSync.js'
+import { pendingCount, needsStats, syncProfile } from './scoreSync.js'
 import { ensureDeviceUser } from './studentService.js'
 import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 
@@ -23,7 +23,8 @@ export function runSyncOnce({ load = loadFirebase, online = () => navigator.onLi
   enCours = (async () => {
     const profils = getProfiles().filter(p => p.cloud)
     const total = profils.reduce((n, p) => n + pendingCount(p), 0)
-    if (total === 0) return { sent: 0, pending: 0 }
+    const aResumer = profils.some(needsStats)
+    if (total === 0 && !aResumer) return { sent: 0, pending: 0 }
     if (!online()) return { sent: 0, pending: total }
     let sent = 0
     let pending = total
@@ -31,7 +32,7 @@ export function runSyncOnce({ load = loadFirebase, online = () => navigator.onLi
       const ctx = await withTimeout(load(), NETWORK_TIMEOUT_MS)
       await ensureDeviceUser(ctx)
       for (const p of profils) {
-        if (pendingCount(p) === 0) continue
+        if (pendingCount(p) === 0 && !needsStats(p)) continue
         const r = await syncProfile(ctx, p)
         sent += r.sent
         pending -= r.sent

@@ -4,8 +4,11 @@
 import { getScores } from '../db/index.js'
 import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 import { rejoinWithChildCode } from './studentService.js'
+import { computeStats, estEnvoyable } from './stats.js'
 
 export const SENT_KEY = 'dibieSyncSent'
+// { [profileId]: nombre de scores couverts par le dernier résumé confirmé }
+export const STATS_KEY = 'dibieSyncStats'
 const MAX_DETAILS = 20
 const MAX_DETAIL_TEXT = 100
 const CHAMPS_SCORE = ['id', 'userId', 'gameType', 'score', 'niveau', 'date']
@@ -53,13 +56,6 @@ export function sanitizeScore(score) {
   }
 }
 
-// Un score que les règles refuseraient toujours (valeur absente ou illisible)
-// est écarté : il ne doit pas bloquer les suivants
-const estEnvoyable = (s) =>
-  typeof s.gameType === 'string' && s.gameType.length > 0 && s.gameType.length <= 40 &&
-  typeof s.score === 'number' && Number.isFinite(s.score) && s.score >= 0 && s.score <= 100000 &&
-  typeof s.date === 'string' && s.date.length <= 40
-
 // Scores du profil rattaché, avec un id, pas encore envoyés, du plus ancien
 // au plus récent
 export function pendingScores(profile, scores, sentIds) {
@@ -70,34 +66,61 @@ export function pendingScores(profile, scores, sentIds) {
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
 }
 
+function lireStats() {
+  try {
+    const t = JSON.parse(localStorage.getItem(STATS_KEY) || '{}')
+    return t !== null && typeof t === 'object' && !Array.isArray(t) ? t : {}
+  } catch {
+    return {}
+  }
+}
+
+function noterStats(profileId, couverts) {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify({ ...lireStats(), [profileId]: couverts }))
+  } catch (e) {
+    console.error('Erreur liste des résumés envoyés:', e)
+  }
+}
+
+const scoresDuProfil = (profile) => getScores().filter(s => s && s.userId === profile.id && estEnvoyable(s))
+
+// Le résumé de l'élève est à écrire : profil rattaché dont le nombre de scores
+// ne correspond pas au dernier résumé confirmé (jamais résumé : vrai)
+export const needsStats = (profile) => !!profile?.cloud && lireStats()[profile.id] !== scoresDuProfil(profile).length
+
 // Nombre de scores en attente, lu dans le téléphone (sans Firebase)
 export const pendingCount = (profile) => pendingScores(profile, getScores(), lireEnvoyes()).length
 
-// Envoie les scores en attente du profil, un par un, dans l'ordre. Chaque id
-// confirmé est noté aussitôt : une coupure ne fait rien renvoyer deux fois.
+// Envoie les scores en attente du profil, un par un, dans l'ordre, puis son
+// résumé. Chaque id confirmé est noté aussitôt : une coupure ne fait rien
+// renvoyer deux fois.
 export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
   const { classId, studentId } = profile.cloud ?? {}
   const file = pendingScores(profile, getScores(), lireEnvoyes())
   let sent = 0
   let rattache = false
-  const envoyer = (s) => withTimeout(
+  // Autre identifiant d'appareil (enseignant déconnecté…) : on se rattache avec
+  // le code enfant, une seule fois, puis on réessaie
+  const tenter = async (action) => {
+    try {
+      return await action()
+    } catch (e) {
+      if (e?.code !== 'permission-denied' || rattache) throw e
+      rattache = true
+      await rejoinWithChildCode(ctx, profile.cloud, { timeoutMs })
+      return action()
+    }
+  }
+  const envoyer = (s) => tenter(() => withTimeout(
     fb.setDoc(fb.doc(db, 'classes', classId, 'students', studentId, 'scores', s.id), sanitizeScore(s)),
     timeoutMs
-  )
+  ))
 
   for (const s of file) {
     try {
-      try {
-        await envoyer(s)
-      } catch (e) {
-        // Autre identifiant d'appareil (enseignant déconnecté…) : on se
-        // rattache avec le code enfant, une seule fois, puis on réessaie
-        if (e?.code !== 'permission-denied' || rattache) throw e
-        rattache = true
-        await rejoinWithChildCode(ctx, profile.cloud, { timeoutMs })
-        await envoyer(s)
-      }
+      await envoyer(s)
     } catch (e) {
       // Refus définitif de ce seul score : on l'écarte et on continue
       if (e?.code === 'invalid-argument') { marquerEnvoye(s.id); continue }
@@ -105,6 +128,19 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
     }
     marquerEnvoye(s.id)
     sent++
+  }
+
+  if (needsStats(profile)) {
+    const scores = scoresDuProfil(profile)
+    try {
+      await tenter(() => withTimeout(
+        fb.updateDoc(fb.doc(db, 'classes', classId, 'students', studentId), { stats: computeStats(scores) }),
+        timeoutMs
+      ))
+    } catch (e) {
+      return { sent, pending: 0, error: e?.code ?? 'unknown' }
+    }
+    noterStats(profile.id, scores.length)
   }
   return { sent, pending: 0 }
 }

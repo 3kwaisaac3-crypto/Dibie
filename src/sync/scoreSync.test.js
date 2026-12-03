@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   }
 })
 
-const { SENT_KEY, sanitizeScore, pendingScores, pendingCount, syncProfile } = await import('./scoreSync.js')
+const { SENT_KEY, STATS_KEY, sanitizeScore, pendingScores, pendingCount, needsStats, syncProfile } = await import('./scoreSync.js')
 
 const CLOUD = { classId: 'c1', studentId: 's1', childCode: 'ABCD2345', classCode: 'K7M2PX' }
 const PROFIL = { id: 'prof_x', name: 'Awa', level: 'CE1-CE2', cloud: CLOUD }
@@ -24,7 +24,7 @@ const envoyes = () => JSON.parse(stockage.get(SENT_KEY) ?? '[]')
 beforeEach(() => stockage.clear())
 
 // echecs : erreurs levées aux premiers setDoc (dans l'ordre des appels)
-function fauxCtx({ echecs = [], uid = 'app1' } = {}) {
+function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1' } = {}) {
   const ecrits = []
   const misAJour = []
   const fb = {
@@ -35,7 +35,11 @@ function fauxCtx({ echecs = [], uid = 'app1' } = {}) {
       if (echec) throw echec
       ecrits.push({ chemin: ref.chemin, data })
     },
-    updateDoc: async (ref, data) => { misAJour.push({ chemin: ref.chemin, data }) }
+    updateDoc: async (ref, data) => {
+      const echec = echecsMaj.shift()
+      if (echec) throw echec
+      misAJour.push({ chemin: ref.chemin, data })
+    }
   }
   return { ctx: { auth: { currentUser: { uid } }, db: {}, fb }, ecrits, misAJour }
 }
@@ -130,7 +134,7 @@ test('syncProfile : permission refusée → rattachement par code enfant, puis e
   poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01')])
   const { ctx, ecrits, misAJour } = fauxCtx({ uid: 'app2', echecs: [erreur('permission-denied')] })
   assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 2, pending: 0 })
-  assert.deepEqual(misAJour, [{ chemin: 'classes/c1/students/s1', data: { deviceUids: { arrayUnion: ['app2'] }, joinCode: 'ABCD2345' } }])
+  assert.deepEqual(misAJour[0], { chemin: 'classes/c1/students/s1', data: { deviceUids: { arrayUnion: ['app2'] }, joinCode: 'ABCD2345' } })
   assert.equal(ecrits.length, 2)
 })
 
@@ -165,4 +169,61 @@ test('syncProfile : score refusé définitivement (invalid-argument) → écart�
   assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 1, pending: 0 })
   assert.deepEqual(ecrits.map(e => e.chemin), ['classes/c1/students/s1/scores/sc_b'])
   assert.deepEqual((await syncProfile(fauxCtx().ctx, PROFIL)), { sent: 0, pending: 0 })
+})
+
+const lireStats = () => JSON.parse(stockage.get(STATS_KEY) ?? '{}')
+
+test('needsStats : non rattaché faux ; rattaché jamais résumé vrai ; à jour faux ; un score de plus vrai', () => {
+  poser([score('a', '2026-01-01')])
+  assert.equal(needsStats({ id: 'prof_x', cloud: null }), false)
+  assert.equal(needsStats(PROFIL), true)
+  stockage.set(STATS_KEY, JSON.stringify({ prof_x: 1 }))
+  assert.equal(needsStats(PROFIL), false)
+  poser([score('a', '2026-01-01'), score('b', '2026-02-01')])
+  assert.equal(needsStats(PROFIL), true)
+})
+
+test("syncProfile : après l'envoi de 2 scores, écrit les stats complètes au chemin de l'élève", async () => {
+  poser([score('sc_a', '2026-01-01', {}), score('sc_b', '2026-02-01', {})])
+  const { ctx, misAJour } = fauxCtx()
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 2, pending: 0 })
+  assert.deepEqual(misAJour, [{
+    chemin: 'classes/c1/students/s1',
+    data: { stats: { points: 60, games: 2, lastGame: 'quiz', lastDate: '2026-02-01', byGame: { quiz: { games: 2, points: 60, best: 30 } } } }
+  }])
+  assert.deepEqual(lireStats(), { prof_x: 2 })
+})
+
+test("syncProfile : tout est envoyé mais les stats n'ont jamais été écrites (élève du lot 2) → écrit les stats", async () => {
+  poser([score('sc_a', '2026-01-01')])
+  stockage.set(SENT_KEY, JSON.stringify(['sc_a']))
+  const { ctx, ecrits, misAJour } = fauxCtx()
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 0 })
+  assert.equal(ecrits.length, 0)
+  assert.equal(misAJour.length, 1)
+  const encore = fauxCtx()
+  await syncProfile(encore.ctx, PROFIL)
+  assert.equal(encore.misAJour.length, 0)
+})
+
+test("syncProfile : l'écriture des stats échoue (unavailable) → scores restent envoyés, error, le rappel n'écrit que les stats", async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const premier = fauxCtx({ echecsMaj: [erreur('unavailable')] })
+  assert.deepEqual(await syncProfile(premier.ctx, PROFIL), { sent: 1, pending: 0, error: 'unavailable' })
+  assert.deepEqual(envoyes(), ['sc_a'])
+  assert.deepEqual(lireStats(), {})
+  const second = fauxCtx()
+  assert.deepEqual(await syncProfile(second.ctx, PROFIL), { sent: 0, pending: 0 })
+  assert.equal(second.ecrits.length, 0)
+  assert.equal(second.misAJour.length, 1)
+})
+
+test('syncProfile : stats refusées (appareil inconnu) → rattachement par code enfant, puis stats', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  stockage.set(SENT_KEY, JSON.stringify(['sc_a']))
+  const { ctx, misAJour } = fauxCtx({ uid: 'app2', echecsMaj: [erreur('permission-denied')] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 0 })
+  assert.equal(misAJour.length, 2)
+  assert.deepEqual(Object.keys(misAJour[0].data).sort(), ['deviceUids', 'joinCode'])
+  assert.deepEqual(Object.keys(misAJour[1].data), ['stats'])
 })
