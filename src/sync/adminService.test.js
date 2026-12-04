@@ -56,8 +56,8 @@ const LIGNES = [{
 test('scoresToCsv : colonnes attendues, ni code enfant ni identifiant d\'appareil, pseudonyme neutralisé', () => {
   const csv = scoresToCsv(CLASSE, LIGNES)
   const [entete, ligne] = csv.replace('\uFEFF', '').split('\r\n')
-  assert.equal(entete, '"Classe";"Code de classe";"Pseudonyme";"Niveau de l\'élève";"Classe de l\'élève";"Jeu";"Score";"Niveau du score";"Date"')
-  assert.equal(ligne, '"CE1 A";"K7M2PX";"\'=cmd|calc";"CE1-CE2";"CE1";"quiz";"30";"CE1-CE2";"2026-12-01T10:00:00.000Z"')
+  assert.equal(entete, '"École";"Ville";"Région";"Département";"Arrondissement";"Type d\'école";"Classe";"Code de classe";"Pseudonyme";"Niveau de l\'élève";"Classe de l\'élève";"Jeu";"Score";"Niveau du score";"Date"')
+  assert.equal(ligne, '"";"";"";"";"";"";"CE1 A";"K7M2PX";"\'=cmd|calc";"CE1-CE2";"CE1";"quiz";"30";"CE1-CE2";"2026-12-01T10:00:00.000Z"')
   assert.ok(!csv.includes('ABCD2345') && !csv.includes('app1') && !csv.includes('seed'))
 })
 
@@ -71,3 +71,18 @@ test('messages : élève retiré, compte non administrateur', () => {
   assert.match(describeCloudError({ code: 'not-admin' }).fr, /administrateur/)
   assert.match(describeCloudError({ code: 'not-admin' }).en, /administrator/)
 })
+
+const ECOLE = { name: '=EP Bastos', town: 'Yaoundé', region: 'Centre', department: 'Mfoundi', district: null, type: 'bilingue' }
+
+test("scoresToCsv : colonnes de l'école ; nom commençant par = neutralisé ; arrondissement absent → vide", () => {
+  const csv = scoresToCsv({ ...CLASSE, school: ECOLE }, LIGNES)
+  const ligne = csv.split('\r\n')[1]
+  assert.ok(ligne.startsWith('"\'=EP Bastos";"Yaoundé";"Centre";"Mfoundi";"";"bilingue";"CE1 A";'), ligne)
+  assert.ok(!csv.includes('undefined') && !csv.includes('null'))
+})
+
+test('listAllClasses : école de la classe, ou null', async () => {
+  const { ctx } = fauxCtx({ docs: { 'classes/c1': { name: 'A', school: ECOLE, createdAt: ms(2) }, 'classes/c2': { name: 'B', createdAt: ms(1) } } })
+  assert.deepEqual((await listAllClasses(ctx)).map(c => c.school), [ECOLE, null])
+})
+

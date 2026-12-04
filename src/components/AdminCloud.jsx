@@ -161,6 +161,11 @@ export default function AdminCloud() {
                       {libelleNiveau(c.level, c.subsystem === 'en' ? 'en' : 'fr')}{c.className ? ` · ${c.className}` : ''} · {t('enseignant', 'teacher')} {String(c.teacherUid).slice(0, 6)}
                     </span>
                     <span className="admin-cloud__code">{c.code}</span>
+                    <span className="admin-cloud__school">
+                      {c.school
+                        ? `${c.school.name} · ${c.school.town} · ${c.school.region} · ${c.school.type}`
+                        : t('École non renseignée', 'School not specified')}
+                    </span>
                     <button className="admin-cloud__btn admin-cloud__btn--secondary" aria-expanded={openClassId === c.id} onClick={() => setOpenClassId(openClassId === c.id ? null : c.id)}>
                       {openClassId === c.id ? t('Masquer les élèves', 'Hide pupils') : t('Voir les élèves', 'View pupils')}
                     </button>

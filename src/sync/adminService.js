@@ -14,7 +14,7 @@ export async function listAllClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {
       const v = d.data()
       return {
         id: d.id, name: v.name, level: v.level, subsystem: v.subsystem, className: v.className ?? null,
-        teacherUid: v.teacherUid, code: v.code, createdAt: v.createdAt ?? null
+        teacherUid: v.teacherUid, code: v.code, school: v.school ?? null, createdAt: v.createdAt ?? null
       }
     })
     .sort((a, b) => millis(b.createdAt) - millis(a.createdAt))
@@ -30,12 +30,15 @@ export async function listClassScores(ctx, classId, { timeoutMs = NETWORK_TIMEOU
   }))
 }
 
-const ENTETE = ['Classe', 'Code de classe', 'Pseudonyme', 'Niveau de l\'élève', 'Classe de l\'élève', 'Jeu', 'Score', 'Niveau du score', 'Date']
+const ENTETE = ['École', 'Ville', 'Région', 'Département', 'Arrondissement', 'Type d\'école', 'Classe', 'Code de classe', 'Pseudonyme', 'Niveau de l\'élève', 'Classe de l\'élève', 'Jeu', 'Score', 'Niveau du score', 'Date']
 
 // Un score par ligne. Jamais de code enfant ni d'identifiant d'appareil.
 export function scoresToCsv(classe, lignes) {
+  // Classe sans école (créée avant qu'elle soit demandée) : colonnes vides
+  const e = classe.school ?? {}
+  const ecole = [e.name, e.town, e.region, e.department, e.district, e.type]
   const rows = lignes.flatMap(({ student, scores }) => scores.map(s => [
-    classe.name, classe.code, student.pseudonym, student.level, student.class,
+    ...ecole, classe.name, classe.code, student.pseudonym, student.level, student.class,
     s.gameType, s.score, s.niveau, s.date
   ]))
   return toCsv(ENTETE, rows)
