@@ -67,6 +67,16 @@ export default function TeacherCloud() {
   }, [isOnline, attempt])
 
   // Classes de l'enseignant connecté
+  // Autre compte (ordinateur partagé : la session peut changer dans un autre
+  // onglet) : rien du précédent ne reste, surtout pas son école préremplie
+  useEffect(() => {
+    setSchool(EMPTY_SCHOOL)
+    setCompleting(null)
+    setClasses([])
+    setCreated(null)
+    setOpenClassId(null)
+  }, [teacher?.uid])
+
   useEffect(() => {
     if (status !== 'signedIn' || !ctx) return undefined
     let cancelled = false
@@ -82,7 +92,7 @@ export default function TeacherCloud() {
       })
       .catch(e => { if (!cancelled) { setClassesState('error'); setMessage(describeCloudError(e)) } })
     return () => { cancelled = true }
-  }, [status, ctx, created, attempt])
+  }, [status, ctx, created, attempt, teacher?.uid])
 
   // Lance une action Firebase ; l'erreur s'affiche en clair
   const run = async (action) => {

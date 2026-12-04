@@ -127,7 +127,7 @@ const MESSAGES = {
   },
   school: {
     fr: 'Complétez l’école : nom, ville, région, département et type d’école.',
-    en: 'Complete the school: name, town, region, department and school type.'
+    en: 'Complete the school: name, town, region, division and school type.'
   },
   notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
