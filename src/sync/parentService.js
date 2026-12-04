@@ -3,7 +3,7 @@
 // parent n'écrit que son propre identifiant dans parentUids ; tout le reste est
 // en lecture. Chaque fonction reçoit ctx = { auth, db, fb }.
 import { CHILD_CODE_LENGTH, normalizeCode, isValidCode } from './codes.js'
-import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
+import { NETWORK_TIMEOUT_MS, withTimeout, isRealUser } from './teacherService.js'
 import { ensureDeviceUser } from './studentService.js'
 
 // Enfants suivis sur ce téléphone : { classId, studentId, childCode, pseudonym }
@@ -27,6 +27,18 @@ function enregistrer(liste) {
   localStorage.setItem(CHILDREN_KEY, JSON.stringify(liste))
 }
 
+// Un compte enseignant ou admin connecté sur ce téléphone ne doit jamais devenir
+// « parent » : il suivrait l'enfant sur tous ses appareils
+function refuserVraiCompte(ctx) {
+  if (isRealUser(ctx.auth.currentUser)) throw erreur('teacher-signed-in', 'Compte enseignant connecté')
+}
+
+// Ajoute ce téléphone aux parents, avec le code enfant comme preuve
+const ajouterParent = (ctx, enfant, uid, timeoutMs) => withTimeout(
+  ctx.fb.updateDoc(refEleve(ctx, enfant), { parentUids: ctx.fb.arrayUnion(uid), joinCode: enfant.childCode }),
+  timeoutMs
+)
+
 const refEleve = (ctx, e) => ctx.fb.doc(ctx.db, 'classes', e.classId, 'students', e.studentId)
 const lireDoc = async (ctx, ref, timeoutMs) => withTimeout(ctx.fb.getDoc(ref), timeoutMs)
 
@@ -36,6 +48,7 @@ export async function linkChild(ctx, rawCode, { timeoutMs = NETWORK_TIMEOUT_MS }
 
   const { db, fb } = ctx
   const uid = await ensureDeviceUser(ctx, { timeoutMs })
+  refuserVraiCompte(ctx)
   const code = await lireDoc(ctx, fb.doc(db, 'childCodes', childCode), timeoutMs)
   if (!code.exists()) throw erreur('child-not-found', 'Aucun enfant avec ce code')
   const { classId, studentId } = code.data()
@@ -43,7 +56,7 @@ export async function linkChild(ctx, rawCode, { timeoutMs = NETWORK_TIMEOUT_MS }
 
   let refus = null
   try {
-    await withTimeout(fb.updateDoc(refEleve(ctx, lien), { parentUids: fb.arrayUnion(uid), joinCode: childCode }), timeoutMs)
+    await ajouterParent(ctx, { ...lien, childCode }, uid, timeoutMs)
   } catch (e) {
     if (e?.code !== 'permission-denied') throw e
     refus = e
@@ -53,7 +66,9 @@ export async function linkChild(ctx, rawCode, { timeoutMs = NETWORK_TIMEOUT_MS }
   try {
     snap = await lireDoc(ctx, refEleve(ctx, lien), timeoutMs)
   } catch (e) {
-    throw refus ?? e
+    // Ajout refusé et élève illisible : les 10 places sont prises
+    if (refus && e?.code === 'permission-denied') throw erreur('parent-limit', 'Plus de place')
+    throw e
   }
   if (!snap.exists()) throw erreur('child-not-found', 'Élève introuvable')
 
@@ -74,8 +89,8 @@ async function estSupprime(ctx, enfant, timeoutMs) {
 
 export async function readChild(ctx, enfant, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
-  await ensureDeviceUser(ctx, { timeoutMs })
-  try {
+  const uid = await ensureDeviceUser(ctx, { timeoutMs })
+  const lire = async () => {
     const snap = await lireDoc(ctx, refEleve(ctx, enfant), timeoutMs)
     if (!snap.exists()) throw erreur('permission-denied', 'Élève introuvable')
     const requete = fb.query(
@@ -85,8 +100,22 @@ export async function readChild(ctx, enfant, { timeoutMs = NETWORK_TIMEOUT_MS } 
     )
     const scores = await withTimeout(fb.getDocsFromServer(requete), timeoutMs)
     return { student: snap.data(), scores: scores.docs.map(d => d.data()) }
+  }
+
+  try {
+    return await lire()
   } catch (e) {
-    if (e?.code === 'permission-denied' && await estSupprime(ctx, enfant, timeoutMs)) throw erreur('child-removed', 'Élève retiré')
+    if (e?.code !== 'permission-denied') throw e
+    if (await estSupprime(ctx, enfant, timeoutMs)) throw erreur('child-removed', 'Élève retiré')
+  }
+  // L'identifiant du téléphone a changé (enseignant passé sur ce téléphone,
+  // données effacées) : on se relie une fois avec le code gardé
+  refuserVraiCompte(ctx)
+  try {
+    await ajouterParent(ctx, enfant, uid, timeoutMs)
+    return await lire()
+  } catch (e) {
+    if (e?.code === 'permission-denied') throw erreur('parent-limit', 'Plus de place')
     throw e
   }
 }

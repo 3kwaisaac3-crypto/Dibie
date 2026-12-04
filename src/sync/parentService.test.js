@@ -24,7 +24,7 @@ const DOCS = () => ({
 })
 
 // echecsMaj : erreurs des premiers updateDoc ; refusLecture : lecture de l'élève refusée
-function fauxCtx({ uid = 'parent1', docs = DOCS(), echecsMaj = [], refusLecture = false, muet = false } = {}) {
+function fauxCtx({ uid = 'parent1', docs = DOCS(), echecsMaj = [], refusLecture = false, refusJusquAuLien = false, anonyme = true, muet = false } = {}) {
   const maj = []
   const requetes = []
   const fb = {
@@ -37,7 +37,7 @@ function fauxCtx({ uid = 'parent1', docs = DOCS(), echecsMaj = [], refusLecture 
     arrayRemove: (...v) => ({ arrayRemove: v }),
     getDoc: (ref) => {
       if (muet) return new Promise(() => {})
-      if (refusLecture && ref.chemin.startsWith('classes/')) return Promise.reject(erreur('permission-denied'))
+      if ((refusLecture || (refusJusquAuLien && maj.length === 0)) && ref.chemin.startsWith('classes/')) return Promise.reject(erreur('permission-denied'))
       const data = docs[ref.chemin]
       return Promise.resolve({ exists: () => data !== undefined, data: () => data })
     },
@@ -51,7 +51,7 @@ function fauxCtx({ uid = 'parent1', docs = DOCS(), echecsMaj = [], refusLecture 
       maj.push({ chemin: ref.chemin, data })
     }
   }
-  return { ctx: { auth: { currentUser: { uid } }, db: {}, fb }, maj, requetes }
+  return { ctx: { auth: { currentUser: { uid, isAnonymous: anonyme } }, db: {}, fb }, maj, requetes }
 }
 
 test('linkChild : « abcd-2345 » lie l\'enfant, avec le code comme preuve, et le garde dans le téléphone', async () => {
@@ -78,9 +78,9 @@ test('linkChild : déjà lié (écriture refusée mais élève lisible) → réu
   assert.equal(getChildren().length, 1)
 })
 
-test('linkChild : refus et élève illisible (10 parents déjà) → permission-denied, rien d\'enregistré', async () => {
+test('linkChild : refus et élève illisible (10 parents déjà) → parent-limit, rien d\'enregistré', async () => {
   const { ctx } = fauxCtx({ echecsMaj: [erreur('permission-denied')], refusLecture: true })
-  await assert.rejects(linkChild(ctx, 'ABCD2345'), e => e.code === 'permission-denied')
+  await assert.rejects(linkChild(ctx, 'ABCD2345'), e => e.code === 'parent-limit')
   assert.deepEqual(getChildren(), [])
 })
 
@@ -106,9 +106,30 @@ test('readChild : l\'élève et ses 50 derniers scores, les plus récents d\'abo
   assert.deepEqual(requetes[0].contraintes, [['orderBy', 'date', 'desc'], ['limit', 50]])
 })
 
-test('readChild : élève supprimé (lecture refusée, code enfant absent) → child-removed ; code présent → permission-denied', async () => {
+test('readChild : élève supprimé (lecture refusée, code enfant absent) → child-removed', async () => {
   await assert.rejects(readChild(fauxCtx({ docs: {}, refusLecture: true }).ctx, ENFANT), e => e.code === 'child-removed')
-  await assert.rejects(readChild(fauxCtx({ refusLecture: true }).ctx, ENFANT), e => e.code === 'permission-denied')
+})
+
+test('readChild : identifiant du téléphone changé → se relie une fois avec le code gardé, puis lit', async () => {
+  const { ctx, maj } = fauxCtx({ uid: 'nouveau', refusJusquAuLien: true })
+  const r = await readChild(ctx, ENFANT)
+  assert.equal(r.student.pseudonym, 'Awa')
+  assert.deepEqual(maj, [{ chemin: 'classes/c1/students/s1', data: { parentUids: { arrayUnion: ['nouveau'] }, joinCode: 'ABCD2345' } }])
+})
+
+test('readChild : reliaison refusée (plus de place) → parent-limit', async () => {
+  const { ctx } = fauxCtx({ refusLecture: true, echecsMaj: [erreur('permission-denied')] })
+  await assert.rejects(readChild(ctx, ENFANT), e => e.code === 'parent-limit')
+})
+
+test('compte enseignant connecté sur le téléphone : ni lien ni reliaison avec ce compte → teacher-signed-in', async () => {
+  const lien = fauxCtx({ anonyme: false })
+  await assert.rejects(linkChild(lien.ctx, 'ABCD2345'), e => e.code === 'teacher-signed-in')
+  assert.equal(lien.maj.length, 0)
+  assert.deepEqual(getChildren(), [])
+  const lecture = fauxCtx({ anonyme: false, refusLecture: true })
+  await assert.rejects(readChild(lecture.ctx, ENFANT), e => e.code === 'teacher-signed-in')
+  assert.equal(lecture.maj.length, 0)
 })
 
 test('unlinkChild : retire son identifiant et efface l\'enfant du téléphone', async () => {
@@ -132,3 +153,11 @@ test('messages : code enfant mal tapé, inconnu, enfant retiré, en français et
   assert.match(describeCloudError({ code: 'child-not-found' }).en, /No child/)
   assert.match(describeCloudError({ code: 'child-removed' }).fr, /plus suivi/)
 })
+
+test('messages : compte enseignant connecté, trop de téléphones', () => {
+  assert.match(describeCloudError({ code: 'teacher-signed-in' }).fr, /Déconnectez/)
+  assert.match(describeCloudError({ code: 'teacher-signed-in' }).en, /Sign out/)
+  assert.match(describeCloudError({ code: 'parent-limit' }).fr, /Trop de téléphones/)
+  assert.match(describeCloudError({ code: 'parent-limit' }).en, /Too many phones/)
+})
+

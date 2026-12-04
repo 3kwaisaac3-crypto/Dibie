@@ -12,8 +12,8 @@ const SECTIONS = [
     en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. When creating a class, the teacher gives the school of the class: name, town, region, division, subdivision and type. Never a real name, photo, phone number or home address of the child. Choose a nickname: do not write your real name.']
   },
   {
-    fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre. L’école de la classe n’est vue que par l’enseignant et Isaac.'],
-    en: ['Who sees it', 'The class teacher; the parent who received the child code; Isaac (Dibiè), to analyse the pilot. Nobody else. The school of the class is seen only by the teacher and Isaac.']
+    fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre. L’école de la classe n’est vue que par l’enseignant et Isaac. Toute personne à qui ce code est confié peut suivre l’enfant (10 téléphones au plus) : ne le donnez qu’aux parents.'],
+    en: ['Who sees it', 'The class teacher; the parent who received the child code; Isaac (Dibiè), to analyse the pilot. Nobody else. The school of the class is seen only by the teacher and Isaac. Anyone given this code can follow the child (10 phones at most): give it only to the parents.']
   },
   {
     fr: ['Combien de temps', 'Les données sont gardées jusqu’à la fin de l’année scolaire 2026-2027, puis supprimées, sauf accord renouvelé de l’école.'],
