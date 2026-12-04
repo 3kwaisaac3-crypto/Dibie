@@ -43,6 +43,24 @@ test('runSyncOnce : hors ligne → Firebase jamais chargé, scores restent en at
   assert.deepEqual(appels, [])
 })
 
+test('runSyncOnce : tous les scores envoyés mais stats à écrire → Firebase chargé', async () => {
+  poserProfilEtScore()
+  stockage.set('dibieSyncSent', JSON.stringify(['sc_1']))
+  const { appels, load } = espion()
+  const r = await runSyncOnce({ load, online: () => true })
+  assert.deepEqual(appels, ['load'])
+  assert.ok(r.error)
+})
+
+test('runSyncOnce : scores envoyés et stats à jour → Firebase jamais chargé', async () => {
+  poserProfilEtScore()
+  stockage.set('dibieSyncSent', JSON.stringify(['sc_1']))
+  stockage.set('dibieSyncStats', JSON.stringify({ p1: 1 }))
+  const { appels, load } = espion()
+  assert.deepEqual(await runSyncOnce({ load, online: () => true }), { sent: 0, pending: 0 })
+  assert.deepEqual(appels, [])
+})
+
 test('runSyncOnce : chargement de Firebase impossible → erreur, rien de perdu', async () => {
   poserProfilEtScore()
   const { load } = espion()
@@ -75,4 +93,61 @@ test('startSyncScheduler : échec → nouvel essai à 30 s ; retour du réseau �
   cible.dispatchEvent(new Event('online'))
   await new Promise(r => setImmediate(r))
   assert.equal(appels, 2)
+})
+
+test('startSyncScheduler : error student-removed → aucun nouvel essai planifié', async () => {
+  const minuteurs = []
+  const stop = startSyncScheduler({
+    run: async () => ({ sent: 0, pending: 0, error: 'student-removed' }),
+    setTimer: (fn, ms) => { minuteurs.push(ms); return minuteurs.length },
+    clearTimer: () => {},
+    target: new EventTarget(),
+    doc: Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  })
+  await new Promise(r => setImmediate(r))
+  assert.deepEqual(minuteurs, [])
+  stop()
+})
+
+test('runSyncOnce : un profil retiré ne bloque pas les autres et ne compte plus comme en attente', async () => {
+  stockage.set('dibieProfiles', JSON.stringify([
+    { id: 'p1', name: 'Awa', cloud: CLOUD },
+    { id: 'p2', name: 'Béa', cloud: { ...CLOUD, studentId: 's2', childCode: 'EFGH6789' } }
+  ]))
+  stockage.set('dibieScores', JSON.stringify([
+    { id: 'a', userId: 'p1', gameType: 'quiz', score: 1, date: '2026-12-01' },
+    { id: 'b', userId: 'p2', gameType: 'quiz', score: 1, date: '2026-12-01' }
+  ]))
+  stockage.set('dibieSyncStats', JSON.stringify({ p1: 1, p2: 1 }))
+  const ecrits = []
+  const refus = Object.assign(new Error('x'), { code: 'permission-denied' })
+  const ctx = {
+    auth: { currentUser: { uid: 'app1' } }, db: {},
+    fb: {
+      doc: (db, ...seg) => ({ chemin: seg.join('/') }),
+      arrayUnion: (...v) => ({ arrayUnion: v }),
+      setDoc: async (ref) => { if (ref.chemin.includes('s1')) throw refus; ecrits.push(ref.chemin) },
+      updateDoc: async () => { throw refus },
+      getDoc: async () => ({ exists: () => false })
+    }
+  }
+  const r = await runSyncOnce({ load: async () => ctx, online: () => true })
+  assert.deepEqual(r, { sent: 1, pending: 0 })
+  assert.deepEqual(ecrits, ['classes/c1/students/s2/scores/b'])
+})
+
+test('startSyncScheduler : annonce la fin de chaque envoi (dibie:sync-done), pour que l\'écran se mette à jour', async () => {
+  const cible = new EventTarget()
+  let annonces = 0
+  cible.addEventListener('dibie:sync-done', () => annonces++)
+  const stop = startSyncScheduler({
+    run: async () => ({ sent: 1, pending: 0 }),
+    setTimer: () => 1,
+    clearTimer: () => {},
+    target: cible,
+    doc: Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  })
+  await new Promise(r => setImmediate(r))
+  assert.equal(annonces, 1)
+  stop()
 })

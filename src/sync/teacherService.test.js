@@ -2,7 +2,7 @@
 // Firebase est remplacé par un faux en mémoire, passé dans ctx : aucun réseau.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createClass, listMyClasses, describeCloudError } from './teacherService.js'
+import { createClass, listMyClasses, describeCloudError, isRealUser } from './teacherService.js'
 import { configFromEnv } from './firebaseConfig.js'
 import { CODE_ALPHABET } from './codes.js'
 
@@ -156,4 +156,11 @@ test('configFromEnv : configuration complète, ou null s\'il manque une variable
   assert.equal(configFromEnv({ ...env, VITE_FIREBASE_APP_ID: '' }), null)
   assert.equal(configFromEnv({}), null)
   assert.equal(configFromEnv(undefined), null)
+})
+
+test("isRealUser : la connexion anonyme d'un téléphone d'élève n'est pas un compte enseignant", () => {
+  assert.equal(isRealUser(null), false)
+  assert.equal(isRealUser(undefined), false)
+  assert.equal(isRealUser({ uid: 'app1', isAnonymous: true }), false)
+  assert.equal(isRealUser({ uid: 'prof1', isAnonymous: false, email: 'a@b.test' }), true)
 })

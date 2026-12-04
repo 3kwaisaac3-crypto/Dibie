@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { getProfile, ensureScoreIds, setProfileCloud } from '../db/index'
 import { loadFirebase } from '../sync/firebase'
 import { describeCloudError } from '../sync/teacherService'
 import { joinClass } from '../sync/studentService'
-import { pendingCount } from '../sync/scoreSync'
+import { pendingCount, REMOVED_KEY } from '../sync/scoreSync'
 import { runSyncOnce } from '../sync/syncScheduler'
 import '../styles/StudentClass.css'
 
@@ -30,10 +30,42 @@ export default function StudentClass() {
   const [cloud, setCloud] = useState(() => getProfile(user?.id)?.cloud ?? null)
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(null)
+  // Élève retiré de sa classe par l'enseignant : expliqué une seule fois (la clé
+  // est effacée après l'affichage, pas pendant le rendu)
+  const [message, setMessage] = useState(() => {
+    try { return localStorage.getItem(REMOVED_KEY) === user?.id ? describeCloudError({ code: 'student-removed' }) : null } catch { return null }
+  })
+  useEffect(() => {
+    try { if (localStorage.getItem(REMOVED_KEY) === user?.id) localStorage.removeItem(REMOVED_KEY) } catch { /* sans effet */ }
+  }, [user?.id])
   const [pending, setPending] = useState(() => (cloud ? pendingCount({ ...user, cloud }) : 0))
 
   const refresh = (c = cloud) => setPending(c ? pendingCount({ ...user, cloud: c }) : 0)
+
+  // L'envoi en arrière-plan prévient l'écran : compteur à jour après chaque envoi,
+  // et retour au formulaire si l'enseignant a supprimé l'élève
+  useEffect(() => {
+    const auRetrait = (e) => {
+      // Deux profils sur un téléphone : seul le profil retiré affiche le message
+      if (e.detail?.profileId !== user?.id) return
+      const c = getProfile(user?.id)?.cloud ?? null
+      setCloud(c)
+      if (c) return
+      setPending(0)
+      setMessage(describeCloudError({ code: 'student-removed' }))
+      try { localStorage.removeItem(REMOVED_KEY) } catch { /* sans effet */ }
+    }
+    const auEnvoi = () => {
+      const c = getProfile(user?.id)?.cloud ?? null
+      setPending(c ? pendingCount({ ...user, cloud: c }) : 0)
+    }
+    window.addEventListener('dibie:profile-detached', auRetrait)
+    window.addEventListener('dibie:sync-done', auEnvoi)
+    return () => {
+      window.removeEventListener('dibie:profile-detached', auRetrait)
+      window.removeEventListener('dibie:sync-done', auEnvoi)
+    }
+  }, [user])
 
   const handleJoin = async (e) => {
     e.preventDefault()

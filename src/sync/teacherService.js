@@ -34,6 +34,11 @@ export const createEmailAccount = ({ auth, fb }, email, password) =>
 export const signOut = ({ auth, fb }) => fb.signOut(auth)
 
 // callback(user | null) ; renvoie la fonction de désabonnement
+// Vrai compte (Google ou courriel). La connexion anonyme d'un téléphone d'élève
+// est aussi une « connexion » Firebase : elle n'ouvre ni l'espace Enseignant ni
+// l'espace Admin.
+export const isRealUser = (user) => !!user && !user.isAnonymous
+
 export const onTeacherChange = ({ auth, fb }, callback) => fb.onAuthStateChanged(auth, callback)
 
 // --- Classes ---------------------------------------------------------------
@@ -75,7 +80,7 @@ export async function createClass(ctx, { name, level, subsystem, className = nul
   throw Object.assign(new Error('Aucun code de classe libre'), { code: 'code-collision' })
 }
 
-const millis = (v) => (typeof v?.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : Number(v) || 0)
+export const millis = (v) => (typeof v?.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : Number(v) || 0)
 
 // Classes de l'enseignant connecté, la plus récente d'abord. Lecture depuis le
 // serveur : hors réseau, une lecture ordinaire répondrait avec le cache (vide
@@ -106,6 +111,11 @@ const MESSAGES = {
   name: { fr: 'Donnez un nom de la classe.', en: 'Give the class a name.' },
   badCode: { fr: 'Ce code de classe n’est pas valide : il a 6 signes, sans 0, O, 1, I ni L.', en: 'This class code is not valid: it has 6 characters, without 0, O, 1, I or L.' },
   noClass: { fr: 'Aucune classe n’a ce code. Vérifiez-le auprès de l’enseignant.', en: 'No class has this code. Check it with the teacher.' },
+  removed: {
+    fr: 'Ton enseignant t’a retiré de la classe. Tes scores restent dans ce téléphone : tu peux rejoindre une classe avec un nouveau code.',
+    en: 'Your teacher removed you from the class. Your scores stay on this phone: you can join a class with a new code.'
+  },
+  notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
 
@@ -120,7 +130,9 @@ const CODES = {
   'auth/weak-password': 'weak',
   'invalid-name': 'name',
   'invalid-code': 'badCode',
-  'class-not-found': 'noClass'
+  'class-not-found': 'noClass',
+  'student-removed': 'removed',
+  'not-admin': 'notAdmin'
 }
 
 export const describeCloudError = (error) => MESSAGES[CODES[error?.code] ?? 'other']

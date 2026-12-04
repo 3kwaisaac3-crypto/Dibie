@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { loadFirebase } from '../sync/firebase'
 import {
-  signInWithGoogle, signInWithEmail, createEmailAccount, signOut, onTeacherChange,
+  signInWithGoogle, signInWithEmail, createEmailAccount, signOut, onTeacherChange, isRealUser,
   createClass, listMyClasses, describeCloudError
 } from '../sync/teacherService'
 import { PROFILE_LEVELS, classesOf } from '../db/index'
 import { libelleNiveau } from '../data/niveaux'
+import ClassStudents from './ClassStudents'
 import '../styles/TeacherCloud.css'
 
 // Section « Ma classe en ligne » de l'espace Enseignant (sauvegarde en ligne,
@@ -31,6 +32,7 @@ export default function TeacherCloud() {
   const [form, setForm] = useState({ name: '', level: 'CE1-CE2', subsystem: 'fr', className: '' })
   const [created, setCreated] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [openClassId, setOpenClassId] = useState(null)
 
   // Chargement de Firebase, puis suivi de la connexion
   useEffect(() => {
@@ -48,8 +50,8 @@ export default function TeacherCloud() {
         if (cancelled) return
         setCtx(c)
         unsubscribe = onTeacherChange(c, user => {
-          setTeacher(user)
-          setStatus(user ? 'signedIn' : 'signedOut')
+          setTeacher(isRealUser(user) ? user : null)
+          setStatus(isRealUser(user) ? 'signedIn' : 'signedOut')
         })
       })
       .catch(e => {
@@ -174,6 +176,10 @@ export default function TeacherCloud() {
                       {libelleNiveau(c.level, c.subsystem === 'en' ? 'en' : 'fr')}{c.className ? ` · ${c.className}` : ''}
                     </span>
                     <span className="teacher-cloud__code" aria-label={t(`Code de classe ${c.code}`, `Class code ${c.code}`)}>{c.code}</span>
+                    <button className="teacher-cloud__btn teacher-cloud__btn--secondary" aria-expanded={openClassId === c.id} onClick={() => setOpenClassId(openClassId === c.id ? null : c.id)}>
+                      {openClassId === c.id ? t('Masquer les élèves', 'Hide pupils') : t('Voir les élèves', 'View pupils')}
+                    </button>
+                    {openClassId === c.id && <ClassStudents ctx={ctx} classe={c} />}
                   </li>
                 ))}
               </ul>

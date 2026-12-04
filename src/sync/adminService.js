@@ -1,0 +1,42 @@
+// Vue admin en lecture seule (sauvegarde en ligne, lot 3 ; spec §5.6) : toutes
+// les classes, les scores d'une classe, export CSV. Le compte doit avoir son
+// document `admins/{uid}` (créé à la main dans la console) : sinon les règles
+// refusent (permission-denied). Aucune écriture ici.
+import { NETWORK_TIMEOUT_MS, withTimeout, millis } from './teacherService.js'
+import { listStudents } from './classService.js'
+import { toCsv } from './csv.js'
+
+export async function listAllClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const snap = await withTimeout(fb.getDocsFromServer(fb.collection(db, 'classes')), timeoutMs)
+  return snap.docs
+    .map(d => {
+      const v = d.data()
+      return {
+        id: d.id, name: v.name, level: v.level, subsystem: v.subsystem, className: v.className ?? null,
+        teacherUid: v.teacherUid, code: v.code, createdAt: v.createdAt ?? null
+      }
+    })
+    .sort((a, b) => millis(b.createdAt) - millis(a.createdAt))
+}
+
+// Élèves d'une classe et leurs scores (une lecture de scores par élève)
+export async function listClassScores(ctx, classId, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const eleves = await listStudents(ctx, classId, { timeoutMs })
+  return Promise.all(eleves.map(async (student) => {
+    const snap = await withTimeout(fb.getDocsFromServer(fb.collection(db, 'classes', classId, 'students', student.id, 'scores')), timeoutMs)
+    return { student, scores: snap.docs.map(d => d.data()) }
+  }))
+}
+
+const ENTETE = ['Classe', 'Code de classe', 'Pseudonyme', 'Niveau de l\'élève', 'Classe de l\'élève', 'Jeu', 'Score', 'Niveau du score', 'Date']
+
+// Un score par ligne. Jamais de code enfant ni d'identifiant d'appareil.
+export function scoresToCsv(classe, lignes) {
+  const rows = lignes.flatMap(({ student, scores }) => scores.map(s => [
+    classe.name, classe.code, student.pseudonym, student.level, student.class,
+    s.gameType, s.score, s.niveau, s.date
+  ]))
+  return toCsv(ENTETE, rows)
+}
