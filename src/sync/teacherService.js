@@ -2,6 +2,7 @@
 // §5.4). Chaque fonction reçoit ctx = { auth, db, fb } (loadFirebase, ou un
 // faux dans les tests) : aucun import de Firebase ici.
 import { CLASS_CODE_LENGTH, generateCode } from './codes.js'
+import { cleanSchool } from './school.js'
 
 const CLASS_NAME_MAX = 40
 
@@ -52,7 +53,7 @@ const currentUid = (auth) => {
 // Crée la classe et son code en une seule écriture groupée (règles :
 // firestore.rules). Code déjà pris : les règles refusent (permission-denied),
 // on tire un autre code, au plus maxTries fois.
-export async function createClass(ctx, { name, level, subsystem, className = null }, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+export async function createClass(ctx, { name, level, subsystem, className = null, school }, { random = Math.random, maxTries = 5, timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
   const teacherUid = currentUid(ctx.auth)
   const classRef = fb.doc(fb.collection(db, 'classes'))
@@ -65,6 +66,7 @@ export async function createClass(ctx, { name, level, subsystem, className = nul
   }
   // Sinon les règles refuseraient (permission-denied), pris à tort pour un code déjà pris
   if (data.name === '') throw Object.assign(new Error('Nom de classe vide'), { code: 'invalid-name' })
+  data.school = cleanSchool(school)
   for (let essai = 0; essai < maxTries; essai++) {
     const code = generateCode(CLASS_CODE_LENGTH, random)
     const batch = fb.writeBatch(db)
@@ -93,9 +95,17 @@ export async function listMyClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}
   return snap.docs
     .map(d => {
       const v = d.data()
-      return { id: d.id, name: v.name, level: v.level, subsystem: v.subsystem, className: v.className ?? null, code: v.code, createdAt: v.createdAt ?? null }
+      return { id: d.id, name: v.name, level: v.level, subsystem: v.subsystem, className: v.className ?? null, code: v.code, school: v.school ?? null, createdAt: v.createdAt ?? null }
     })
     .sort((a, b) => millis(b.createdAt) - millis(a.createdAt))
+}
+
+// École d'une classe créée avant qu'elle soit demandée : ajoutée une fois
+// (les règles refusent de la changer ensuite)
+export async function setClassSchool(ctx, classId, school, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const propre = cleanSchool(school)
+  await withTimeout(fb.updateDoc(fb.doc(db, 'classes', classId), { school: propre }), timeoutMs)
 }
 
 // --- Messages d'erreur -----------------------------------------------------
@@ -115,6 +125,10 @@ const MESSAGES = {
     fr: 'Ton enseignant t’a retiré de la classe. Tes scores restent dans ce téléphone : tu peux rejoindre une classe avec un nouveau code.',
     en: 'Your teacher removed you from the class. Your scores stay on this phone: you can join a class with a new code.'
   },
+  school: {
+    fr: 'Complétez l’école : nom, ville, région, département et type d’école.',
+    en: 'Complete the school: name, town, region, department and school type.'
+  },
   notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
@@ -132,7 +146,8 @@ const CODES = {
   'invalid-code': 'badCode',
   'class-not-found': 'noClass',
   'student-removed': 'removed',
-  'not-admin': 'notAdmin'
+  'not-admin': 'notAdmin',
+  'invalid-school': 'school'
 }
 
 export const describeCloudError = (error) => MESSAGES[CODES[error?.code] ?? 'other']
