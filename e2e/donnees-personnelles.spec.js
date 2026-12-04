@@ -11,6 +11,7 @@ test('Lien « Données personnelles » depuis les profils, en français puis en 
   await expect(page.locator('h1')).toHaveText('Données personnelles')
   const texte = page.locator('.privacy')
   await expect(texte).toContainText('pseudonyme, niveau, classe et scores')
+  await expect(texte).toContainText('école de la classe : nom, ville, région, département, arrondissement et type')
   await expect(texte).toContainText('jusqu’à la fin de l’année scolaire 2026-2027')
   await expect(texte).toContainText('Isaac')
   await expect(texte).toContainText('juriste')

@@ -8,8 +8,8 @@ import '../styles/PrivacyPage.css'
 // données personnelles) avant le pilote.
 const SECTIONS = [
   {
-    fr: ['Ce qui est collecté', 'Seulement si le profil rejoint une classe : pseudonyme, niveau, classe et scores des parties. Jamais de vrai nom, de photo, de numéro de téléphone ni de lieu. Choisis un pseudonyme : n’écris pas ton vrai nom.'],
-    en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. Never a real name, photo, phone number or place. Choose a nickname: do not write your real name.']
+    fr: ['Ce qui est collecté', 'Seulement si le profil rejoint une classe : pseudonyme, niveau, classe et scores des parties. L’enseignant indique aussi l’école de la classe : nom, ville, région, département, arrondissement et type. Jamais de vrai nom, de photo, de numéro de téléphone ni d’adresse de l’enfant. Choisis un pseudonyme : n’écris pas ton vrai nom.'],
+    en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. The teacher also gives the school of the class: name, town, region, division, subdivision and type. Never a real name, photo, phone number or home address of the child. Choose a nickname: do not write your real name.']
   },
   {
     fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre.'],
