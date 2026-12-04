@@ -255,3 +255,25 @@ Fait, fusionné (pull request n° 44), déployé et essayé sur un téléphone e
 - Un élève supprimé à la main dans la console bloque ses envois (rattachement `not-found`).
 - Taille : fichier principal 282,8 Ko compressés (limite 300 Ko) ; total avec les morceaux Firebase, chargés à la demande, environ 515 Ko selon l'addition des fichiers (la mesure de 484 Ko du §9 n'est pas reproductible) : à clarifier.
 - Reste inchangé du §9 : CSV (lot 3), page « Données personnelles » à ne pas montrer aux familles avant le lot 3.
+
+## 11. Bilan du lot 3 (2026-12-04)
+
+Fait, fusionné (pull request n° 46), déployé et essayé par Isaac, y compris la vue admin. Écarts à cette conception, décidés pendant la réalisation :
+
+- **Résumé `stats`** dans le document de l'élève (`points`, `games`, `lastGame`, `lastDate`, `byGame`), écrit par son téléphone après chaque envoi (absent du §5.3). Ouvrir une classe coûte une lecture par élève.
+- **Export CSV par classe**, pas global (quota gratuit). Aucun code enfant ni identifiant d'appareil.
+- **Suppression** : l'enseignant de la classe seul. La suppression d'un score ne dépend que de la classe, pour pouvoir nettoyer des restes après une coupure.
+- **Élève supprimé** : son téléphone se détache, garde ses scores, et tout son historique repart vers la prochaine classe rejointe.
+- **Connexion anonyme** d'un téléphone d'élève : n'ouvre ni l'espace Enseignant ni l'espace Admin.
+- **Compte admin** : l'application affiche l'identifiant du compte refusé ; le document `admins/{uid}` est créé à la main. Le nom de la collection doit être exactement `admins`.
+
+**Points reportés, à traiter dans les lots suivants :**
+
+- Un score envoyé pendant une suppression peut rester orphelin.
+- Relancer une suppression déjà faite peut afficher « Une erreur est survenue ».
+- Les règles ne vérifient pas le contenu de `byGame` (seulement le nombre d'entrées).
+- Sur un ordinateur partagé, la connexion Google de l'admin peut s'ajouter aux appareils d'un élève rattaché.
+- Chaque ouverture d'une classe relit tous ses élèves.
+- Écran « Ce compte n'est pas administrateur » : pas de bouton « Réessayer » (il faut recharger la page).
+- **Nom de l'école** : absent des données ; question posée par Isaac le 2026-12-04 (statistiques et abonnements), à décider avant le lot 4.
+
