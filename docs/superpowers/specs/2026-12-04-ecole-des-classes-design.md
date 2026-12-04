@@ -53,3 +53,17 @@ Le `subsystem` de la classe (`fr` ou `en`) ne change pas : une école bilingue a
 ## Laissé au développeur
 
 Présentation du formulaire, mise en forme des noms.
+
+## Bilan (2026-12-04)
+
+Fait, fusionné (pull request n° 48), déployé et essayé par Isaac.
+
+**Points reportés :**
+
+- Les règles ne vérifient que la longueur des champs de l'école ; les listes sont vérifiées par l'application.
+- Ouvrir « Compléter l'école » sur une autre classe efface la saisie en cours.
+- La vue admin en anglais affiche le type d'école en français.
+- À voir avec le juriste : école, classe et pseudonyme réunis peuvent permettre de reconnaître un enfant dans une petite école.
+- Fichier principal : 291,3 Ko compressés pour une limite de 300 Ko. Avant le lot 4, charger les espaces adultes à part.
+- Plus tard, pour les abonnements : liste officielle des écoles avec un code par école.
+
