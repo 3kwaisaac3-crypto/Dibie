@@ -14,7 +14,7 @@ const formatDate = (iso, language) => {
 // le détail par jeu et la suppression (sauvegarde en ligne, lot 3). Une seule
 // lecture par élève grâce au résumé `stats` ; les scores ne sont lus que pour
 // supprimer. États : loading, ok, error.
-export default function ClassStudents({ ctx, classe }) {
+export default function ClassStudents({ ctx, classe, readOnly = false }) {
   const { language } = useAppStore()
   const t = (fr, en) => (language === 'fr' ? fr : en)
   const say = (m) => (language === 'fr' ? m.fr : m.en)
@@ -108,8 +108,12 @@ export default function ClassStudents({ ctx, classe }) {
       {selected && (
         <section className="class-students__card" aria-label={t(`Fiche de ${selected.pseudonym}`, `Profile of ${selected.pseudonym}`)}>
           <h4>{selected.pseudonym}</h4>
-          <p className="class-students__hint">{t('Code enfant, à donner aux parents :', 'Child code, to give to parents:')}</p>
-          <p className="class-students__childcode">{selected.childCode}</p>
+          {!readOnly && (
+            <>
+              <p className="class-students__hint">{t('Code enfant, à donner aux parents :', 'Child code, to give to parents:')}</p>
+              <p className="class-students__childcode">{selected.childCode}</p>
+            </>
+          )}
 
           {!selected.stats || selected.stats.games === 0
             ? <p className="class-students__hint">{t('Pas encore de partie envoyée.', 'No game sent yet.')}</p>
@@ -131,7 +135,7 @@ export default function ClassStudents({ ctx, classe }) {
               </>
             )}
 
-          {!confirming
+          {!readOnly && (!confirming
             ? <button className="class-students__btn class-students__btn--danger" onClick={() => setConfirming(true)} disabled={busy}>
               {t('Supprimer cet élève', 'Delete this pupil')}
             </button>
@@ -145,7 +149,7 @@ export default function ClassStudents({ ctx, classe }) {
                   {t('Annuler', 'Cancel')}
                 </button>
               </div>
-            )}
+            ))}
         </section>
       )}
     </div>

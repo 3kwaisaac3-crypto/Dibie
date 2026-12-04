@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { importLocalVocab } from '../db/index'
 import { messageImport } from '../utils/vocabImport'
+import AdminCloud from '../components/AdminCloud'
+import { isCloudConfigured } from '../sync/firebaseConfig'
 
 export default function AdminDashboard() {
   const { language, setRole, setCurrentPage, logout } = useAppStore()
@@ -59,6 +61,8 @@ export default function AdminDashboard() {
           <button onClick={logout} aria-label={language === 'fr' ? 'Déconnexion' : 'Log out'} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' }}>❌</button>
         </div>
       </div>
+
+      {isCloudConfigured() && <AdminCloud />}
 
       <div style={{ marginTop: '20px', background: 'white', color: '#333', padding: '30px', borderRadius: '8px' }}>
         <h2>{language === 'fr' ? 'Importer Vocabulaire' : 'Import Vocabulary'}</h2>

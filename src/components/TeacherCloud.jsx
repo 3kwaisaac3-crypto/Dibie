@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { loadFirebase } from '../sync/firebase'
 import {
-  signInWithGoogle, signInWithEmail, createEmailAccount, signOut, onTeacherChange,
+  signInWithGoogle, signInWithEmail, createEmailAccount, signOut, onTeacherChange, isRealUser,
   createClass, listMyClasses, describeCloudError
 } from '../sync/teacherService'
 import { PROFILE_LEVELS, classesOf } from '../db/index'
@@ -50,8 +50,8 @@ export default function TeacherCloud() {
         if (cancelled) return
         setCtx(c)
         unsubscribe = onTeacherChange(c, user => {
-          setTeacher(user)
-          setStatus(user ? 'signedIn' : 'signedOut')
+          setTeacher(isRealUser(user) ? user : null)
+          setStatus(isRealUser(user) ? 'signedIn' : 'signedOut')
         })
       })
       .catch(e => {

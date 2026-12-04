@@ -34,6 +34,11 @@ export const createEmailAccount = ({ auth, fb }, email, password) =>
 export const signOut = ({ auth, fb }) => fb.signOut(auth)
 
 // callback(user | null) ; renvoie la fonction de désabonnement
+// Vrai compte (Google ou courriel). La connexion anonyme d'un téléphone d'élève
+// est aussi une « connexion » Firebase : elle n'ouvre ni l'espace Enseignant ni
+// l'espace Admin.
+export const isRealUser = (user) => !!user && !user.isAnonymous
+
 export const onTeacherChange = ({ auth, fb }, callback) => fb.onAuthStateChanged(auth, callback)
 
 // --- Classes ---------------------------------------------------------------
