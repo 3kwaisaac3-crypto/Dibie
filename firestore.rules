@@ -195,6 +195,24 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.classId == classId
         && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.studentId == studentId;
 
+      // Parent (lot 4) : ajoute son seul identifiant en prouvant le code enfant,
+      // présent dans la requête ; 10 parents au plus
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'joinCode'])
+        && request.resource.data.parentUids == resource.data.parentUids.concat([request.auth.uid])
+        && !(request.auth.uid in resource.data.parentUids)
+        && request.resource.data.parentUids.size() <= 10
+        && 'joinCode' in request.writeFields
+        && isChildCode(request.resource.data.joinCode)
+        && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.classId == classId
+        && get(/databases/$(database)/documents/childCodes/$(request.resource.data.joinCode)).data.studentId == studentId;
+
+      // Parent : retire son seul identifiant
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.parentUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids'])
+        && request.resource.data.parentUids == resource.data.parentUids.removeAll([request.auth.uid]);
+
       // Résumé : l'appareil de l'élève ne change que `stats`
       allow update: if signedIn()
         && request.auth.uid in resource.data.deviceUids
