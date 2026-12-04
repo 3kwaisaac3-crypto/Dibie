@@ -1,0 +1,498 @@
+{
+ "ADAMAOUA": {
+  "DJEREM": [
+   "NGAOUNDAL",
+   "TIBATI"
+  ],
+  "FARO ET DEO": [
+   "MAYO-BALEO",
+   "TIGNERE",
+   "GALIM-TIGNERE",
+   "KONTCHA"
+  ],
+  "MAYO BANYO": [
+   "BANYO",
+   "BANKIM",
+   "MAYO-DARLE"
+  ],
+  "MBERE": [
+   "MEIGANGA",
+   "DJOHONG",
+   "DIR",
+   "NGAOUI"
+  ],
+  "VINA": [
+   "NGAOUNDERE 1er",
+   "NGAOUNDERE 2e",
+   "NGAOUNDERE 3e",
+   "BELEL",
+   "MBE",
+   "NGANHA",
+   "NYAMBAKA",
+   "MARTAP"
+  ]
+ },
+ "EST": {
+  "BOUMBA ET NGOKO": [
+   "MOLOUNDOU",
+   "SALAPOUMBE",
+   "GARI-GOMBO",
+   "YOKADOUMA"
+  ],
+  "HAUT NYONG": [
+   "ABONG-MBANG",
+   "DOUME",
+   "LOMIE",
+   "MESSAMENA",
+   "NGUELEMENDOUKA",
+   "DIMAKO",
+   "NGOYLA",
+   "BEBEND",
+   "MBOUANZ",
+   "DJA",
+   "DOUMAINTANG",
+   "MESSOK",
+   "SAMALOMO",
+   "MBOMA"
+  ],
+  "KADEY": [
+   "BATOURI",
+   "NDELELE",
+   "KETTE",
+   "MBANG",
+   "NDEM-NAM",
+   "BOMBE",
+   "MBOTORO"
+  ],
+  "LOM ET DJEREM": [
+   "BERTOUA 1er",
+   "BERTOUA 2e",
+   "BETARE-OYA",
+   "BELABO",
+   "GAROUA-BOULAÏ",
+   "DIANG",
+   "MANDJOU",
+   "NGOURA"
+  ]
+ },
+ "LITTORAL": {
+  "MOUNGO": [
+   "DIBOMBARI",
+   "LOUM",
+   "MANJO",
+   "MBANGA",
+   "MELONG",
+   "NKONGSAMBA 1er",
+   "NKONGSAMBA 2e",
+   "NKONGSAMBA 3e",
+   "NLONAKO",
+   "BARE-BAKEM",
+   "NJOMBE-PENJA",
+   "FIKO",
+   "MOMBO"
+  ],
+  "NKAM": [
+   "NKONDJOCK",
+   "YABASSI",
+   "YINGUI",
+   "NORD-MAKOMBE"
+  ],
+  "SANAGA MARITIME": [
+   "DIZANGUE",
+   "EDEA 1er",
+   "EDEA 2e",
+   "NDOM",
+   "NGAMBE",
+   "POUMA",
+   "MOUANKO",
+   "DIBAMBA",
+   "NGWEI",
+   "NYANON",
+   "MASSOCK-SONGLOULOU"
+  ],
+  "WOURI": [
+   "DOUALA 1er",
+   "DOUALA 2e",
+   "DOUALA 3e",
+   "DOUALA 4e",
+   "DOUALA 5e",
+   "DOUALA 6"
+  ]
+ },
+ "NORD": {
+  "BENOUE": [
+   "GAROUA 1er",
+   "GAROUA 2e",
+   "GAROUA 3e",
+   "BIBEMI",
+   "PITOA",
+   "LAGDO",
+   "DEMBO",
+   "TCHEBOA",
+   "MAYO HOURNA",
+   "TOUROUA",
+   "BASCHEO",
+   "DEMSA"
+  ],
+  "FARO": [
+   "POLI",
+   "BEKA"
+  ],
+  "MAYO LOUTI": [
+   "GUIDER",
+   "MAYO-OULO",
+   "FIGUIL"
+  ],
+  "MAYO REY": [
+   "REY-BOUBA",
+   "TCHOLLIRE",
+   "TOUBORO",
+   "MADINGRING"
+  ]
+ },
+ "SUD": {
+  "DJA ET LOBO": [
+   "BENGBIS",
+   "DJOUM",
+   "SANGMELIMA",
+   "ZOETELE",
+   "OVENG",
+   "MINTOM",
+   "MEYOMESSALA",
+   "MEYOMESSI"
+  ],
+  "VALLEE DU NTEM": [
+   "AMBAM",
+   "MA'AN",
+   "OLAMZE",
+   "KYE OSSI"
+  ],
+  "MVILA": [
+   "EBOLOWA 1er",
+   "EBOLOWA 2e",
+   "BIWONG-BANE",
+   "MVANGAN",
+   "MENGONG",
+   "NGOULEMAKONG",
+   "EFOULAN",
+   "BIWONG BULU"
+  ],
+  "OCEAN": [
+   "AKOM II",
+   "CAMPO",
+   "KRIBI 1er",
+   "KRIBI 2e",
+   "LOLODORF",
+   "MVENGUE",
+   "BIPINDI",
+   "LOKOUNDJE",
+   "NIETE"
+  ]
+ },
+ "SUD-OUEST": {
+  "FAKO": [
+   "MUYUKA",
+   "TIKO",
+   "LIMBE 1er",
+   "LIMBE 2e",
+   "LIMBE 3e",
+   "BUEA",
+   "WEST-COAST"
+  ],
+  "KUPE MANENGUBA": [
+   "BANGEM",
+   "NGUTI",
+   "TOMBEL"
+  ],
+  "LEBIALEM": [
+   "FONTEM",
+   "ALOU",
+   "WABANE"
+  ],
+  "MANYU": [
+   "AKWAYA",
+   "MAMFE",
+   "EYUMODJOCK",
+   "UPPER-BAYANG"
+  ],
+  "MEME": [
+   "KUMBA 1er",
+   "KUMBA 2e",
+   "KUMBA 3e",
+   "KONYE",
+   "BONGE"
+  ],
+  "NDIAN": [
+   "BAMUSSO",
+   "EKONDO-TITI",
+   "ISANGUELE",
+   "MUNDEMBA",
+   "KOMBO ABEDIMO",
+   "KOMBO IDINTI",
+   "IDABATO",
+   "DIKOME-BALUE",
+   "TOKO"
+  ]
+ },
+ "CENTRE": {
+  "HAUTE-SANAGA": [
+   "MBANDJOCK",
+   "MINTA",
+   "NANGA-EBOKO",
+   "NKOTENG",
+   "BIBEY",
+   "NSEM",
+   "LEMBE-YEZOUM"
+  ],
+  "LEKIE": [
+   "EVODOULA",
+   "MONATELE",
+   "OBALA",
+   "OKOLA",
+   "SA'A",
+   "ELIG-MFOMO",
+   "EBEBDA",
+   "BATSCHENGA",
+   "LOBO"
+  ],
+  "MBAM &INOUBOU": [
+   "BAFIA",
+   "BOKITO",
+   "DEUK",
+   "MAKENENE",
+   "NDIKINIMEKI",
+   "OMBESSA",
+   "KIIKI",
+   "KON-YAMBETTA",
+   "NITOUKOU"
+  ],
+  "MBAM & KIM": [
+   "NTUI",
+   "NGAMBE-TIKAR",
+   "NGORO",
+   "YOKO",
+   "MBANGASSINA"
+  ],
+  "MEFOU &AFAMBA": [
+   "MFOU",
+   "ESSE",
+   "AWAE",
+   "SOA",
+   "AFANLOUM",
+   "ASSAMBA",
+   "EDZENDOUAN",
+   "NKOLAFAMBA"
+  ],
+  "MEFOU ET AKONO": [
+   "NGOUMOU",
+   "AKONO",
+   "MBANKOMO",
+   "BIKOK"
+  ],
+  "MFOUNDI": [
+   "YAOUNDE I",
+   "YAOUNDE II",
+   "YAOUNDE III",
+   "YAOUNDE IV",
+   "YAOUNDE V",
+   "YAOUNDE VI",
+   "YAOUNDE VII"
+  ],
+  "NYONG ET KELLE": [
+   "BOT-MAKAK",
+   "ESEKA",
+   "MAKAK",
+   "MESSONDO",
+   "NGOG-MAPUBI",
+   "MATOMB",
+   "DIBANG",
+   "NGUIBASSAL",
+   "BONDJOCK",
+   "BIYOUHA"
+  ],
+  "NYONG & MFOUMOU": [
+   "AKONOLINGA",
+   "AYOS",
+   "ENDOM",
+   "MENGANG",
+   "YAKOKOMBO"
+  ],
+  "NYONG ET SO'O": [
+   "DZENG",
+   "MBALMAYO",
+   "NGOMEDZAP",
+   "AKOEMAN",
+   "MENGUEME",
+   "NKOL-METET"
+  ]
+ },
+ "EXTREME NORD": {
+  "DIAMARE": [
+   "BOGO",
+   "MAROUA 1er",
+   "MAROUA 2e",
+   "MAROUA 3e",
+   "MERI",
+   "GAZAWA",
+   "PETTE",
+   "DARGALA",
+   "NDOUKOULA"
+  ],
+  "LOGONE ET CHARI": [
+   "KOUSSERI",
+   "MAKARY",
+   "LOGONE-BIRNI",
+   "GOULFEY",
+   "WAZA",
+   "FOTOKOL",
+   "HILE-HALIFA",
+   "BLANGOUA",
+   "DARAK",
+   "ZINA"
+  ],
+  "MAYO DANAY": [
+   "KAR-HAY",
+   "DATCHEKA",
+   "YAGOUA",
+   "GUERE",
+   "MAGA",
+   "KALFOU",
+   "WINA",
+   "VELE",
+   "TCHATIBALI",
+   "GOBO",
+   "KAÏ-KAÏ"
+  ],
+  "MAYO KANI": [
+   "KAELE",
+   "GUIDIGUIS",
+   "MINDIF",
+   "MOUTOURWA",
+   "MOULVOUDAYE",
+   "PORHI",
+   "TAIBONG"
+  ],
+  "MAYO SAVA": [
+   "MORA",
+   "TOKOMBERE",
+   "KOLOFATA"
+  ],
+  "MAYO TSANAGA": [
+   "MOKOLO",
+   "BOURRHA",
+   "KOZA",
+   "HINA",
+   "MOGODE",
+   "MAYO-MASKOTA",
+   "SOULEDE-ROUA"
+  ]
+ },
+ "NORD OUEST": {
+  "BUI": [
+   "JAKIRI",
+   "KUMBO",
+   "OKU",
+   "MBVEN",
+   "NONI",
+   "NKUM"
+  ],
+  "BOYO": [
+   "FUNDONG",
+   "BELO",
+   "BUM",
+   "NJINIKOM"
+  ],
+  "DONGA-MANTUNG": [
+   "NKAMBE",
+   "NWA",
+   "AKO",
+   "MISAJE",
+   "NDU"
+  ],
+  "MENCHUM": [
+   "WUM",
+   "FURU-AWA",
+   "MENCHUM VALLEY",
+   "FUNGOM"
+  ],
+  "MEZAM": [
+   "BAMENDA 1er",
+   "BAMENDA 2e",
+   "BAMENDA 3e",
+   "BALI",
+   "TUBAH",
+   "BAFUT",
+   "SANTA"
+  ],
+  "MOMO": [
+   "BATIBO",
+   "MBENGWI",
+   "NJIKWA",
+   "NGIE",
+   "WIDIKUM-MENKA"
+  ],
+  "NGO-KENTUNJIA": [
+   "NDOP",
+   "BABESSI",
+   "BALIKUMBAT"
+  ]
+ },
+ "OUEST": {
+  "BAMBOUTOS": [
+   "MBOUDA",
+   "GALIM",
+   "BATCHAM",
+   "BABADJOU"
+  ],
+  "HAUT NKAM": [
+   "BAFANG",
+   "BANA",
+   "BANDJA",
+   "KEKEM",
+   "BAKOU",
+   "BANKA",
+   "BANWA"
+  ],
+  "HAUTS PLATEAUX": [
+   "BAHAM",
+   "BAMENDJOU",
+   "BANGOU",
+   "BATIE"
+  ],
+  "KOUNG KHI": [
+   "POUMOUGNE",
+   "BAYANGAM",
+   "DJEBEM"
+  ],
+  "MENOUA": [
+   "DSCHANG",
+   "PENKA-MICHEl",
+   "FOKOUE",
+   "NKONG-NI",
+   "SANTCHOU",
+   "FONGO TONGO"
+  ],
+  "MIFI": [
+   "BAFOUSSAM 1er",
+   "BAFOUSSAM 2e",
+   "BAFOUSSAM 3e"
+  ],
+  "NDE": [
+   "BANGANGTE",
+   "BAZOU",
+   "TONGA",
+   "BASSAMBA"
+  ],
+  "NOUN": [
+   "FOUMBAN",
+   "FOUMBOT",
+   "MALENTOUEN",
+   "MASSANGAM",
+   "MAGBA",
+   "KOUTABA",
+   "BANGOURAIN",
+   "KOUOPTAMO",
+   "NJIMON"
+  ]
+ }
+}
