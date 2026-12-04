@@ -40,13 +40,34 @@ service cloud.firestore {
       ];
     }
 
+    // Texte obligatoire et borné
+    function isText(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    // École de la classe : exactement ces champs ; l'arrondissement peut être
+    // null (« absent de la liste »)
+    function isSchoolOk(s) {
+      return s is map
+        && s.keys().hasOnly(['name', 'town', 'region', 'department', 'district', 'type'])
+        && s.keys().hasAll(['name', 'town', 'region', 'department', 'district', 'type'])
+        && isText(s.name, 80)
+        && isText(s.town, 60)
+        && isText(s.region, 40)
+        && isText(s.department, 60)
+        && (s.district == null || isText(s.district, 60))
+        && s.type in ['francophone', 'anglophone', 'bilingue'];
+    }
+
     // Classe : créée par son enseignant, en même temps que son code
     match /classes/{classId} {
       allow read: if isClassTeacher(resource.data) || isAdmin();
 
       allow create: if isClassTeacher(request.resource.data)
         && isRealAccount()
-        && request.resource.data.keys().hasOnly(['name', 'level', 'subsystem', 'className', 'teacherUid', 'code', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'level', 'subsystem', 'className', 'school', 'teacherUid', 'code', 'createdAt'])
+        && 'school' in request.resource.data
+        && isSchoolOk(request.resource.data.school)
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 40
@@ -64,6 +85,12 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 40
         && isClassNameOk(request.resource.data);
+
+      // École d'une classe créée avant qu'elle soit demandée : ajoutée une fois
+      allow update: if isClassTeacher(resource.data)
+        && !('school' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['school'])
+        && isSchoolOk(request.resource.data.school);
 
       allow delete: if false;
     }

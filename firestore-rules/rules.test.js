@@ -19,8 +19,10 @@ before(async () => {
 after(async () => { await env.cleanup() })
 beforeEach(async () => { await env.clearFirestore() })
 
+const ECOLE = { name: 'EP Bastos', town: 'Yaoundé', region: 'Centre', department: 'Mfoundi', district: 'Yaoundé 1er', type: 'bilingue' }
+
 const classe = (teacherUid, code) => ({
-  name: 'CE1 A', level: 'CE1-CE2', subsystem: 'fr', className: 'CE1',
+  name: 'CE1 A', level: 'CE1-CE2', subsystem: 'fr', className: 'CE1', school: ECOLE,
   teacherUid, code, createdAt: serverTimestamp()
 })
 
@@ -372,3 +374,71 @@ test("suppression : des scores restés après la suppression de l'élève peuven
   await assertFails(deleteDoc(refSc(env.authenticatedContext('prof2').firestore())))
   await assertSucceeds(deleteDoc(refSc(prof)))
 })
+
+// --- École des classes ------------------------------------------------------
+
+// Écrit la classe c1 et son code avec l'école donnée (undefined : sans école)
+function creerAvecEcole(db, school) {
+  const donnees = classe('prof1', 'K7M2PX')
+  if (school === undefined) delete donnees.school
+  else donnees.school = school
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'classes', 'c1'), donnees)
+  batch.set(doc(db, 'classCodes', 'K7M2PX'), { classId: 'c1' })
+  return batch.commit()
+}
+const prof = () => env.authenticatedContext('prof1').firestore()
+
+test('école : classe sans école, école incomplète, champ en plus, type inconnu, nom trop long ou vide refusés', async () => {
+  const { town, ...sansVille } = ECOLE
+  for (const [cas, school] of Object.entries({
+    absente: undefined,
+    incomplete: sansVille,
+    enPlus: { ...ECOLE, directeur: 'x' },
+    type: { ...ECOLE, type: 'autre' },
+    nomLong: { ...ECOLE, name: 'x'.repeat(81) },
+    nomVide: { ...ECOLE, name: '' },
+    villeVide: { ...ECOLE, town: '' },
+    pasUnObjet: 'EP Bastos'
+  })) {
+    await assertFails(creerAvecEcole(prof(), school), cas)
+  }
+})
+
+test('école : arrondissement null accepté', async () => {
+  await assertSucceeds(creerAvecEcole(prof(), { ...ECOLE, district: null }))
+})
+
+// Classe c1 posée sans école (créée avant ce changement)
+async function ancienneClasse() {
+  await avecDonnees(async db => {
+    const donnees = { ...classe('prof1', 'K7M2PX'), createdAt: new Date() }
+    delete donnees.school
+    await setDoc(doc(db, 'classes', 'c1'), donnees)
+    await setDoc(doc(db, 'admins', 'isaac'), { role: 'admin' })
+  })
+}
+const refC1 = (db) => doc(db, 'classes', 'c1')
+
+test("école : l'enseignant l'ajoute une fois à une classe qui n'en a pas, puis ne peut plus la changer", async () => {
+  await ancienneClasse()
+  await assertFails(updateDoc(refC1(prof()), { school: { ...ECOLE, type: 'autre' } }))
+  await assertFails(updateDoc(refC1(prof()), { school: ECOLE, level: 'CM1-CM2' }))
+  await assertSucceeds(updateDoc(refC1(prof()), { school: ECOLE }))
+  await assertFails(updateDoc(refC1(prof()), { school: { ...ECOLE, name: 'Autre' } }))
+})
+
+test("école : autre enseignant, admin et connexion anonyme n'en ajoutent pas", async () => {
+  await ancienneClasse()
+  await assertFails(updateDoc(refC1(env.authenticatedContext('prof2').firestore()), { school: ECOLE }))
+  await assertFails(updateDoc(refC1(env.authenticatedContext('isaac').firestore()), { school: ECOLE }))
+  await assertFails(updateDoc(refC1(appareil('app1')), { school: ECOLE }))
+})
+
+test('école : renommer une classe, avec ou sans école, reste permis', async () => {
+  await ancienneClasse()
+  await assertSucceeds(updateDoc(refC1(prof()), { name: 'CE1 B' }))
+  await assertSucceeds(updateDoc(refC1(prof()), { school: ECOLE }))
+  await assertSucceeds(updateDoc(refC1(prof()), { name: 'CE1 C' }))
+})
+
