@@ -109,9 +109,21 @@ async function codeEnfantAbsent(ctx, cloud, timeoutMs) {
 // restent dans le téléphone et pourront partir vers une autre classe
 function detacher(profile, sent) {
   setProfileCloud(profile.id, null)
+  // Ses scores ont disparu de l'ancienne classe avec lui : toute son histoire
+  // repartira vers la prochaine, avec un résumé recalculé. Les autres profils
+  // du téléphone ne sont pas touchés.
+  const siens = new Set(getScores().filter(s => s && s.userId === profile.id).map(s => s.id))
+  try {
+    localStorage.setItem(SENT_KEY, JSON.stringify(lireEnvoyes().filter(id => !siens.has(id))))
+    const autres = { ...lireStats() }
+    delete autres[profile.id]
+    localStorage.setItem(STATS_KEY, JSON.stringify(autres))
+  } catch (e) {
+    console.error('Erreur remise à zéro des envois du profil:', e)
+  }
   try { localStorage.setItem(REMOVED_KEY, profile.id) } catch { /* sans effet */ }
   // L'écran « Ma classe » déjà ouvert se met à jour sans attendre un rechargement
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('dibie:profile-detached'))
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dibie:profile-detached', { detail: { profileId: profile.id } }))
   return { sent, pending: 0, error: 'student-removed' }
 }
 

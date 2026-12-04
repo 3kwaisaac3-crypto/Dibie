@@ -45,7 +45,9 @@ export default function StudentClass() {
   // L'envoi en arrière-plan prévient l'écran : compteur à jour après chaque envoi,
   // et retour au formulaire si l'enseignant a supprimé l'élève
   useEffect(() => {
-    const auRetrait = () => {
+    const auRetrait = (e) => {
+      // Deux profils sur un téléphone : seul le profil retiré affiche le message
+      if (e.detail?.profileId !== user?.id) return
       const c = getProfile(user?.id)?.cloud ?? null
       setCloud(c)
       if (c) return

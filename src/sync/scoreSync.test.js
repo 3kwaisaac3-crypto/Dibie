@@ -284,3 +284,33 @@ test("syncProfile : le détachement d'un élève supprimé est annoncé à l'éc
     delete globalThis.window
   }
 })
+
+test("syncProfile : l'annonce du détachement nomme le profil concerné (deux profils sur un téléphone)", async () => {
+  const fenetre = new EventTarget()
+  globalThis.window = fenetre
+  try {
+    const annonces = []
+    fenetre.addEventListener('dibie:profile-detached', (e) => { annonces.push(e.detail?.profileId) })
+    stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+    poser([score('sc_a', '2026-01-01')])
+    const { ctx } = fauxCtx({ echecs: [erreur('permission-denied')], echecsMaj: [erreur('permission-denied')], docs: {} })
+    await syncProfile(ctx, PROFIL)
+    assert.deepEqual(annonces, ['prof_x'])
+  } finally {
+    delete globalThis.window
+  }
+})
+
+test("syncProfile : après détachement, l'historique du profil repart vers la prochaine classe (envois et résumé remis à zéro), sans toucher aux autres profils", async () => {
+  stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+  poser([score('sc_a', '2026-01-01'), score('sc_b', '2026-02-01'), { ...score('sc_autre', '2026-02-02'), userId: 'autre' }])
+  stockage.set(SENT_KEY, JSON.stringify(['sc_a', 'sc_b', 'sc_autre']))
+  stockage.set(STATS_KEY, JSON.stringify({ prof_x: 1, autre: 1 }))
+  const { ctx } = fauxCtx({ echecsMaj: [erreur('permission-denied'), erreur('permission-denied')], docs: {} })
+  await syncProfile(ctx, PROFIL)
+  assert.deepEqual(envoyes(), ['sc_autre'])
+  assert.deepEqual(lireStats(), { autre: 1 })
+  const nouveau = { ...PROFIL, cloud: { ...CLOUD, studentId: 's2' } }
+  assert.deepEqual(pendingScores(nouveau, JSON.parse(stockage.get('dibieScores')), envoyes()).map(s => s.id), ['sc_a', 'sc_b'])
+  assert.equal(needsStats(nouveau), true)
+})
