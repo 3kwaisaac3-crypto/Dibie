@@ -110,6 +110,8 @@ async function codeEnfantAbsent(ctx, cloud, timeoutMs) {
 function detacher(profile, sent) {
   setProfileCloud(profile.id, null)
   try { localStorage.setItem(REMOVED_KEY, profile.id) } catch { /* sans effet */ }
+  // L'écran « Ma classe » déjà ouvert se met à jour sans attendre un rechargement
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('dibie:profile-detached'))
   return { sent, pending: 0, error: 'student-removed' }
 }
 

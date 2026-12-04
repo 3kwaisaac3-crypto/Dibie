@@ -42,6 +42,29 @@ export default function StudentClass() {
 
   const refresh = (c = cloud) => setPending(c ? pendingCount({ ...user, cloud: c }) : 0)
 
+  // L'envoi en arrière-plan prévient l'écran : compteur à jour après chaque envoi,
+  // et retour au formulaire si l'enseignant a supprimé l'élève
+  useEffect(() => {
+    const auRetrait = () => {
+      const c = getProfile(user?.id)?.cloud ?? null
+      setCloud(c)
+      if (c) return
+      setPending(0)
+      setMessage(describeCloudError({ code: 'student-removed' }))
+      try { localStorage.removeItem(REMOVED_KEY) } catch { /* sans effet */ }
+    }
+    const auEnvoi = () => {
+      const c = getProfile(user?.id)?.cloud ?? null
+      setPending(c ? pendingCount({ ...user, cloud: c }) : 0)
+    }
+    window.addEventListener('dibie:profile-detached', auRetrait)
+    window.addEventListener('dibie:sync-done', auEnvoi)
+    return () => {
+      window.removeEventListener('dibie:profile-detached', auRetrait)
+      window.removeEventListener('dibie:sync-done', auEnvoi)
+    }
+  }, [user])
+
   const handleJoin = async (e) => {
     e.preventDefault()
     setBusy(true)

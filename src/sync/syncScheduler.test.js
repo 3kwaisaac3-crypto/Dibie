@@ -135,3 +135,19 @@ test('runSyncOnce : un profil retiré ne bloque pas les autres et ne compte plus
   assert.deepEqual(r, { sent: 1, pending: 0 })
   assert.deepEqual(ecrits, ['classes/c1/students/s2/scores/b'])
 })
+
+test('startSyncScheduler : annonce la fin de chaque envoi (dibie:sync-done), pour que l\'écran se mette à jour', async () => {
+  const cible = new EventTarget()
+  let annonces = 0
+  cible.addEventListener('dibie:sync-done', () => annonces++)
+  const stop = startSyncScheduler({
+    run: async () => ({ sent: 1, pending: 0 }),
+    setTimer: () => 1,
+    clearTimer: () => {},
+    target: cible,
+    doc: Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  })
+  await new Promise(r => setImmediate(r))
+  assert.equal(annonces, 1)
+  stop()
+})

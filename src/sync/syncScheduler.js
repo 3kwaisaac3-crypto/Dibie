@@ -66,6 +66,8 @@ export function startSyncScheduler({ run = runSyncOnce, setTimer = setTimeout, c
     clearTimer(minuteur)
     const r = await run().catch(() => ({ sent: 0, pending: 1, error: 'unknown' }))
     if (arrete) return
+    // L'écran « Ma classe » rafraîchit son compteur de scores en attente
+    target.dispatchEvent(new Event('dibie:sync-done'))
     if ((r.error && r.error !== 'student-removed') || r.pending > 0) planifier(nextDelay(echecs++))
     else echecs = 0
   }

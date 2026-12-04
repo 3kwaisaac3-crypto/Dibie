@@ -268,3 +268,19 @@ test("syncProfile : élève supprimé découvert pendant l'écriture du résumé
   assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 0, pending: 0, error: 'student-removed' })
   assert.equal(profilsLocaux()[0].cloud, null)
 })
+
+test("syncProfile : le détachement d'un élève supprimé est annoncé à l'écran (dibie:profile-detached)", async () => {
+  const fenetre = new EventTarget()
+  globalThis.window = fenetre
+  try {
+    let annonces = 0
+    fenetre.addEventListener('dibie:profile-detached', () => { annonces++ })
+    stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+    poser([score('sc_a', '2026-01-01')])
+    const { ctx } = fauxCtx({ echecs: [erreur('permission-denied')], echecsMaj: [erreur('permission-denied')], docs: {} })
+    await syncProfile(ctx, PROFIL)
+    assert.equal(annonces, 1)
+  } finally {
+    delete globalThis.window
+  }
+})
