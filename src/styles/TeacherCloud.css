@@ -137,3 +137,6 @@
 .teacher-cloud__class .teacher-cloud__code {
   margin-left: auto;
 }
+
+.teacher-cloud__school { flex-basis: 100%; color: #555; font-size: 0.9rem; }
+.teacher-cloud__school-form { flex-basis: 100%; }

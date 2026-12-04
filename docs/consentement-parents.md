@@ -15,7 +15,7 @@
 
 ## Ce que fait Dibiè
 
-1. **Ce qui est envoyé en ligne** : si le profil de l'enfant rejoint la classe, Dibiè envoie son pseudonyme, son niveau, sa classe et les scores de ses parties. Jamais son vrai nom, sa photo, un numéro de téléphone ni un lieu.
+1. **Ce qui est envoyé en ligne** : si le profil de l'enfant rejoint la classe, Dibiè envoie son pseudonyme, son niveau, sa classe et les scores de ses parties. L'enseignant indique aussi l'école de la classe (nom, ville, région, département, arrondissement, type). Jamais le vrai nom de l'enfant, sa photo, un numéro de téléphone ni son adresse.
 2. **Qui le voit** : l'enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d'autre.
 3. **Combien de temps** : jusqu'à la fin de l'année scolaire 2026-2027, puis suppression, sauf accord renouvelé de l'école.
 4. **Suppression** : à tout moment, sur simple demande à l'enseignant, qui retire l'élève de sa classe, ou à isaac@dibie.cm.

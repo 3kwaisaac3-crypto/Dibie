@@ -3,11 +3,12 @@ import { useAppStore } from '../stores/appStore'
 import { loadFirebase } from '../sync/firebase'
 import {
   signInWithGoogle, signInWithEmail, createEmailAccount, signOut, onTeacherChange, isRealUser,
-  createClass, listMyClasses, describeCloudError
+  createClass, listMyClasses, setClassSchool, describeCloudError
 } from '../sync/teacherService'
 import { PROFILE_LEVELS, classesOf } from '../db/index'
 import { libelleNiveau } from '../data/niveaux'
 import ClassStudents from './ClassStudents'
+import SchoolFields, { EMPTY_SCHOOL } from './SchoolFields'
 import '../styles/TeacherCloud.css'
 
 // Section « Ma classe en ligne » de l'espace Enseignant (sauvegarde en ligne,
@@ -33,6 +34,9 @@ export default function TeacherCloud() {
   const [created, setCreated] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [openClassId, setOpenClassId] = useState(null)
+  const [school, setSchool] = useState(EMPTY_SCHOOL)
+  // Classe sans école en cours de complément : { id, school } ou null
+  const [completing, setCompleting] = useState(null)
 
   // Chargement de Firebase, puis suivi de la connexion
   useEffect(() => {
@@ -63,15 +67,32 @@ export default function TeacherCloud() {
   }, [isOnline, attempt])
 
   // Classes de l'enseignant connecté
+  // Autre compte (ordinateur partagé : la session peut changer dans un autre
+  // onglet) : rien du précédent ne reste, surtout pas son école préremplie
+  useEffect(() => {
+    setSchool(EMPTY_SCHOOL)
+    setCompleting(null)
+    setClasses([])
+    setCreated(null)
+    setOpenClassId(null)
+  }, [teacher?.uid])
+
   useEffect(() => {
     if (status !== 'signedIn' || !ctx) return undefined
     let cancelled = false
     setClassesState('loading')
     listMyClasses(ctx)
-      .then(list => { if (!cancelled) { setClasses(list); setClassesState('ok') } })
+      .then(list => {
+        if (cancelled) return
+        setClasses(list)
+        setClassesState('ok')
+        // Préremplit avec l'école de la classe la plus récente, sans écraser une saisie
+        const connue = list.find(c => c.school)?.school
+        if (connue) setSchool(s => (s.name ? s : { ...connue }))
+      })
       .catch(e => { if (!cancelled) { setClassesState('error'); setMessage(describeCloudError(e)) } })
     return () => { cancelled = true }
-  }, [status, ctx, created, attempt])
+  }, [status, ctx, created, attempt, teacher?.uid])
 
   // Lance une action Firebase ; l'erreur s'affiche en clair
   const run = async (action) => {
@@ -89,14 +110,23 @@ export default function TeacherCloud() {
   const handleSignIn = (e) => { e.preventDefault(); run(() => signInWithEmail(ctx, email, password)) }
   const handleCreateAccount = () => run(() => createEmailAccount(ctx, email, password))
   const handleGoogle = () => run(() => signInWithGoogle(ctx))
-  const handleSignOut = () => run(async () => { await signOut(ctx); setClasses([]); setCreated(null) })
+  const handleSignOut = () => run(async () => { await signOut(ctx); setClasses([]); setCreated(null); setSchool(EMPTY_SCHOOL); setCompleting(null) })
 
   const handleCreateClass = (e) => {
     e.preventDefault()
     run(async () => {
-      const result = await createClass(ctx, form)
+      const result = await createClass(ctx, { ...form, school })
       setCreated(result)
       setForm(f => ({ ...f, name: '', className: '' }))
+    })
+  }
+
+  const handleCompleteSchool = (e) => {
+    e.preventDefault()
+    run(async () => {
+      await setClassSchool(ctx, completing.id, completing.school)
+      setCompleting(null)
+      setAttempt(n => n + 1)
     })
   }
 
@@ -179,6 +209,23 @@ export default function TeacherCloud() {
                     <button className="teacher-cloud__btn teacher-cloud__btn--secondary" aria-expanded={openClassId === c.id} onClick={() => setOpenClassId(openClassId === c.id ? null : c.id)}>
                       {openClassId === c.id ? t('Masquer les élèves', 'Hide pupils') : t('Voir les élèves', 'View pupils')}
                     </button>
+                    {c.school
+                      ? <span className="teacher-cloud__school">{c.school.name} · {c.school.town}</span>
+                      : completing?.id !== c.id && (
+                        <button className="teacher-cloud__btn" onClick={() => setCompleting({ id: c.id, school: { ...school } })}>
+                          {t('Compléter l’école', 'Add the school')}
+                        </button>
+                      )}
+                    {!c.school && completing?.id === c.id && (
+                      <form className="teacher-cloud__form teacher-cloud__school-form" onSubmit={handleCompleteSchool}>
+                        <p className="teacher-cloud__hint">{t('Vérifiez bien : l’école ne pourra plus être modifiée ici.', 'Check carefully: the school cannot be changed here afterwards.')}</p>
+                        <SchoolFields idPrefix={`ecole-${c.id}`} value={completing.school} onChange={value => setCompleting({ id: c.id, school: value })} />
+                        <div className="teacher-cloud__row">
+                          <button type="submit" className="teacher-cloud__btn" disabled={busy}>{t('Enregistrer l’école', 'Save the school')}</button>
+                          <button type="button" className="teacher-cloud__btn teacher-cloud__btn--secondary" onClick={() => setCompleting(null)} disabled={busy}>{t('Annuler', 'Cancel')}</button>
+                        </div>
+                      </form>
+                    )}
                     {openClassId === c.id && <ClassStudents ctx={ctx} classe={c} />}
                   </li>
                 ))}
@@ -203,6 +250,7 @@ export default function TeacherCloud() {
               <option value="">{t('Non précisée', 'Not specified')}</option>
               {classesOf(form.level, form.subsystem).map(c => <option key={c} value={c}>{c}</option>)}
             </select>
+            <SchoolFields idPrefix="teacher-cloud-school" value={school} onChange={setSchool} />
             <button type="submit" className="teacher-cloud__btn" disabled={busy}>{t('Créer la classe', 'Create the class')}</button>
             <p className="teacher-cloud__hint">
               {t('Donnez le code de classe aux élèves : ils l’entreront une seule fois.',

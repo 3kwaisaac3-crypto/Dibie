@@ -8,12 +8,12 @@ import '../styles/PrivacyPage.css'
 // données personnelles) avant le pilote.
 const SECTIONS = [
   {
-    fr: ['Ce qui est collecté', 'Seulement si le profil rejoint une classe : pseudonyme, niveau, classe et scores des parties. Jamais de vrai nom, de photo, de numéro de téléphone ni de lieu. Choisis un pseudonyme : n’écris pas ton vrai nom.'],
-    en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. Never a real name, photo, phone number or place. Choose a nickname: do not write your real name.']
+    fr: ['Ce qui est collecté', 'Seulement si le profil rejoint une classe : pseudonyme, niveau, classe et scores des parties. À la création d’une classe, l’enseignant indique l’école de la classe : nom, ville, région, département, arrondissement et type. Jamais de vrai nom, de photo, de numéro de téléphone ni d’adresse de l’enfant. Choisis un pseudonyme : n’écris pas ton vrai nom.'],
+    en: ['What is collected', 'Only if the profile joins a class: nickname, level, class and game scores. When creating a class, the teacher gives the school of the class: name, town, region, division, subdivision and type. Never a real name, photo, phone number or home address of the child. Choose a nickname: do not write your real name.']
   },
   {
-    fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre.'],
-    en: ['Who sees it', 'The class teacher; the parent who received the child code; Isaac (Dibiè), to analyse the pilot. Nobody else.']
+    fr: ['Qui le voit', 'L’enseignant de la classe ; le parent qui a reçu le code enfant ; Isaac (Dibiè), pour analyser le pilote. Personne d’autre. L’école de la classe n’est vue que par l’enseignant et Isaac.'],
+    en: ['Who sees it', 'The class teacher; the parent who received the child code; Isaac (Dibiè), to analyse the pilot. Nobody else. The school of the class is seen only by the teacher and Isaac.']
   },
   {
     fr: ['Combien de temps', 'Les données sont gardées jusqu’à la fin de l’année scolaire 2026-2027, puis supprimées, sauf accord renouvelé de l’école.'],
