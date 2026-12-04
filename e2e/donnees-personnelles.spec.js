@@ -14,6 +14,7 @@ test('Lien « Données personnelles » depuis les profils, en français puis en 
   await expect(texte).toContainText('école de la classe : nom, ville, région, département, arrondissement et type')
   await expect(texte).toContainText('À la création d’une classe')
   await expect(texte).toContainText('L’école de la classe n’est vue que par l’enseignant et Isaac')
+  await expect(texte).toContainText('Le parent peut retirer l’enfant de son téléphone')
   await expect(texte).toContainText('jusqu’à la fin de l’année scolaire 2026-2027')
   await expect(texte).toContainText('Isaac')
   await expect(texte).toContainText('juriste')

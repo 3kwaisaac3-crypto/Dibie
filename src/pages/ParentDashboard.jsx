@@ -1,6 +1,8 @@
 import React from 'react'
 import { useAppStore } from '../stores/appStore'
 import { CONSEILS_ADULTES } from '../data/conseils-adultes'
+import ParentCloud from '../components/ParentCloud'
+import { isCloudConfigured } from '../sync/firebaseConfig'
 
 export default function ParentDashboard() {
   const { language, setRole, setCurrentPage, logout } = useAppStore()
@@ -24,6 +26,7 @@ export default function ParentDashboard() {
           <button onClick={logout} aria-label={language === 'fr' ? 'Déconnexion' : 'Log out'} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' }}>❌</button>
         </div>
       </div>
+      {isCloudConfigured() && <ParentCloud />}
       <div style={{ background: 'white', color: '#333', padding: '30px', borderRadius: '8px' }}>
         <p>{language === 'fr' ? 'Suivi des progrès de l\'enfant' : 'Track child progress'}</p>
         <p style={{ color: '#666', marginTop: '10px' }}>

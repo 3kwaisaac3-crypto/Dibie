@@ -20,8 +20,8 @@ const SECTIONS = [
     en: ['How long', 'Data is kept until the end of the 2026-2027 school year, then deleted, unless the school renews its agreement.']
   },
   {
-    fr: ['Demander la suppression', 'Demandez à l’enseignant de retirer l’élève de sa classe : ses scores en ligne sont alors supprimés. Vous pouvez aussi écrire à isaac@dibie.cm.'],
-    en: ['Asking for deletion', 'Ask the teacher to remove the pupil from the class: their online scores are then deleted. You can also write to isaac@dibie.cm.']
+    fr: ['Demander la suppression', 'Demandez à l’enseignant de retirer l’élève de sa classe : ses scores en ligne sont alors supprimés. Vous pouvez aussi écrire à isaac@dibie.cm. Le parent peut retirer l’enfant de son téléphone : il ne le suit alors plus.'],
+    en: ['Asking for deletion', 'Ask the teacher to remove the pupil from the class: their online scores are then deleted. You can also write to isaac@dibie.cm. A parent can remove the child from their phone and then no longer follows them.']
   },
   {
     fr: ['Sans classe', 'Un profil qui ne rejoint aucune classe reste seulement sur ce téléphone : rien n’est envoyé.'],
