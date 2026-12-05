@@ -113,6 +113,12 @@ export async function readChild(ctx, enfant, { timeoutMs = NETWORK_TIMEOUT_MS } 
   refuserVraiCompte(ctx)
   try {
     await ajouterParent(ctx, enfant, uid, timeoutMs)
+  } catch (e) {
+    // Refusé aussi quand un autre chargement vient de relier ce téléphone : la
+    // lecture ci-dessous tranche
+    if (e?.code !== 'permission-denied') throw e
+  }
+  try {
     return await lire()
   } catch (e) {
     if (e?.code === 'permission-denied') throw erreur('parent-limit', 'Plus de place')

@@ -154,3 +154,21 @@ test('joinClass : « resume » alors que l\'élève n\'existe pas → même iden
   assert.equal(r.childCode, 'ABCD2345')
   assert.equal(ecrits[0][0].chemin, 'classes/c1/students/stud1')
 })
+
+test('ensureDeviceUser : deux appels en même temps → une seule connexion anonyme, le même identifiant', async () => {
+  let connexions = 0
+  const auth = { currentUser: null }
+  const ctx = { auth, db: {}, fb: { signInAnonymously: async (a) => { const n = ++connexions; await new Promise(r => setImmediate(r)); a.currentUser = { uid: `anon-${n}`, isAnonymous: true }; return { user: a.currentUser } } } }
+  const [x, y] = await Promise.all([ensureDeviceUser(ctx), ensureDeviceUser(ctx)])
+  assert.equal(connexions, 1)
+  assert.equal(x, y)
+  assert.equal(x, auth.currentUser.uid)
+})
+
+test('ensureDeviceUser : après une connexion anonyme échouée, un nouvel appel réessaie', async () => {
+  let essais = 0
+  const auth = { currentUser: null }
+  const ctx = { auth, db: {}, fb: { signInAnonymously: async (a) => { if (++essais === 1) throw Object.assign(new Error('x'), { code: 'unavailable' }); a.currentUser = { uid: 'anon', isAnonymous: true }; return { user: a.currentUser } } } }
+  await assert.rejects(ensureDeviceUser(ctx), e => e.code === 'unavailable')
+  assert.equal(await ensureDeviceUser(ctx), 'anon')
+})

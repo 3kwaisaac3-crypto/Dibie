@@ -161,3 +161,11 @@ test('messages : compte enseignant connecté, trop de téléphones', () => {
   assert.match(describeCloudError({ code: 'parent-limit' }).en, /Too many phones/)
 })
 
+
+test('readChild : reliaison refusée mais élève devenu lisible (autre chargement déjà relié) → réussite', async () => {
+  let lectures = 0
+  const { ctx } = fauxCtx({ echecsMaj: [erreur('permission-denied')] })
+  const lire = ctx.fb.getDoc
+  ctx.fb.getDoc = (ref) => (ref.chemin.startsWith('classes/') && lectures++ === 0 ? Promise.reject(erreur('permission-denied')) : lire(ref))
+  assert.equal((await readChild(ctx, ENFANT)).student.pseudonym, 'Awa')
+})
