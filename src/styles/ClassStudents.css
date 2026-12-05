@@ -27,3 +27,26 @@
 .class-students__games li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid #eee; }
 .class-students__games span { color: #555; font-size: 0.9rem; }
 .class-students__confirm p { margin: 0 0 8px; color: #7a1c1c; }
+
+/* Sans cela, le bloc s'élargit à la taille du tableau et sort de l'écran
+   (élément d'une rangée flexible) */
+.class-students { min-width: 0; max-width: 100%; }
+.class-students__card { overflow-wrap: anywhere; }
+
+/* Téléphone : chaque élève devient un bloc, rien ne dépasse */
+@media (max-width: 600px) {
+  .class-students__table, .class-students__table tbody, .class-students__table tr, .class-students__table td { display: block; width: auto; }
+  .class-students__table thead { display: none; }
+  .class-students__table tr { padding: 10px 6px; border-bottom: 1px solid #ccc; }
+  .class-students__table td { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .class-students__table td[data-label]::before { content: attr(data-label) ' : '; color: #555; }
+  .class-students__name { font-weight: bold; }
+  .class-students__btn--small { margin-top: 6px; }
+  .class-students__childcode { font-size: 1.3rem; }
+  .class-students__card { padding: 10px; }
+}
+
+/* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
+.class-students__btn:hover { background: #1976d2; }
+.class-students__btn--secondary:hover { background: #eee; }
+.class-students__btn--danger:hover { background: #c62828; }

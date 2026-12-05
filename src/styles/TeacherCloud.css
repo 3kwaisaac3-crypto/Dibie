@@ -140,3 +140,12 @@
 
 .teacher-cloud__school { flex-basis: 100%; color: #555; font-size: 0.9rem; }
 .teacher-cloud__school-form { flex-basis: 100%; }
+.teacher-cloud__class > span { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 600px) {
+  .teacher-cloud { padding: 12px; }
+}
+
+/* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
+.teacher-cloud__btn:hover { background: #2196F3; }
+.teacher-cloud__btn--secondary:hover { background: white; }
+.teacher-cloud__btn--google:hover { background: white; }

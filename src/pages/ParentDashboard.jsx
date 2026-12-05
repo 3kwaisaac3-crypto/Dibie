@@ -14,7 +14,7 @@ export default function ParentDashboard() {
 
   return (
     <div style={{ padding: '20px', minHeight: '100vh', background: 'linear-gradient(135deg, #FF9800 0%, #F57C00 100%)', color: 'white' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>{language === 'fr' ? 'Suivi Parent' : 'Parent Monitoring'}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
@@ -27,7 +27,7 @@ export default function ParentDashboard() {
         </div>
       </div>
       {isCloudConfigured() && <ParentCloud />}
-      <div style={{ background: 'white', color: '#333', padding: '30px', borderRadius: '8px' }}>
+      <div style={{ background: 'white', color: '#333', padding: 'clamp(12px, 4vw, 30px)', borderRadius: '8px' }}>
         <p>{language === 'fr' ? 'Suivi des progrès de l\'enfant' : 'Track child progress'}</p>
         <p style={{ color: '#666', marginTop: '10px' }}>
           {language === 'fr'

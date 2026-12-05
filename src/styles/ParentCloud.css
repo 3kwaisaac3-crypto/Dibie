@@ -20,3 +20,8 @@
 .parent-cloud__btn--secondary { background: #eee; color: #222; }
 .parent-cloud__btn--danger { background: #c62828; }
 .parent-cloud__btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
+.parent-cloud__btn:hover { background: #E65100; }
+.parent-cloud__btn--secondary:hover { background: #eee; }
+.parent-cloud__btn--danger:hover { background: #c62828; }

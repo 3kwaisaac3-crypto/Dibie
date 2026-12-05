@@ -4,19 +4,22 @@
 // seulement (pas d'IndexedDB, abandonné dans ce projet, CLAUDE.md).
 import { FIREBASE_CONFIG, USE_EMULATOR } from './firebaseConfig.js'
 
-let chargement = null
+const chargements = new Map()
 
-// { auth, db, fb } ; fb : fonctions de Firebase utilisées par src/sync/*
-export function loadFirebase() {
+// { auth, db, fb } ; fb : fonctions de Firebase utilisées par src/sync/*.
+// nom : session séparée, avec sa propre connexion gardée à part. L'espace Parent
+// a la sienne ('parent') : un enseignant ou un admin connecté sur le même
+// téléphone ne la gêne pas, et leur compte ne devient jamais « parent ».
+export function loadFirebase(nom) {
   if (!FIREBASE_CONFIG) return Promise.reject(Object.assign(new Error('Firebase non configuré'), { code: 'not-configured' }))
-  if (!chargement) {
-    chargement = (async () => {
+  if (!chargements.has(nom)) {
+    chargements.set(nom, (async () => {
       const [appMod, authMod, fsMod] = await Promise.all([
         import('firebase/app'),
         import('firebase/auth'),
         import('firebase/firestore')
       ])
-      const app = appMod.initializeApp(FIREBASE_CONFIG)
+      const app = appMod.initializeApp(FIREBASE_CONFIG, nom)
       // Connexion gardée dans localStorage, pas dans IndexedDB (CLAUDE.md)
       const auth = authMod.initializeAuth(app, {
         persistence: authMod.browserLocalPersistence,
@@ -56,9 +59,9 @@ export function loadFirebase() {
       return { auth, db, fb }
     })().catch(e => {
       // Échec (réseau coupé pendant le chargement) : on pourra réessayer
-      chargement = null
+      chargements.delete(nom)
       throw e
-    })
+    }))
   }
-  return chargement
+  return chargements.get(nom)
 }
