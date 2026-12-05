@@ -129,6 +129,20 @@ const MESSAGES = {
     fr: 'Complétez l’école : nom, ville, région, département et type d’école.',
     en: 'Complete the school: name, town, region, division and school type.'
   },
+  badChildCode: {
+    fr: 'Ce code enfant n’est pas valide : il a 8 signes, sans 0, O, 1, I ni L.',
+    en: 'This child code is not valid: it has 8 characters, without 0, O, 1, I or L.'
+  },
+  noChild: { fr: 'Aucun enfant n’a ce code. Vérifiez-le auprès de l’enseignant.', en: 'No child has this code. Check it with the teacher.' },
+  childRemoved: { fr: 'Cet enfant n’est plus suivi : l’enseignant l’a retiré de la classe.', en: 'This child is no longer followed: the teacher removed them from the class.' },
+  teacherSigned: {
+    fr: 'Un compte enseignant ou administrateur est connecté sur ce téléphone. Déconnectez-le (Espace Enseignant) pour suivre un enfant.',
+    en: 'A teacher or administrator account is signed in on this phone. Sign out (Teacher space) to follow a child.'
+  },
+  parentLimit: {
+    fr: 'Trop de téléphones suivent déjà cet enfant. Contactez l’enseignant.',
+    en: 'Too many phones already follow this child. Contact the teacher.'
+  },
   notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
@@ -147,6 +161,11 @@ const CODES = {
   'class-not-found': 'noClass',
   'student-removed': 'removed',
   'not-admin': 'notAdmin',
+  'invalid-child-code': 'badChildCode',
+  'child-not-found': 'noChild',
+  'child-removed': 'childRemoved',
+  'teacher-signed-in': 'teacherSigned',
+  'parent-limit': 'parentLimit',
   'invalid-school': 'school'
 }
 

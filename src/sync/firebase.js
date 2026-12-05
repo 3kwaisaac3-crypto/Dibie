@@ -47,6 +47,9 @@ export function loadFirebase() {
         setDoc: fsMod.setDoc,
         updateDoc: fsMod.updateDoc,
         arrayUnion: fsMod.arrayUnion,
+        arrayRemove: fsMod.arrayRemove,
+        orderBy: fsMod.orderBy,
+        limit: fsMod.limit,
         writeBatch: fsMod.writeBatch,
         serverTimestamp: fsMod.serverTimestamp
       }

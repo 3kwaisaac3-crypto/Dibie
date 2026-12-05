@@ -442,3 +442,65 @@ test('école : renommer une classe, avec ou sans école, reste permis', async ()
   await assertSucceeds(updateDoc(refC1(prof()), { name: 'CE1 C' }))
 })
 
+// --- Lot 4 : le parent (code enfant) -----------------------------------------
+
+const lier = (uid, extra = { joinCode: 'ABCD2345' }) => updateDoc(refEleve(appareil(uid)), { parentUids: arrayUnion(uid), ...extra })
+const refScore1 = (db) => doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_1')
+
+async function eleveAvecScore(parentUids = []) {
+  await avecEleve()
+  await avecDonnees(async db => {
+    await setDoc(refEleve(db), { ...eleve('app1'), parentUids, createdAt: new Date() })
+    await setDoc(refScore1(db), SCORE)
+  })
+}
+
+test("parent : se lie avec le bon code, puis lit l'élève et ses scores", async () => {
+  await eleveAvecScore()
+  await assertFails(getDoc(refEleve(appareil('parent1'))))
+  await assertSucceeds(lier('parent1'))
+  await assertSucceeds(getDoc(refEleve(appareil('parent1'))))
+  await assertSucceeds(getDocs(collection(appareil('parent1'), 'classes', 'c1', 'students', 's1', 'scores')))
+})
+
+test("parent : refusé sans code dans la requête (même si un code est stocké), avec un mauvais code, pour un autre uid", async () => {
+  await eleveAvecScore()
+  await assertFails(lier('intrus', {}))
+  await assertFails(lier('intrus', { joinCode: 'QQQQ2345' }))
+  await assertSucceeds(lier('parent1'))
+  await assertFails(lier('intrus', {}))
+  await assertFails(updateDoc(refEleve(appareil('parent1')), { parentUids: arrayUnion('complice'), joinCode: 'ABCD2345' }))
+  await assertFails(updateDoc(refEleve(appareil('x')), { parentUids: arrayUnion('x'), joinCode: 'ABCD2345', pseudonym: 'Autre' }))
+})
+
+test('parent : 10 au plus', async () => {
+  await eleveAvecScore(Array.from({ length: 9 }, (_, i) => `p${i}`))
+  await assertSucceeds(lier('p9'))
+  await assertFails(lier('p10'))
+})
+
+test("parent : n'écrit ni score, ni résumé, ni deviceUids", async () => {
+  await eleveAvecScore(['parent1'])
+  const db = appareil('parent1')
+  await assertFails(setDoc(doc(db, 'classes', 'c1', 'students', 's1', 'scores', 'sc_2'), SCORE))
+  await assertFails(updateDoc(refEleve(db), { stats: STATS }))
+  await assertFails(updateDoc(refEleve(db), { deviceUids: arrayUnion('parent1') }))
+})
+
+test('parent : se retire puis ne lit plus ; ne retire personne d\'autre', async () => {
+  await eleveAvecScore(['parent1', 'parent2'])
+  const db = appareil('parent1')
+  await assertFails(updateDoc(refEleve(db), { parentUids: ['parent1'] }))
+  await assertFails(updateDoc(refEleve(db), { parentUids: [] }))
+  await assertFails(updateDoc(refEleve(appareil('intrus')), { parentUids: ['parent1'] }))
+  await assertSucceeds(updateDoc(refEleve(db), { parentUids: ['parent2'] }))
+  await assertFails(getDoc(refEleve(db)))
+})
+
+test("parent d'un autre élève : ne lit pas celui-ci", async () => {
+  await eleveAvecScore()
+  await avecDonnees(db => setDoc(doc(db, 'classes', 'c1', 'students', 's2'), { ...eleve('app2'), parentUids: ['parent9'], createdAt: new Date() }))
+  await assertFails(getDoc(refEleve(appareil('parent9'))))
+  await assertFails(getDoc(refScore1(appareil('parent9'))))
+})
+

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useAppStore } from './stores/appStore'
 import { getProfile, loadVocabulaire } from './db/index'
 import vocabData from './data/vocabulaire.json'
@@ -8,9 +8,7 @@ import Profiles from './pages/Profiles'
 import PrivacyPage from './pages/PrivacyPage'
 import RoleSelect from './pages/RoleSelect'
 import StudentDashboard from './pages/StudentDashboard'
-import TeacherDashboard from './pages/TeacherDashboard'
-import ParentDashboard from './pages/ParentDashboard'
-import AdminDashboard from './pages/AdminDashboard'
+import { TeacherDashboard, ParentDashboard, AdminDashboard } from './pages/espacesAdultes'
 import CrosswordGame from './pages/CrosswordGame'
 import WordSearchGame from './pages/WordSearchGame'
 import AnagramGame from './pages/AnagramGame'
@@ -90,9 +88,11 @@ export default function App() {
       {page === 'profiles' && <Profiles />}
       {page === 'roleSelect' && <RoleSelect />}
       {page === 'studentDashboard' && <StudentDashboard />}
-      {page === 'teacherDashboard' && <TeacherDashboard />}
-      {page === 'parentDashboard' && <ParentDashboard />}
-      {page === 'adminDashboard' && <AdminDashboard />}
+      <Suspense fallback={<div style={{ padding: '20px', textAlign: 'center' }}>⏳ {language === 'fr' ? 'Chargement…' : 'Loading…'}</div>}>
+        {page === 'teacherDashboard' && <TeacherDashboard />}
+        {page === 'parentDashboard' && <ParentDashboard />}
+        {page === 'adminDashboard' && <AdminDashboard />}
+      </Suspense>
       {page === 'crosswordGame' && vocabLoaded && <CrosswordGame />}
       {page === 'wordSearchGame' && vocabLoaded && <WordSearchGame />}
       {page === 'anagramGame' && vocabLoaded && <AnagramGame />}

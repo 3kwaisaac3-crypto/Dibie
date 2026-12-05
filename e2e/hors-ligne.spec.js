@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
-import { creerProfil, jouerMotsMeles, totalAffiche, suivreErreurs } from './outils.js'
+import { creerProfil, jouerMotsMeles, totalAffiche, suivreErreurs, ouvrirEspaceAdulte } from './outils.js'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const TYPES = {
@@ -254,4 +254,25 @@ test('Requête vers un autre site : jamais mise en cache', async ({ page }) => {
   })
   expect(urls.length).toBeGreaterThan(0)
   expect(urls.filter(u => u.startsWith('http://localhost:4173/'))).toEqual([])
+})
+
+// Espaces adultes chargés à part (lot 4) : leurs fichiers sont dans le cache dès
+// la première visite
+test('Une seule visite, hors ligne : les espaces Enseignant, Parent et Admin s’ouvrent', async ({ page, context }) => {
+  const erreurs = suivreErreurs(page)
+  await page.goto('/')
+  await expect(page.locator('.profiles')).toBeVisible()
+  await attendreServiceWorker(page)
+  await context.setOffline(true)
+  await page.reload()
+  for (const [carte, titre] of [['Enseignant', 'Progression des élèves'], ['Parent', 'Conseils'], ['Administrateur', 'Importer Vocabulaire']]) {
+    await page.goto('/')
+    const retour = page.getByRole('button', { name: 'Profil' })
+    if (await retour.isVisible().catch(() => false)) await retour.click()
+    if (!(await page.locator('.role-select__card').first().isVisible().catch(() => false))) await ouvrirEspaceAdulte(page)
+    await page.locator('.role-select__card', { hasText: carte }).click()
+    await expect(page.getByRole('heading', { name: titre })).toBeVisible()
+  }
+  expect(erreurs, erreurs.join('\n')).toEqual([])
+  await context.setOffline(false)
 })

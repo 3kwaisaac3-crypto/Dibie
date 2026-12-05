@@ -7,6 +7,8 @@ import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 
 const erreur = (code, message) => Object.assign(new Error(message), { code })
 
+const connexionsEnCours = new WeakMap()
+
 // Identifiant de l'appareil : l'utilisateur déjà connecté (un enseignant sur
 // son propre téléphone, par exemple), sinon une connexion anonyme, invisible
 // pour l'enfant
@@ -16,7 +18,15 @@ export async function ensureDeviceUser(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } =
   // instant : sans cette attente, on créerait un nouvel appareil à chaque fois
   if (typeof auth.authStateReady === 'function') await withTimeout(auth.authStateReady(), timeoutMs)
   if (auth.currentUser?.uid) return auth.currentUser.uid
-  const { user } = await withTimeout(fb.signInAnonymously(auth), timeoutMs)
+  // Plusieurs chargements en même temps (parent de deux enfants) : une seule
+  // connexion anonyme, partagée. Sinon chacun créerait la sienne et écrirait
+  // avec un identifiant déjà remplacé.
+  let connexion = connexionsEnCours.get(auth)
+  if (!connexion) {
+    connexion = withTimeout(fb.signInAnonymously(auth), timeoutMs).finally(() => connexionsEnCours.delete(auth))
+    connexionsEnCours.set(auth, connexion)
+  }
+  const { user } = await connexion
   return user.uid
 }
 

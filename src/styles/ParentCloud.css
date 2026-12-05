@@ -1,0 +1,22 @@
+/* Section « Mes enfants » de l'espace Parent (sauvegarde en ligne, lot 4) */
+.parent-cloud { margin-bottom: 20px; padding: 20px; border-radius: 8px; background: white; color: #333; }
+.parent-cloud h2 { margin: 0 0 10px; }
+.parent-cloud__hint { margin: 8px 0; color: #555; font-size: 0.9rem; line-height: 1.4; }
+.parent-cloud__message { margin: 0 0 10px; padding: 10px 12px; border: 1px solid #e6b84a; border-radius: 6px; background: #fff8df; color: #5f4a00; }
+.parent-cloud__child { margin-bottom: 16px; padding: 12px; border: 2px solid #FF9800; border-radius: 8px; }
+.parent-cloud__child h3 { margin: 0 0 8px; }
+.parent-cloud__child h4 { margin: 14px 0 4px; font-size: 1rem; }
+.parent-cloud__totals { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+.parent-cloud__totals dt { color: #555; font-size: 0.85rem; }
+.parent-cloud__totals dd { margin: 0; font-size: 1.3rem; font-weight: bold; }
+.parent-cloud__list { list-style: none; margin: 0; padding: 0; }
+.parent-cloud__list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid #eee; }
+.parent-cloud__list span { color: #555; font-size: 0.9rem; }
+.parent-cloud__row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.parent-cloud__form { display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
+.parent-cloud__form label { font-weight: bold; font-size: 0.9rem; }
+.parent-cloud__form input { min-height: 44px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; }
+.parent-cloud__btn { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 6px; background: #E65100; color: #fff; font-size: 1rem; cursor: pointer; }
+.parent-cloud__btn--secondary { background: #eee; color: #222; }
+.parent-cloud__btn--danger { background: #c62828; }
+.parent-cloud__btn:disabled { opacity: 0.6; cursor: default; }
