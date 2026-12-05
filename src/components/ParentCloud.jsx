@@ -9,7 +9,8 @@ import '../styles/ParentCloud.css'
 
 const DERNIERES = 10
 
-const connecter = () => withTimeout(loadFirebase(), NETWORK_TIMEOUT_MS)
+// Session propre au parent (voir loadFirebase)
+const connecter = () => withTimeout(loadFirebase('parent'), NETWORK_TIMEOUT_MS)
 
 const formatDate = (iso, language, options) => {
   const d = new Date(iso)
