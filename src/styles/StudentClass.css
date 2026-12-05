@@ -24,3 +24,6 @@
 .student-class__btn:disabled { opacity: 0.6; cursor: default; }
 .student-class__joined p { margin: 4px 0 10px; }
 .student-class__status { color: #444; font-size: 0.95rem; }
+
+/* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
+.student-class__btn:hover { background: #1976d2; }

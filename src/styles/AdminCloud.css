@@ -18,3 +18,12 @@
 .admin-cloud__code { margin-left: auto; font-family: monospace; font-size: 1.2rem; font-weight: bold; letter-spacing: 0.15em; }
 .admin-cloud__panel { flex-basis: 100%; margin-top: 8px; }
 .admin-cloud__school { flex-basis: 100%; color: #555; font-size: 0.9rem; }
+.admin-cloud__panel { min-width: 0; }
+.admin-cloud__class > span { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 600px) {
+  .admin-cloud { padding: 12px; }
+}
+
+/* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
+.admin-cloud__btn:hover { background: #7B1FA2; }
+.admin-cloud__btn--secondary:hover { background: #eee; }

@@ -89,10 +89,10 @@ export default function ClassStudents({ ctx, classe, readOnly = false }) {
             <tbody>
               {students.map(s => (
                 <tr key={s.id} className={s.id === selectedId ? 'class-students__row--open' : ''}>
-                  <td>{s.pseudonym}</td>
-                  <td>{s.stats ? s.stats.points : '—'}</td>
-                  <td>{s.stats ? s.stats.games : '—'}</td>
-                  <td>{s.stats?.lastGame ? libelleJeu(s.stats.lastGame, language) : '—'}</td>
+                  <td className="class-students__name">{s.pseudonym}</td>
+                  <td data-label={t('Points', 'Points')}>{s.stats ? s.stats.points : '—'}</td>
+                  <td data-label={t('Parties', 'Games')}>{s.stats ? s.stats.games : '—'}</td>
+                  <td data-label={t('Dernier jeu', 'Last game')}>{s.stats?.lastGame ? libelleJeu(s.stats.lastGame, language) : '—'}</td>
                   <td>
                     <button className="class-students__btn class-students__btn--small" onClick={() => select(s.id === selectedId ? null : s.id)}>
                       {t('Fiche', 'Profile')}

@@ -49,7 +49,7 @@ export default function AdminDashboard() {
 
   return (
     <div style={{ padding: '20px', minHeight: '100vh', background: 'linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)', color: 'white' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>{language === 'fr' ? 'Administration' : 'Administration'}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
@@ -64,7 +64,7 @@ export default function AdminDashboard() {
 
       {isCloudConfigured() && <AdminCloud />}
 
-      <div style={{ marginTop: '20px', background: 'white', color: '#333', padding: '30px', borderRadius: '8px' }}>
+      <div style={{ marginTop: '20px', background: 'white', color: '#333', padding: 'clamp(12px, 4vw, 30px)', borderRadius: '8px' }}>
         <h2>{language === 'fr' ? 'Importer Vocabulaire' : 'Import Vocabulary'}</h2>
         <p style={{ color: '#666', marginBottom: '15px' }}>
           {language === 'fr'
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
           accept=".csv"
           aria-label={language === 'fr' ? 'Fichier CSV à importer' : 'CSV file to import'}
           onChange={handleImportVocab}
-          style={{ marginBottom: '15px' }}
+          style={{ marginBottom: '15px', maxWidth: '100%' }}
         />
         {importStatus && (
           <div style={{
