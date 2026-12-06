@@ -127,3 +127,30 @@ test('message : plus de place dans le téléphone', () => {
   assert.match(describeCloudError({ code: 'storage-full' }).fr, /Plus de place/)
   assert.match(describeCloudError({ code: 'storage-full' }).en, /storage/i)
 })
+
+test('restoreProfile : plus de place pour les scores → aucun profil à moitié créé', async () => {
+  plein = 'dibieScores'
+  await assert.rejects(restoreProfile(fauxCtx().ctx, 'ABCD2345'), e => e.code === 'storage-full')
+  assert.deepEqual(getProfiles(), [])
+})
+
+test('restoreProfile : rattachement impossible à enregistrer (2e écriture des profils refusée) → aucun profil créé, relance sans « Awa 2 »', async () => {
+  const setItem = globalThis.localStorage.setItem
+  let ecritures = 0
+  globalThis.localStorage.setItem = (k, v) => { if (k === 'dibieProfiles' && ++ecritures === 2) throw new Error('quota'); setItem(k, v) }
+  try {
+    await assert.rejects(restoreProfile(fauxCtx().ctx, 'ABCD2345'), e => e.code === 'storage-full')
+  } finally {
+    globalThis.localStorage.setItem = setItem
+  }
+  assert.deepEqual(getProfiles(), [])
+  await restoreProfile(fauxCtx().ctx, 'ABCD2345')
+  assert.deepEqual(getProfiles().map(p => p.name), ['Awa'])
+})
+
+test('restoreProfile : élève au niveau inconnu (données en ligne altérées) → erreur qui n\'est pas « plus de place », rien créé', async () => {
+  const docs = DOCS()
+  docs['classes/c1/students/s1'].level = 'CM3'
+  await assert.rejects(restoreProfile(fauxCtx({ docs }).ctx, 'ABCD2345'), e => e.code === 'invalid-student')
+  assert.deepEqual(getProfiles(), [])
+})

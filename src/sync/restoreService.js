@@ -2,7 +2,7 @@
 // (sauvegarde en ligne, lot 5 ; spec §5.2 et §5.6). Le téléphone se rattache à
 // l'élève (règle du lot 2), recrée le profil local et recopie ses scores, notés
 // déjà envoyés. Tout est lu en ligne avant d'écrire quoi que ce soit.
-import { createProfile, getProfiles, findProfileByStudent, setProfileCloud, importScores, PROFILE_NAME_MAX, classesOf } from '../db/index.js'
+import { createProfile, getProfiles, findProfileByStudent, setProfileCloud, importScores, removeProfile, PROFILE_NAME_MAX, classesOf } from '../db/index.js'
 import { CHILD_CODE_LENGTH, normalizeCode, isValidCode } from './codes.js'
 import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 import { ensureDeviceUser, rejoinWithChildCode } from './studentService.js'
@@ -24,7 +24,8 @@ function creerProfilLocal(eleve) {
   const subsystem = eleve.subsystem ?? 'fr'
   const classe = classesOf(eleve.level, subsystem).includes(eleve.class) ? eleve.class : null
   const r = createProfile({ name: pseudoLibre(eleve.pseudonym), level: eleve.level, class: classe, subsystem })
-  if (r.error) throw erreur('storage-full', `Profil non créé (${r.error})`)
+  // Seule une écriture impossible est « plus de place » ; le reste, ce sont des données en ligne inattendues
+  if (r.error) throw erreur(r.error === 'storage' ? 'storage-full' : 'invalid-student', `Profil non créé (${r.error})`)
   return r.profile
 }
 
@@ -50,10 +51,18 @@ export async function restoreProfile(ctx, rawCode, { timeoutMs = NETWORK_TIMEOUT
   const lus = await withTimeout(fb.getDocsFromServer(fb.collection(db, 'classes', classId, 'students', studentId, 'scores')), timeoutMs)
   const scores = lus.docs.map(d => ({ id: d.id, ...d.data() }))
 
-  const profile = findProfileByStudent(classId, studentId) ?? creerProfilLocal(eleve)
+  const existant = findProfileByStudent(classId, studentId)
+  const profile = existant ?? creerProfilLocal(eleve)
   const cloud = { classId, studentId, childCode, classCode: eleve.classCode }
-  if (!setProfileCloud(profile.id, cloud)) throw erreur('storage-full', 'Rattachement non enregistré')
-  const ajoutes = importScores(profile.id, scores)
-  markSent(scores.map(s => s.id))
-  return { profile: { ...profile, cloud }, scores: ajoutes }
+  try {
+    if (!setProfileCloud(profile.id, cloud)) throw erreur('storage-full', 'Rattachement non enregistré')
+    const ajoutes = importScores(profile.id, scores)
+    markSent(scores.map(s => s.id))
+    return { profile: { ...profile, cloud }, scores: ajoutes }
+  } catch (e) {
+    // Profil créé à l'instant et récupération impossible : rien ne reste à
+    // moitié fait (une relance ne créerait pas un second profil « Awa 2 »)
+    if (!existant) removeProfile(profile.id)
+    throw e
+  }
 }

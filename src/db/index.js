@@ -312,6 +312,20 @@ export const ensureScoreIds = () => {
 export const findProfileByStudent = (classId, studentId) =>
   getProfiles().find(p => p.cloud?.classId === classId && p.cloud?.studentId === studentId) ?? null
 
+// Retire un profil local (reprise d'une récupération qui n'a pas pu aller au
+// bout) ; false si l'écriture échoue
+export const removeProfile = (profileId) => {
+  const bruts = lireBrut(PROFILES_KEY)
+  if (!Array.isArray(bruts)) return false
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(bruts.filter(p => p?.id !== profileId)))
+  } catch (e) {
+    console.error('Erreur retrait profil:', e)
+    return false
+  }
+  return true
+}
+
 // Ajoute les scores d'un autre téléphone (identifiants déjà présents ignorés),
 // leurs « details » remis à plat comme à l'enregistrement. Renvoie le nombre
 // ajouté ; erreur storage-full si l'écriture échoue.
