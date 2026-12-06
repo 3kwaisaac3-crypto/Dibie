@@ -1,7 +1,7 @@
 // File d'envoi des scores (sauvegarde en ligne, lot 2 ; spec §5.5). Il n'y a
 // pas de copie des scores : la file est déduite des scores locaux et de la
 // liste des identifiants déjà confirmés par le serveur (SENT_KEY).
-import { getScores, setProfileCloud } from '../db/index.js'
+import { getScores, setProfileCloud, importScores } from '../db/index.js'
 import { NETWORK_TIMEOUT_MS, withTimeout } from './teacherService.js'
 import { rejoinWithChildCode } from './studentService.js'
 import { computeStats, estEnvoyable } from './stats.js'
@@ -136,6 +136,21 @@ function detacher(profile, sent) {
   return { sent, pending: 0, error: 'student-removed' }
 }
 
+// Un autre téléphone sert au même élève : s'il y a plus de scores en ligne que
+// dans celui-ci, on les reprend avant d'écrire le résumé. Le comptage coûte une
+// lecture ; les scores ne sont relus que s'il en manque.
+async function reprendreLesAutres(ctx, profile, timeoutMs) {
+  const { db, fb } = ctx
+  const { classId, studentId } = profile.cloud
+  const ref = fb.collection(db, 'classes', classId, 'students', studentId, 'scores')
+  const compte = await withTimeout(fb.getCountFromServer(ref), timeoutMs)
+  if (compte.data().count <= scoresDuProfil(profile).length) return
+  const lus = await withTimeout(fb.getDocsFromServer(ref), timeoutMs)
+  const scores = lus.docs.map(d => ({ id: d.id, ...d.data() }))
+  importScores(profile.id, scores)
+  markSent(scores.map(s => s.id))
+}
+
 // Envoie les scores en attente du profil, un par un, dans l'ordre, puis son
 // résumé. Chaque id confirmé est noté aussitôt : une coupure ne fait rien
 // renvoyer deux fois.
@@ -184,12 +199,16 @@ export async function syncProfile(ctx, profile, { timeoutMs = NETWORK_TIMEOUT_MS
   }
 
   if (needsStats(profile)) {
-    const scores = scoresDuProfil(profile)
+    let scores
     try {
-      await tenter(() => withTimeout(
-        fb.updateDoc(fb.doc(db, 'classes', classId, 'students', studentId), { stats: computeStats(scores) }),
-        timeoutMs
-      ))
+      await tenter(async () => {
+        await reprendreLesAutres(ctx, profile, timeoutMs)
+        scores = scoresDuProfil(profile)
+        await withTimeout(
+          fb.updateDoc(fb.doc(db, 'classes', classId, 'students', studentId), { stats: computeStats(scores) }),
+          timeoutMs
+        )
+      })
     } catch (e) {
       if (e?.code === 'student-removed') return detacher(profile, sent)
       return { sent, pending: 0, error: e?.code ?? 'unknown' }

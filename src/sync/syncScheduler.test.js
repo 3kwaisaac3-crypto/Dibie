@@ -128,7 +128,9 @@ test('runSyncOnce : un profil retiré ne bloque pas les autres et ne compte plus
       arrayUnion: (...v) => ({ arrayUnion: v }),
       setDoc: async (ref) => { if (ref.chemin.includes('s1')) throw refus; ecrits.push(ref.chemin) },
       updateDoc: async () => { throw refus },
-      getDoc: async () => ({ exists: () => false })
+      getDoc: async () => ({ exists: () => false }),
+      collection: () => ({}),
+      getCountFromServer: async () => ({ data: () => ({ count: 0 }) })
     }
   }
   const r = await runSyncOnce({ load: async () => ctx, online: () => true })

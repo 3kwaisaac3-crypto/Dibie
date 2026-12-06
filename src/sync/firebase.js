@@ -46,6 +46,7 @@ export function loadFirebase(nom) {
         where: fsMod.where,
         getDocs: fsMod.getDocs,
         getDocsFromServer: fsMod.getDocsFromServer,
+        getCountFromServer: fsMod.getCountFromServer,
         getDoc: fsMod.getDoc,
         setDoc: fsMod.setDoc,
         updateDoc: fsMod.updateDoc,
