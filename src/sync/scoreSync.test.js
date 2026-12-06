@@ -24,13 +24,24 @@ const envoyes = () => JSON.parse(stockage.get(SENT_KEY) ?? '[]')
 beforeEach(() => stockage.clear())
 
 // echecs : erreurs levées aux premiers setDoc (dans l'ordre des appels)
-function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1', docs = {} } = {}) {
+function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1', docs = {}, enLigne = [], echecCompte = null } = {}) {
+  const lectures = []
   const ecrits = []
   const misAJour = []
   const fb = {
     doc: (db, ...segments) => ({ chemin: segments.join('/') }),
     arrayUnion: (...valeurs) => ({ arrayUnion: valeurs }),
     getDoc: async (ref) => ({ exists: () => ref.chemin in docs }),
+    collection: (db, ...segments) => ({ chemin: segments.join('/') }),
+    // enLigne : scores présents au serveur (ceux d'un autre téléphone compris)
+    getCountFromServer: async () => {
+      if (echecCompte) throw echecCompte
+      return { data: () => ({ count: enLigne.length }) }
+    },
+    getDocsFromServer: async (ref) => {
+      lectures.push(ref.chemin)
+      return { docs: enLigne.map(s => ({ id: s.id, data: () => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'id')) })) }
+    },
     setDoc: async (ref, data) => {
       const echec = echecs.shift()
       if (echec) throw echec
@@ -42,7 +53,7 @@ function fauxCtx({ echecs = [], echecsMaj = [], uid = 'app1', docs = {} } = {}) 
       misAJour.push({ chemin: ref.chemin, data })
     }
   }
-  return { ctx: { auth: { currentUser: { uid } }, db: {}, fb }, ecrits, misAJour }
+  return { ctx: { auth: { currentUser: { uid } }, db: {}, fb }, ecrits, misAJour, lectures }
 }
 const erreur = code => Object.assign(new Error(code), { code })
 
@@ -314,3 +325,46 @@ test("syncProfile : après détachement, l'historique du profil repart vers la p
   assert.deepEqual(pendingScores(nouveau, JSON.parse(stockage.get('dibieScores')), envoyes()).map(s => s.id), ['sc_a', 'sc_b'])
   assert.equal(needsStats(nouveau), true)
 })
+
+// --- Deux téléphones (lot 5) ------------------------------------------------
+
+const AILLEURS = { id: 'sc_autre', gameType: 'anagram', score: 100, niveau: 'CE1-CE2', date: '2026-01-15', details: { seed: 3 } }
+const enLigneDe = (id, date) => ({ id, gameType: 'quiz', score: 30, niveau: 'CE1-CE2', date, details: {} })
+
+test('autre téléphone : les scores manquants sont repris et comptés dans le résumé', async () => {
+  stockage.set('dibieProfiles', JSON.stringify([PROFIL]))
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx, misAJour, ecrits } = fauxCtx({ enLigne: [enLigneDe('sc_a', '2026-01-01'), AILLEURS] })
+  assert.deepEqual(await syncProfile(ctx, PROFIL), { sent: 1, pending: 0 })
+  assert.equal(ecrits.length, 1)
+  assert.equal(misAJour[0].data.stats.games, 2)
+  assert.equal(misAJour[0].data.stats.points, 130)
+  const repris = JSON.parse(stockage.get('dibieScores')).find(s => s.id === 'sc_autre')
+  assert.deepEqual([repris.userId, repris.seed], ['prof_x', 3])
+  assert.equal(pendingCount(PROFIL), 0)
+  assert.equal(needsStats(PROFIL), false)
+  const encore = fauxCtx({ enLigne: [enLigneDe('sc_a', '2026-01-01'), AILLEURS] })
+  await syncProfile(encore.ctx, PROFIL)
+  assert.equal(encore.ecrits.length, 0)
+  assert.equal(encore.lectures.length, 0)
+  assert.equal(JSON.parse(stockage.get('dibieScores')).length, 2)
+})
+
+test('un seul téléphone : comptage égal → aucune lecture des scores', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const { ctx, lectures, misAJour } = fauxCtx({ enLigne: [enLigneDe('sc_a', '2026-01-01')] })
+  await syncProfile(ctx, PROFIL)
+  assert.deepEqual(lectures, [])
+  assert.equal(misAJour[0].data.stats.games, 1)
+})
+
+test('comptage impossible → résumé non écrit, error ; le passage suivant l\'écrit', async () => {
+  poser([score('sc_a', '2026-01-01')])
+  const premier = fauxCtx({ echecCompte: erreur('unavailable') })
+  assert.deepEqual(await syncProfile(premier.ctx, PROFIL), { sent: 1, pending: 0, error: 'unavailable' })
+  assert.equal(premier.misAJour.length, 0)
+  const second = fauxCtx({ enLigne: [enLigneDe('sc_a', '2026-01-01')] })
+  assert.deepEqual(await syncProfile(second.ctx, PROFIL), { sent: 0, pending: 0 })
+  assert.equal(second.misAJour.length, 1)
+})
+
