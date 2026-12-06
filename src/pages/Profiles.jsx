@@ -1,8 +1,13 @@
-import React, { useState } from 'react'
+import React, { Suspense, lazy, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { classesOf, createProfile, getProfiles, PROFILE_LEVELS, PROFILE_NAME_MAX } from '../db/index'
 import { libelleNiveau } from '../data/niveaux'
+import { isCloudConfigured } from '../sync/firebaseConfig'
 import '../styles/Profiles.css'
+import '../styles/RestoreProfile.css'
+
+// Chargé à part : la plupart des élèves n'en ont jamais besoin
+const RestoreProfile = lazy(() => import('../components/RestoreProfile'))
 
 // Entrée de l'application : profils locaux à pseudonyme, sans courriel ni mot
 // de passe (décision d'Isaac du 2026-11-01, Q1).
@@ -16,6 +21,7 @@ export default function Profiles() {
   const [subsystem, setSubsystem] = useState(language === 'en' ? 'en' : 'fr')
   const [className, setClassName] = useState('')
   const [error, setError] = useState(null)
+  const [restoring, setRestoring] = useState(false)
 
   const errorMessages = {
     'name-empty': t('Écris un pseudonyme.', 'Write a nickname.'),
@@ -116,6 +122,19 @@ export default function Profiles() {
 
           <button type="submit" className="profiles__create">{t('Créer et jouer', 'Create and play')}</button>
         </form>
+
+        {isCloudConfigured() && (
+          <>
+            <button className="profiles__restore" aria-expanded={restoring} onClick={() => setRestoring(v => !v)}>
+              {t('J’ai déjà un profil sur un autre téléphone', 'I already have a profile on another phone')}
+            </button>
+            {restoring && (
+              <Suspense fallback={<p>{t('Chargement…', 'Loading…')}</p>}>
+                <RestoreProfile onRestored={enter} />
+              </Suspense>
+            )}
+          </>
+        )}
 
         <button className="profiles__adult" onClick={() => setCurrentPage('roleSelect')}>
           {t('Espace adulte', 'Adult area')}
