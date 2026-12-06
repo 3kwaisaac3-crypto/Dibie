@@ -57,6 +57,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: false
+    sourcemap: false,
+    // Téléphones Android anciens : sans cela, les règles « @media (max-width) »
+    // sont réécrites en « width<= », ignorées avant Chrome 104
+    cssTarget: ['chrome61', 'safari11']
   }
 })
