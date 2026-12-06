@@ -308,6 +308,30 @@ export const ensureScoreIds = () => {
   return completes
 }
 
+// Profil de ce téléphone rattaché à cet élève, ou null
+export const findProfileByStudent = (classId, studentId) =>
+  getProfiles().find(p => p.cloud?.classId === classId && p.cloud?.studentId === studentId) ?? null
+
+// Ajoute les scores d'un autre téléphone (identifiants déjà présents ignorés),
+// leurs « details » remis à plat comme à l'enregistrement. Renvoie le nombre
+// ajouté ; erreur storage-full si l'écriture échoue.
+export const importScores = (userId, scores) => {
+  const locaux = lireBrut('dibieScores')
+  const liste = Array.isArray(locaux) ? locaux : []
+  const connus = new Set(liste.map(s => s?.id))
+  const nouveaux = scores
+    .filter(s => typeof s?.id === 'string' && !connus.has(s.id))
+    .map(({ id, gameType, score, niveau, date, details }) => ({ ...details, id, userId, gameType, score, niveau, date }))
+  if (nouveaux.length === 0) return 0
+  try {
+    localStorage.setItem('dibieScores', JSON.stringify([...liste, ...nouveaux]))
+  } catch (e) {
+    console.error('Erreur reprise des scores:', e)
+    throw Object.assign(new Error('Plus de place'), { code: 'storage-full' })
+  }
+  return nouveaux.length
+}
+
 // Rattache un profil local à sa classe en ligne ; false si profil inconnu ou
 // écriture impossible
 export const setProfileCloud = (profileId, cloud) => {

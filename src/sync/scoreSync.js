@@ -26,6 +26,15 @@ function lireEnvoyes() {
   }
 }
 
+// Scores repris d'un autre téléphone : déjà en ligne, à ne pas renvoyer
+export function markSent(ids) {
+  try {
+    localStorage.setItem(SENT_KEY, JSON.stringify([...new Set([...lireEnvoyes(), ...ids])]))
+  } catch (e) {
+    console.error('Erreur liste des scores envoyés:', e)
+  }
+}
+
 function marquerEnvoye(id) {
   const liste = lireEnvoyes()
   if (liste.includes(id)) return

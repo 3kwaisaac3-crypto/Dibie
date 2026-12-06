@@ -143,6 +143,7 @@ const MESSAGES = {
     fr: 'Trop de téléphones suivent déjà cet enfant. Contactez l’enseignant.',
     en: 'Too many phones already follow this child. Contact the teacher.'
   },
+  storage: { fr: 'Plus de place dans ce téléphone.', en: 'This phone has no storage left.' },
   notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
@@ -161,6 +162,7 @@ const CODES = {
   'class-not-found': 'noClass',
   'student-removed': 'removed',
   'not-admin': 'notAdmin',
+  'storage-full': 'storage',
   'invalid-child-code': 'badChildCode',
   'child-not-found': 'noChild',
   'child-removed': 'childRemoved',
