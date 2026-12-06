@@ -277,3 +277,25 @@ Fait, fusionné (pull request n° 46), déployé et essayé par Isaac, y compris
 - Écran « Ce compte n'est pas administrateur » : pas de bouton « Réessayer » (il faut recharger la page).
 - **Nom de l'école** : absent des données ; question posée par Isaac le 2026-12-04 (statistiques et abonnements), à décider avant le lot 4.
 
+## 12. Bilan du lot 4 (2026-12-05 et 06)
+
+Fait, fusionné (pull requests n° 50 à 52) et déployé. Essai réel du lot 4 concluant sur ordinateur et téléphone. Écarts à cette conception :
+
+- **Session séparée pour le parent** (seconde application Firebase) : un enseignant ou un admin connecté sur le même téléphone ne le gêne pas, et leur compte ne devient jamais parent.
+- **Parent** : ajoute et retire seulement son identifiant dans `parentUids`, avec le code enfant dans la requête ; 10 au plus. Il peut retirer un enfant de son téléphone.
+- **Reliaison automatique** avec le code gardé quand l'identifiant du téléphone change.
+- **Connexion anonyme unique** quand plusieurs chargements partent en même temps.
+- **Évolution** : 4 semaines calculées sur les 50 derniers scores. Ni nom de classe ni école pour le parent.
+- **Révocation** : aucune par l'enseignant (décision d'Isaac), sauf en supprimant l'élève.
+- **Espaces adultes** chargés à part : fichier principal 285 Ko compressés (limite 300 Ko).
+
+**Points à connaître et reportés :**
+
+- Le code enfant permet aussi de rattacher un appareil qui envoie des scores (§5.4, règle du lot 2) : l'application du parent ne fait que lire, mais un détenteur du code à l'aise en informatique pourrait en écrire de faux.
+- Les anciens identifiants ne libèrent pas leur place parmi les 10 parents.
+- Un élève supprimé à la main dans la console donne au parent un message général.
+- Chaque retour en ligne relit l'élève et ses 50 derniers scores (quota).
+- Sur un appareil partagé, quiconque ouvre l'espace Parent voit les enfants ajoutés.
+- Page « Données personnelles » et consentement : à faire relire par un juriste avant les familles.
+- Affichage non essayé sur un ancien téléphone réel.
+
