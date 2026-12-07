@@ -36,7 +36,7 @@
 - [x] Dashboard Élève (scores, badges, streaks)
 - [x] Dashboard Enseignant (score total et nombre de parties par profil sur l'appareil ; en ligne : classes, élèves, fiche, suppression, lot 3)
 - [x] Dashboard Parent (espace « Mes enfants » par code enfant, lecture seule, lot 4)
-- [x] Dashboard Admin (gestion vocab ; en ligne : toutes les classes avec leur école, export CSV, lot 3)
+- [x] Dashboard Admin (gestion vocab ; en ligne : toutes les classes avec leur école, export CSV, lot 3 ; statistiques par région, type et école avec élèves actifs sur 7 jours ; abonnements par école en suivi seulement, mis en ligne le 2026-12-07)
 - [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion) ; refait en HTTPS réel le 2026-11-30 sur https://dibie.vercel.app, sans réglage Chrome : concluant
 - [x] Bilingue Français/Anglais
 - [x] Responsive (mobile/tablette/desktop)
@@ -168,7 +168,7 @@ Utilisez uniquement des données fictives : les profils et les rôles ne sont pa
 ### Phase 3 (Octobre)
 - [ ] Backend Node.js + PostgreSQL (pour le pilote, remplacé par Firebase ; PostgreSQL et Hetzner restent la cible à long terme)
 - [x] Sync données online/offline (file d'envoi des scores en arrière-plan, lots 2 et 5)
-- [ ] Analytics dashboard (vue admin des classes et export CSV faits ; statistiques par région, école et élèves actifs à faire)
+- [ ] Analytics dashboard (vue admin des classes, export CSV, statistiques par région, école et élèves actifs, abonnements des écoles : faits ; paiement en ligne et blocage des écoles expirées : non prévus)
 - [x] Import CSV vocabulaire UI (ajouts locaux à l'appareil, déjà présent)
 
 ### Phase 4 (Novembre)
