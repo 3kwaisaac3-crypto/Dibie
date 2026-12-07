@@ -1,5 +1,6 @@
 /* Section « Ma classe » du tableau de bord élève */
 .student-class {
+  color: #333;
   margin: 0 0 20px;
   padding: 16px;
   border: 2px solid #2196F3;
