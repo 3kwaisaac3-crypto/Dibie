@@ -70,7 +70,14 @@ Test modifié : `e2e/hors-ligne.spec.js`, nom court attendu du manifeste `DIBIÈ
 
 ### 4.1 Résultats
 
-_En cours au moment de la rédaction ; complété à la fin de l'exécution._
+Exécution complète du 2026-12-07 (Edge, ordinateur 1 280, tablette 768, téléphone 375, plus le build hors ligne) :
+
+| Suite | Réussis | Échoués | Ignorés |
+|---|---|---|---|
+| Unitaires (`npm test`) | 596 | 0 | 3 |
+| Bout en bout (`npx playwright test`, 628 tests, 1 h 06) | 598 | 1 | 29 |
+
+L'unique échec, « Icône du site déclarée et disponible » (`e2e/presentation.spec.js`, projet ordinateur), vient de l'ancienne version du test, chargée avant sa correction : elle attendait un seul `<link rel="icon">`, alors que la page en déclare maintenant trois (PNG 32, PNG 48, SVG). Le test réécrit (commit 0c2891c) vérifie chaque icône déclarée et passe sur les trois tailles d'écran. Aucune régression d'origine applicative. Les 29 tests ignorés le sont par leurs propres conditions `test.skip` (contrôle réservé à l'ordinateur, `DIBIE_CSV_DIR` non défini, contenu pédagogique pas encore validé), indépendantes de la refonte.
 
 ## 5. Limites restantes
 
