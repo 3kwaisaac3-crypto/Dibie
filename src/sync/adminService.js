@@ -6,6 +6,7 @@ import { NETWORK_TIMEOUT_MS, withTimeout, millis } from './teacherService.js'
 import { listStudents } from './classService.js'
 import { toCsv } from './csv.js'
 import { computeAdminStats } from './adminStats.js'
+import { cleanLicense, licenseId, licenseState } from './license.js'
 
 export async function listAllClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
@@ -55,10 +56,32 @@ export async function loadAdminStats(ctx, now = new Date(), { timeoutMs = NETWOR
   return computeAdminStats(classes, parClasse, now)
 }
 
-const ENTETE_ECOLES = ['École', 'Ville', 'Région', 'Type d\'école', 'Classes', 'Élèves', 'Élèves actifs (7 jours)', 'Parties']
+// Licences de toutes les écoles : un objet { identifiant d'école: licence }
+export async function listLicenses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const snap = await withTimeout(fb.getDocsFromServer(fb.collection(db, 'licenses')), timeoutMs)
+  return Object.fromEntries(snap.docs.map(d => [d.id, d.data()]))
+}
 
-// Une ligne par école. Aucun nom d'élève ni code enfant.
-export const schoolsToCsv = (stats) => toCsv(ENTETE_ECOLES, stats.bySchool.map(e => [
-  e.name, e.town, e.region, e.type, e.classes, e.students, e.activeStudents, e.games
-]))
+// Enregistre la licence d'une école (school : { key, name, town }, de bySchool).
+// Saisie invalide : invalid-license avant tout envoi.
+export async function saveLicense(ctx, school, input, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const { db, fb } = ctx
+  const propre = cleanLicense(input)
+  await withTimeout(fb.setDoc(fb.doc(db, 'licenses', licenseId(school.key)), {
+    ...propre, schoolName: school.name, town: school.town, updatedAt: fb.serverTimestamp()
+  }), timeoutMs)
+}
+
+const ENTETE_ECOLES = ['École', 'Ville', 'Région', 'Type d\'école', 'Classes', 'Élèves', 'Élèves actifs (7 jours)', 'Parties', 'Abonnement', 'Début', 'Fin', 'Note']
+const ETATS_CSV = { none: 'Non défini', pilot: 'Pilote', active: 'Actif', expiring: 'Expire bientôt', expired: 'Expiré', suspended: 'Suspendu' }
+
+// Une ligne par école, avec son abonnement. Aucun nom d'élève ni code enfant.
+export const schoolsToCsv = (stats, licenses = {}, now = new Date()) => toCsv(ENTETE_ECOLES, stats.bySchool.map(e => {
+  const licence = licenses[licenseId(e.key)] ?? null
+  return [
+    e.name, e.town, e.region, e.type, e.classes, e.students, e.activeStudents, e.games,
+    ETATS_CSV[licenseState(licence, now).state], licence?.startDate, licence?.endDate, licence?.note
+  ]
+}))
 

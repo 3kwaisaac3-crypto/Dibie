@@ -55,10 +55,10 @@ test('schoolsToCsv : une ligne par école, colonnes attendues, école « =x » n
   docs['classes/c3'] = { name: 'CM1', school: { ...ECOLE, name: '=cmd', town: 'Douala', region: 'Littoral', type: 'anglophone' }, createdAt: ms(3) }
   const csv = schoolsToCsv(await loadAdminStats(fauxCtx({ docs }).ctx, NOW))
   const [entete, ...lignes] = csv.replace('﻿', '').split('\r\n')
-  assert.equal(entete, '"École";"Ville";"Région";"Type d\'école";"Classes";"Élèves";"Élèves actifs (7 jours)";"Parties"')
+  assert.equal(entete, '"École";"Ville";"Région";"Type d\'école";"Classes";"Élèves";"Élèves actifs (7 jours)";"Parties";"Abonnement";"Début";"Fin";"Note"')
   assert.equal(lignes.length, 2)
   assert.ok(lignes.some(l => l.startsWith('"EP Bastos";"Yaoundé";"Centre";"bilingue";"1";"2";')))
-  assert.ok(lignes.some(l => l.startsWith('"\'=cmd";"Douala";"Littoral";"anglophone";"1";"0";"0";"0"')))
+  assert.ok(lignes.some(l => l.startsWith('"\'=cmd";"Douala";"Littoral";"anglophone";"1";"0";"0";"0";"Non défini";"";"";""')))
   for (const nom of ['Awa', 'Béa', 'Zoé']) assert.ok(!csv.includes(nom))
 })
 
