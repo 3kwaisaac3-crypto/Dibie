@@ -21,10 +21,11 @@
 - **Capacitor** : prévu pour build iOS/Android depuis React, pas encore installé
 - Target : Android 10+ (prioritaire, 95% utilisateurs au Cameroun)
 
-### Backend / Auth (À intégrer)
-- Firebase Authentication (Google + Email)
-- Firebase Realtime Database (scores, progress)
-- Cloud Functions pour validation backend
+### Backend / Auth (en ligne depuis décembre 2026, voir `docs/superpowers/specs/2026-11-30-sauvegarde-en-ligne-design.md`)
+- Firebase Authentication : Google, courriel et mot de passe (enseignants, admin), connexion anonyme (appareils d'élèves et de parents)
+- Cloud Firestore (classes, élèves, scores, codes) : règles de sécurité testées sur l'émulateur (`npm run test:rules`)
+- Chargé à la demande par `src/sync/firebase.js` uniquement ; jamais pendant un jeu
+- Pas de Cloud Functions pour le pilote
 
 ### Infrastructure
 - **Déploiement MVP** : Vercel (tests enseignants)
