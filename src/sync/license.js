@@ -1,8 +1,12 @@
 // Licences par école (espace Admin ; plan
 // docs/superpowers/plans/2026-12-07-gestion-des-licences.md). Suivi seulement :
 // rien ne se bloque, une école expirée ou suspendue continue de fonctionner.
+import { schoolKey } from './adminStats.js'
+
 export const LICENSE_STATUSES = ['pilote', 'actif', 'suspendu']
 const NOTE_MAX = 200
+const NOM_ECOLE_MAX = 80
+const VILLE_MAX = 60
 const EXPIRE_BIENTOT_JOURS = 30
 const JOUR_MS = 24 * 60 * 60 * 1000
 
@@ -39,6 +43,35 @@ export function cleanLicense(input) {
   const note = String(input.note ?? '').trim()
   if (note.length > NOTE_MAX) throw refus()
   return { status: input.status, startDate, endDate, note }
+}
+
+// École saisie à la main par l'admin (aucune classe encore en ligne) : nom et
+// ville rognés, mêmes limites que les règles ; la clé doit contenir au moins
+// une lettre ou un chiffre dans le nom et la ville
+export function cleanNewSchool(input) {
+  const name = String(input?.name ?? '').trim()
+  const town = String(input?.town ?? '').trim()
+  if (!name || !town || name.length > NOM_ECOLE_MAX || town.length > VILLE_MAX) throw refus()
+  const key = schoolKey({ name, town })
+  const [partNom, partVille] = key.split('|')
+  if (!partNom || !partVille) throw refus()
+  return { key, name, town }
+}
+
+// Les écoles du tableau (bySchool) plus, à zéro, celles qui ont un abonnement
+// mais aucune classe en ligne (ajoutées à la main)
+export function schoolsWithLicences(bySchool, licences) {
+  const connues = new Set(bySchool.map(e => licenseId(e.key)))
+  const ajoutees = []
+  for (const [id, l] of Object.entries(licences ?? {})) {
+    if (connues.has(id) || !l?.schoolName || !l?.town) continue
+    const key = schoolKey({ name: l.schoolName, town: l.town })
+    if (licenseId(key) !== id) continue
+    connues.add(id)
+    ajoutees.push({ key, name: l.schoolName, town: l.town, region: null, type: null, classes: 0, students: 0, activeStudents: 0, games: 0 })
+  }
+  ajoutees.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+  return ajoutees.length ? [...bySchool, ...ajoutees] : bySchool
 }
 
 // État affiché : none (pas de fiche), suspended, expired (fin dépassée),

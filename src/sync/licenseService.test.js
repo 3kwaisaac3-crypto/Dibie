@@ -75,3 +75,8 @@ test('message : licence invalide', () => {
   assert.match(describeCloudError({ code: 'invalid-license' }).fr, /abonnement/i)
   assert.match(describeCloudError({ code: 'invalid-license' }).en, /subscription/i)
 })
+
+test('schoolsToCsv : une école ajoutée à la main (abonnement, aucune classe) a sa ligne, à zéro', () => {
+  const csv = schoolsToCsv(STATS, { 'college-vogt--yaounde': { status: 'pilote', startDate: null, endDate: null, note: '', schoolName: 'Collège Vogt', town: 'Yaoundé' } }, NOW)
+  assert.ok(csv.includes('"Collège Vogt";"Yaoundé";"";"";"0";"0";"0";"0";"Pilote";"";"";""'), csv)
+})

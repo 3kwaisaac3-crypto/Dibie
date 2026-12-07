@@ -1,7 +1,7 @@
 // Licences par école : nettoyage de la saisie et état calculé (espace Admin).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { LICENSE_STATUSES, licenseId, cleanLicense, licenseState } from './license.js'
+import { LICENSE_STATUSES, licenseId, cleanLicense, licenseState, cleanNewSchool, schoolsWithLicences } from './license.js'
 import { schoolKey } from './adminStats.js'
 
 const AUJOURDHUI = new Date('2026-12-10T12:00:00.000Z')
@@ -78,4 +78,25 @@ test("licenseState : le jour est le jour local, même juste après minuit (00 h 
 test('licenseState : fin illisible (donnée altérée) → traitée comme sans date, jamais NaN', () => {
   const r = licenseState({ status: 'actif', endDate: 'bizarre' }, AUJOURDHUI)
   assert.deepEqual(r, { state: 'active', daysLeft: null })
+})
+
+test('cleanNewSchool : nom et ville rognés, clé de regroupement ; vide ou trop long → invalid-license', () => {
+  assert.deepEqual(cleanNewSchool({ name: '  EP Bastos ', town: ' Yaoundé ' }), { key: schoolKey({ name: 'EP Bastos', town: 'Yaoundé' }), name: 'EP Bastos', town: 'Yaoundé' })
+  const mauvais = [{ name: '', town: 'Yaoundé' }, { name: 'EP', town: '   ' }, { name: 'x'.repeat(81), town: 'Y' }, { name: 'EP', town: 'y'.repeat(61) }, { name: '?!', town: 'Yaoundé' }, null]
+  for (const saisie of mauvais) assert.throws(() => cleanNewSchool(saisie), e => e.code === 'invalid-license', JSON.stringify(saisie))
+})
+
+test('schoolsWithLicences : ajoute à zéro les écoles qui ont un abonnement mais aucune classe, sans doublon', () => {
+  const bySchool = [{ key: 'ep bastos|yaounde', name: 'EP Bastos', town: 'Yaoundé', region: 'Centre', type: 'bilingue', classes: 2, students: 3, activeStudents: 1, games: 8 }]
+  const licences = {
+    'ep-bastos--yaounde': { status: 'actif', schoolName: 'ep bastos', town: 'Yaoundé' },
+    'college-vogt--yaounde': { status: 'pilote', schoolName: 'Collège Vogt', town: 'Yaoundé' }
+  }
+  const r = schoolsWithLicences(bySchool, licences)
+  assert.equal(r.length, 2)
+  assert.equal(r[0], bySchool[0])
+  assert.deepEqual(r[1], { key: 'college vogt|yaounde', name: 'Collège Vogt', town: 'Yaoundé', region: null, type: null, classes: 0, students: 0, activeStudents: 0, games: 0 })
+  assert.equal(licenseId(r[1].key), 'college-vogt--yaounde')
+  assert.deepEqual(schoolsWithLicences([], {}), [])
+  assert.deepEqual(schoolsWithLicences(bySchool, { 'bizarre': { status: 'actif' } }), bySchool)
 })

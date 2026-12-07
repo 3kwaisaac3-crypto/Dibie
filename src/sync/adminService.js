@@ -6,7 +6,7 @@ import { NETWORK_TIMEOUT_MS, withTimeout, millis } from './teacherService.js'
 import { listStudents } from './classService.js'
 import { toCsv } from './csv.js'
 import { computeAdminStats } from './adminStats.js'
-import { cleanLicense, licenseId, licenseState } from './license.js'
+import { cleanLicense, licenseId, licenseState, schoolsWithLicences } from './license.js'
 
 export async function listAllClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
@@ -77,7 +77,7 @@ const ENTETE_ECOLES = ['École', 'Ville', 'Région', 'Type d\'école', 'Classes'
 const ETATS_CSV = { none: 'Non défini', pilot: 'Pilote', active: 'Actif', expiring: 'Expire bientôt', expired: 'Expiré', suspended: 'Suspendu' }
 
 // Une ligne par école, avec son abonnement. Aucun nom d'élève ni code enfant.
-export const schoolsToCsv = (stats, licenses = {}, now = new Date()) => toCsv(ENTETE_ECOLES, stats.bySchool.map(e => {
+export const schoolsToCsv = (stats, licenses = {}, now = new Date()) => toCsv(ENTETE_ECOLES, schoolsWithLicences(stats.bySchool, licenses).map(e => {
   const licence = licenses[licenseId(e.key)] ?? null
   return [
     e.name, e.town, e.region, e.type, e.classes, e.students, e.activeStudents, e.games,
