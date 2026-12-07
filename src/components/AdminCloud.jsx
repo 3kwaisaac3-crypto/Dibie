@@ -5,6 +5,7 @@ import { signInWithGoogle, signInWithEmail, signOut, onTeacherChange, isRealUser
 import { listAllClasses, listClassScores, scoresToCsv } from '../sync/adminService'
 import { libelleNiveau } from '../data/niveaux'
 import ClassStudents from './ClassStudents'
+import AdminStats from './AdminStats'
 import '../styles/AdminCloud.css'
 
 // Télécharge un fichier texte (le CSV est fabriqué dans le téléphone ou l'ordinateur)
@@ -149,6 +150,8 @@ export default function AdminCloud() {
               </button>
             </div>
           )}
+
+          {classesState === 'ok' && <AdminStats ctx={ctx} />}
 
           {classesState === 'ok' && (classes.length === 0
             ? <p className="admin-cloud__hint">{t('Aucune classe en ligne pour le moment.', 'No online class yet.')}</p>

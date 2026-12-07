@@ -11,7 +11,8 @@ const RACINES = {
   StudentClass: '.student-class',
   RestoreProfile: '.restore-profile',
   ParentCloud: '.parent-cloud',
-  AdminCloud: '.admin-cloud'
+  AdminCloud: '.admin-cloud',
+  AdminStats: '.admin-stats'
 }
 
 function declarations(css, selecteur) {
