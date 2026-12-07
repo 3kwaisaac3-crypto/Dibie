@@ -48,7 +48,8 @@ export function licenseState(license, today = new Date()) {
   if (!license) return { state: 'none', daysLeft: null }
   if (license.status === 'suspendu') return { state: 'suspended', daysLeft: null }
   const fin = jourCalendrier(license.endDate)
-  const ce_jour = Math.floor(today.getTime() / JOUR_MS)
+  // Jour du calendrier local (et non UTC) : la fin « 2026-12-09 » est dépassée dès minuit au Cameroun
+  const ce_jour = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / JOUR_MS
   const daysLeft = fin === null ? null : fin - ce_jour
   if (daysLeft !== null && daysLeft < 0) return { state: 'expired', daysLeft }
   if (daysLeft !== null && daysLeft <= EXPIRE_BIENTOT_JOURS) return { state: 'expiring', daysLeft }

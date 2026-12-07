@@ -67,6 +67,14 @@ test('licenseState : pilote, pilote expiré, suspendu (même avec une fin dépas
   assert.equal(licenseState(licence('suspendu'), AUJOURDHUI).state, 'suspended')
 })
 
+test("licenseState : le jour est le jour local, même juste après minuit (00 h 30 heure locale, fin la veille → expiré)", () => {
+  const minuit = new Date(2026, 11, 10, 0, 30)
+  assert.deepEqual(licenseState(licence('actif', '2026-12-09'), minuit), { state: 'expired', daysLeft: -1 })
+  assert.deepEqual(licenseState(licence('actif', '2026-12-10'), minuit), { state: 'expiring', daysLeft: 0 })
+  const soir = new Date(2026, 11, 10, 23, 30)
+  assert.deepEqual(licenseState(licence('actif', '2026-12-10'), soir), { state: 'expiring', daysLeft: 0 })
+})
+
 test('licenseState : fin illisible (donnée altérée) → traitée comme sans date, jamais NaN', () => {
   const r = licenseState({ status: 'actif', endDate: 'bizarre' }, AUJOURDHUI)
   assert.deepEqual(r, { state: 'active', daysLeft: null })

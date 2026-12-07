@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { describeCloudError } from '../sync/teacherService'
 import { loadAdminStats, listLicenses, saveLicense, schoolsToCsv } from '../sync/adminService'
-import { LICENSE_STATUSES, licenseId, licenseState } from '../sync/license'
+import { LICENSE_STATUSES, cleanLicense, licenseId, licenseState } from '../sync/license'
 import '../styles/AdminStats.css'
 
 const TYPES = {
@@ -50,10 +50,20 @@ export default function AdminStats({ ctx }) {
   // Formulaire d'abonnement ouvert : { key, name, town, status, startDate, endDate, note }
   const [edition, setEdition] = useState(null)
   const [enregistrement, setEnregistrement] = useState(false)
+  const formulaire = useRef(null)
+  const ouverte = edition?.key ?? null
+
+  // À l'ouverture du formulaire (ou pour une autre école), l'écran y descend et le focus y va
+  useEffect(() => {
+    if (!ouverte || !formulaire.current) return
+    formulaire.current.scrollIntoView?.({ block: 'center' })
+    formulaire.current.querySelector('select')?.focus({ preventScroll: true })
+  }, [ouverte])
 
   const calculer = async () => {
     setStatus('loading')
     setMessage(null)
+    setEdition(null)
     try {
       const [s, l] = await Promise.all([loadAdminStats(ctx), listLicenses(ctx)])
       setStats(s)
@@ -80,13 +90,17 @@ export default function AdminStats({ ctx }) {
     setMessage(null)
     try {
       await saveLicense(ctx, edition, edition)
-      setLicences(await listLicenses(ctx))
-      setEdition(null)
     } catch (err) {
       setMessage(describeCloudError(err))
-    } finally {
       setEnregistrement(false)
+      return
     }
+    // Enregistré : on met l'écran à jour tout de suite, puis on relit sans bloquer
+    const { status: statut, startDate, endDate, note } = cleanLicense(edition)
+    setLicences(l => ({ ...l, [licenseId(edition.key)]: { status: statut, startDate, endDate, note } }))
+    setEdition(null)
+    setEnregistrement(false)
+    listLicenses(ctx).then(setLicences).catch(() => {})
   }
 
   const inconnu = t('Non renseignée', 'Not specified')
@@ -136,7 +150,7 @@ export default function AdminStats({ ctx }) {
         {t('Écoles, classes et élèves actifs (au moins une partie dans les 7 derniers jours). Chaque calcul relit tous les élèves : environ une lecture par élève, sur 50 000 par jour gratuits.',
           'Schools, classes and active pupils (at least one game in the last 7 days). Each calculation reads all pupils: about one read per pupil, out of 50,000 free reads a day.')}
       </p>
-      {message && <p className="admin-stats__message" role="alert">{say(message)}</p>}
+      {message && !edition && <p className="admin-stats__message" role="alert">{say(message)}</p>}
 
       <div className="admin-stats__row">
         <button className="admin-stats__btn" onClick={calculer} disabled={status === 'loading'}>
@@ -224,8 +238,9 @@ export default function AdminStats({ ctx }) {
           </section>
 
           {edition && (
-            <form className="admin-stats__form" onSubmit={enregistrer} aria-label={t(`Abonnement de ${edition.name}`, `Subscription of ${edition.name}`)}>
+            <form ref={formulaire} className="admin-stats__form" onSubmit={enregistrer} aria-label={t(`Abonnement de ${edition.name}`, `Subscription of ${edition.name}`)}>
               <h4>{t('Abonnement', 'Subscription')} : {edition.name} · {edition.town}</h4>
+              {message && <p className="admin-stats__message" role="alert">{say(message)}</p>}
               <label htmlFor="admin-stats-statut">{t('Statut', 'Status')}</label>
               <select id="admin-stats-statut" value={edition.status} onChange={e => setEdition({ ...edition, status: e.target.value })}>
                 {LICENSE_STATUSES.map(s => <option key={s} value={s}>{t(...STATUTS[s])}</option>)}
