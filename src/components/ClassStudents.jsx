@@ -83,7 +83,7 @@ export default function ClassStudents({ ctx, classe, readOnly = false }) {
                 <th>{t('Points', 'Points')}</th>
                 <th>{t('Parties', 'Games')}</th>
                 <th>{t('Dernier jeu', 'Last game')}</th>
-                <th><span className="class-students__sr">{t('Fiche', 'Profile')}</span></th>
+                <th><span className="class-students__sr">{t('Fiche', 'Details')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -95,7 +95,7 @@ export default function ClassStudents({ ctx, classe, readOnly = false }) {
                   <td data-label={t('Dernier jeu', 'Last game')}>{s.stats?.lastGame ? libelleJeu(s.stats.lastGame, language) : '—'}</td>
                   <td>
                     <button className="class-students__btn class-students__btn--small" onClick={() => select(s.id === selectedId ? null : s.id)}>
-                      {t('Fiche', 'Profile')}
+                      {t('Fiche', 'Details')}
                     </button>
                   </td>
                 </tr>
@@ -106,7 +106,7 @@ export default function ClassStudents({ ctx, classe, readOnly = false }) {
       )}
 
       {selected && (
-        <section className="class-students__card" aria-label={t(`Fiche de ${selected.pseudonym}`, `Profile of ${selected.pseudonym}`)}>
+        <section className="class-students__card" aria-label={t(`Fiche de ${selected.pseudonym}`, `Details of ${selected.pseudonym}`)}>
           <h4>{selected.pseudonym}</h4>
           {!readOnly && (
             <>
