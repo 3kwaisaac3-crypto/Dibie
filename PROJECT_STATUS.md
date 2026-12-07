@@ -1,10 +1,10 @@
 # 📊 DIBIÈ - Statut du Projet
 
-**Date** : 2026-11-17
-**Version** : Prototype de démonstration 0.1
-**Status** : ⚠️ Prototype local non sécurisé, destiné aux démonstrations
+**Date** : 2026-12-07
+**Version** : Pilote enseignants en préparation
+**Status** : application en ligne (https://dibie.vercel.app), jeux hors ligne, sauvegarde en ligne des scores (Firebase) avec comptes enseignants, classes, parents et vue admin
 
-> Cette application n’est pas prête pour la production. Les profils et les rôles sont simulés localement, sans backend ni sécurité réelle. N’utilisez aucune donnée sensible ou réelle.
+> Les jeux marchent sans réseau et les profils d'élèves restent à pseudonyme. En ligne, seuls partent le pseudonyme, le niveau, la classe et les scores (jamais de vrai nom). Avant d'ouvrir le pilote aux familles : relecture par un juriste de la page « Données personnelles » et du consentement des parents (`docs/consentement-parents.md`), qui sont encore des brouillons. Guides et message du pilote : `docs/pilote/`.
 
 ---
 
@@ -34,9 +34,9 @@
 - [x] Sauvegarde en ligne, lot 4 (2026-12-05 et 06, fusionné, pull requests n° 50 à 52) : espace Parent « Mes enfants » (code enfant, sans compte ; points, parties, dernière activité, détail par jeu, 4 semaines, 10 dernières parties ; actualiser, retirer), avec sa propre session Firebase ; règles Firestore du parent déployées (44 tests, 10 parents au plus) ; espaces adultes chargés à part ; affichage sur téléphone corrigé (liste des élèves, boutons touchés) et règles CSS gardées pour les anciens navigateurs ; essai réel du lot 4 concluant sur ordinateur et téléphone (Isaac, 2026-12-05) ; mineurs reportés dans la spec §12 ; lot 5 à faire (changement de téléphone)
 - [x] Calcul mental M6 (phase 7, lot B, 2026-11-18, fusionné, pull request n° 36) : réglé sur la classe du profil (SIL à CM2, Class 1 à Class 6) ; familles et bornes du lot 0 recopiées dans `src/data/calcul-mental.js` (PROVISOIRES, sans source, jeu marqué « démonstration ») ; `src/utils/mentalMath.js` énumère les calculs et tire des séries de 10 (par famille ou mélange de la classe) ; saisie au pavé ; 10 points par calcul trouvé même après des erreurs, indice après 2 erreurs, « Voir la réponse » après 3 (0 point), réponses vues reprises une fois sans points ; pas de chronomètre ; `gameType` `mentalMath` ; choix M1 à M10 validés par Isaac le 2026-11-30 ; relu par un enseignant francophone (25/11/2026, « 4,500 » en anglais) ; reste un enseignant anglophone ; voir `docs/calcul-mental.md`
 - [x] Dashboard Élève (scores, badges, streaks)
-- [x] Dashboard Enseignant (score total et nombre de parties par profil)
-- [ ] Dashboard Parent (texte d'attente seulement, aucune donnée)
-- [x] Dashboard Admin (gestion vocab)
+- [x] Dashboard Enseignant (score total et nombre de parties par profil sur l'appareil ; en ligne : classes, élèves, fiche, suppression, lot 3)
+- [x] Dashboard Parent (espace « Mes enfants » par code enfant, lecture seule, lot 4)
+- [x] Dashboard Admin (gestion vocab ; en ligne : toutes les classes avec leur école, export CSV, lot 3)
 - [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion) ; refait en HTTPS réel le 2026-11-30 sur https://dibie.vercel.app, sans réglage Chrome : concluant
 - [x] Bilingue Français/Anglais
 - [x] Responsive (mobile/tablette/desktop)
@@ -166,15 +166,15 @@ Utilisez uniquement des données fictives : les profils et les rôles ne sont pa
 - [ ] Améliorer UI animations
 
 ### Phase 3 (Octobre)
-- [ ] Backend Node.js + PostgreSQL
-- [ ] Sync données online/offline
-- [ ] Analytics dashboard
+- [ ] Backend Node.js + PostgreSQL (pour le pilote, remplacé par Firebase ; PostgreSQL et Hetzner restent la cible à long terme)
+- [x] Sync données online/offline (file d'envoi des scores en arrière-plan, lots 2 et 5)
+- [ ] Analytics dashboard (vue admin des classes et export CSV faits ; statistiques par région, école et élèves actifs à faire)
 - [x] Import CSV vocabulaire UI (ajouts locaux à l'appareil, déjà présent)
 
 ### Phase 4 (Novembre)
 - [ ] App packaging Capacitor (APK/IPA)
 - [ ] Déploiement production Hetzner
-- [ ] Onboarding écoles
+- [ ] Onboarding écoles (guides enseignant et parent en français et en anglais prêts dans `docs/pilote/`)
 - [ ] Support multi-langues (FR/EN/Pidgin?)
 
 ---
