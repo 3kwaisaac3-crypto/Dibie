@@ -50,7 +50,7 @@ Règles Firestore : lecture et écriture réservées à l'admin (`admins/{uid}`)
 
 **Files:** Modify `firestore.rules`, `firestore-rules/rules.test.js`.
 
-**Interfaces:** `match /licenses/{id}` : `allow read: if isAdmin()` ; `allow create, update: if isAdmin() && isValidLicense(request.resource.data)` ; `allow delete: if false`. `isValidLicense(d)` : exactement les 7 champs ; `status` ∈ `pilote`, `actif`, `suspendu` ; `startDate` et `endDate` `null` ou texte `AAAA-MM-JJ` (`matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')`) ; `note` texte de 200 signes au plus ; `schoolName` 1 à 80, `town` 1 à 60 ; `updatedAt == request.time`. L'identifiant doit correspondre à `^[a-z0-9-]{1,120}$`.
+**Interfaces:** `match /licenses/{id}` : `allow read: if isAdmin()` ; `allow create, update: if isAdmin() && isValidLicense(request.resource.data)` ; `allow delete: if false`. `isValidLicense(d)` : exactement les 7 champs ; `status` ∈ `pilote`, `actif`, `suspendu` ; `startDate` et `endDate` `null` ou texte `AAAA-MM-JJ` (`matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')`) ; `note` texte de 200 signes au plus ; `schoolName` 1 à 80, `town` 1 à 60 ; `updatedAt == request.time`. L'identifiant doit correspondre à `^[a-z0-9-]{1,200}$`.
 
 - [ ] **Step 1: Write failing tests** : l'admin crée, lit et modifie une licence ; refusé pour un enseignant, un appareil anonyme, un autre compte, un parent lié ; refusé : statut inconnu, champ en plus, date mal formée, note de 201 signes, `updatedAt` falsifié, identifiant à majuscules ou trop long ; suppression refusée même pour l'admin ; l'enseignant ne lit toujours pas ses propres classes d'un autre.
 - [ ] **Step 2: Run, expect FAIL** — `npm run test:rules`

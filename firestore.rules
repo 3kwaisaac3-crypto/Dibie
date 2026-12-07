@@ -253,6 +253,33 @@ service cloud.firestore {
       allow delete: if signedIn() && classDoc(resource.data.classId).teacherUid == request.auth.uid;
     }
 
+    // Licences par école (espace Admin) : suivi seulement, lecture et écriture
+    // par l'admin ; rien n'est supprimé. Identifiant : nom et ville de l'école
+    // sans accents, en minuscules, séparés par des tirets (src/sync/license.js).
+    function isLicenseDate(d) {
+      return d == null || (d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function isValidLicense(d) {
+      return d.keys().hasOnly(['status', 'startDate', 'endDate', 'note', 'schoolName', 'town', 'updatedAt'])
+        && d.keys().hasAll(['status', 'startDate', 'endDate', 'note', 'schoolName', 'town', 'updatedAt'])
+        && d.status in ['pilote', 'actif', 'suspendu']
+        && isLicenseDate(d.startDate)
+        && isLicenseDate(d.endDate)
+        && d.note is string && d.note.size() <= 200
+        && isText(d.schoolName, 80)
+        && isText(d.town, 60)
+        && d.updatedAt == request.time;
+    }
+
+    match /licenses/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && id.matches('^[a-z0-9-]{1,200}$')
+        && isValidLicense(request.resource.data);
+      allow delete: if false;
+    }
+
     // Liste des admins : gérée à la main dans la console, jamais par l'application
     match /admins/{uid} {
       allow read, write: if false;

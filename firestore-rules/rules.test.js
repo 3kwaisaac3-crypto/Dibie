@@ -504,3 +504,65 @@ test("parent d'un autre élève : ne lit pas celui-ci", async () => {
   await assertFails(getDoc(refScore1(appareil('parent9'))))
 })
 
+// --- Licences par école (espace Admin) --------------------------------------
+
+const LICENCE = { status: 'actif', startDate: '2026-09-01', endDate: '2027-08-31', note: '120 USD', schoolName: 'EP Bastos', town: 'Yaoundé', updatedAt: serverTimestamp() }
+const refLicence = (db, id = 'ep-bastos--yaounde') => doc(db, 'licenses', id)
+const admin = () => env.authenticatedContext('isaac').firestore()
+const avecAdmin = () => avecDonnees(db => setDoc(doc(db, 'admins', 'isaac'), { role: 'admin' }))
+
+test('licences : l\'admin crée, lit et modifie une licence', async () => {
+  await avecAdmin()
+  await assertSucceeds(setDoc(refLicence(admin()), LICENCE))
+  await assertSucceeds(getDoc(refLicence(admin())))
+  await assertSucceeds(getDocs(collection(admin(), 'licenses')))
+  await assertSucceeds(setDoc(refLicence(admin()), { ...LICENCE, status: 'suspendu', endDate: null, startDate: null, note: '', updatedAt: serverTimestamp() }))
+})
+
+test('licences : enseignant, appareil anonyme, autre compte et parent lié ne lisent ni n\'écrivent', async () => {
+  await avecAdmin()
+  await avecEleveEtScore(['parent1'])
+  await avecDonnees(db => setDoc(refLicence(db), { ...LICENCE, updatedAt: new Date() }))
+  const intrus = {
+    enseignant: env.authenticatedContext('prof1').firestore(),
+    anonyme: appareil('app1'),
+    autre: env.authenticatedContext('prof2').firestore(),
+    parent: appareil('parent1')
+  }
+  for (const [qui, db] of Object.entries(intrus)) {
+    await assertFails(getDoc(refLicence(db)), `lecture par ${qui}`)
+    await assertFails(getDocs(collection(db, 'licenses')), `liste par ${qui}`)
+    await assertFails(setDoc(refLicence(db, 'autre-ecole--douala'), LICENCE), `écriture par ${qui}`)
+    await assertFails(setDoc(refLicence(db), { ...LICENCE, status: 'pilote' }), `modification par ${qui}`)
+  }
+})
+
+test('licences : statut inconnu, champ en plus, date mal formée, note de 201 signes, updatedAt falsifié refusés', async () => {
+  await avecAdmin()
+  const essais = {
+    statut: { ...LICENCE, status: 'gratuit' },
+    enPlus: { ...LICENCE, montant: 120 },
+    sansChamp: (() => { const { town, ...reste } = LICENCE; return reste })(),
+    dateMal: { ...LICENCE, endDate: '31/08/2027' },
+    dateTexte: { ...LICENCE, startDate: 'demain' },
+    noteLongue: { ...LICENCE, note: 'x'.repeat(201) },
+    nomVide: { ...LICENCE, schoolName: '' },
+    villeLongue: { ...LICENCE, town: 'x'.repeat(61) },
+    horloge: { ...LICENCE, updatedAt: new Date('2020-01-01') }
+  }
+  for (const [cas, donnees] of Object.entries(essais)) {
+    await assertFails(setDoc(refLicence(admin()), donnees), cas)
+  }
+  await assertSucceeds(setDoc(refLicence(admin()), { ...LICENCE, startDate: null, endDate: null }))
+})
+
+test('licences : identifiant à majuscules, de plus de 200 signes ou avec une espace refusé ; 141 signes (80 + 60) acceptés ; suppression refusée même pour l\'admin', async () => {
+  await avecAdmin()
+  await assertFails(setDoc(refLicence(admin(), 'EP-Bastos'), LICENCE))
+  await assertSucceeds(setDoc(refLicence(admin(), 'a'.repeat(141)), LICENCE))
+  await assertFails(setDoc(refLicence(admin(), 'a'.repeat(201)), LICENCE))
+  await assertFails(setDoc(refLicence(admin(), 'ep bastos'), LICENCE))
+  await assertSucceeds(setDoc(refLicence(admin()), LICENCE))
+  await assertFails(deleteDoc(refLicence(admin())))
+})
+
