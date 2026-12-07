@@ -144,6 +144,10 @@ const MESSAGES = {
     en: 'Too many phones already follow this child. Contact the teacher.'
   },
   storage: { fr: 'Plus de place dans ce téléphone.', en: 'This phone has no storage left.' },
+  license: {
+    fr: 'Abonnement invalide : vérifiez le statut, les dates (la fin ne précède pas le début) et la note (200 signes au plus).',
+    en: 'Invalid subscription: check the status, the dates (the end is not before the start) and the note (200 characters at most).'
+  },
   notAdmin: { fr: 'Ce compte n’est pas administrateur.', en: 'This account is not an administrator.' },
   other: { fr: 'Une erreur est survenue. Réessayez.', en: 'Something went wrong. Please try again.' }
 }
@@ -162,6 +166,7 @@ const CODES = {
   'class-not-found': 'noClass',
   'student-removed': 'removed',
   'not-admin': 'notAdmin',
+  'invalid-license': 'license',
   'storage-full': 'storage',
   'invalid-child-code': 'badChildCode',
   'child-not-found': 'noChild',
