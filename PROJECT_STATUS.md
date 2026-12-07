@@ -150,7 +150,7 @@ npm run dev
 Utilisez uniquement des données fictives : les profils et les rôles ne sont pas sécurisés.
 
 ### 3. Tests Enseignants (Fin Septembre)
-- [x] Déployer sur Vercel (gratuit) : fait le 2026-11-30, https://dibie.vercel.app (projet « dibie », équipe Vercel DIBIE) ; redéployé le 2026-12-06 avec `main` au commit 3a6e1bb (sauvegarde en ligne, lots 0 à 4, et école des classes) ; redéployé le 2026-12-08 avec `main` au commit a4d2f9f (nouvelle identité visuelle, `/design-system` servi par `vercel.json`) ; déploiement manuel (`vercel deploy --prod`) : la fusion dans `main` ne déploie pas, le dépôt GitHub n’est pas encore relié au projet Vercel
+- [x] Déployer sur Vercel (gratuit) : fait le 2026-11-30, https://dibie.vercel.app (projet « dibie », équipe Vercel DIBIE) ; redéployé le 2026-12-06 avec `main` au commit 3a6e1bb (sauvegarde en ligne, lots 0 à 4, et école des classes) ; redéployé le 2026-12-08 avec `main` au commit a4d2f9f (nouvelle identité visuelle, `/design-system` servi par `vercel.json`) (à la main, `vercel deploy --prod`) ; dépôt GitHub relié au projet Vercel le 2026-12-08 : chaque fusion dans `main` déploie la production, chaque branche poussée a son aperçu
 - Partager lien avec 40 enseignants
 - Recueillir feedback Google Form
 
