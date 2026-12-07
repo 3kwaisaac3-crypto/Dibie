@@ -151,7 +151,11 @@ export default function AdminCloud() {
             </div>
           )}
 
-          {classesState === 'ok' && <AdminStats ctx={ctx} />}
+          {classesState === 'ok' && (
+            <button className="admin-cloud__btn admin-cloud__btn--secondary admin-cloud__jump" onClick={() => document.getElementById('admin-stats-title')?.scrollIntoView({ block: 'start' })}>
+              {t('Aller aux statistiques et abonnements ↓', 'Go to statistics and subscriptions ↓')}
+            </button>
+          )}
 
           {classesState === 'ok' && (classes.length === 0
             ? <p className="admin-cloud__hint">{t('Aucune classe en ligne pour le moment.', 'No online class yet.')}</p>
@@ -185,6 +189,8 @@ export default function AdminCloud() {
                 ))}
               </ul>
               ))}
+
+          {classesState === 'ok' && <AdminStats ctx={ctx} />}
         </>
       )}
     </section>

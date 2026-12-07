@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { describeCloudError } from '../sync/teacherService'
 import { loadAdminStats, listLicenses, saveLicense, schoolsToCsv } from '../sync/adminService'
-import { LICENSE_STATUSES, cleanLicense, licenseId, licenseState } from '../sync/license'
+import { LICENSE_STATUSES, cleanLicense, cleanNewSchool, licenseId, licenseState, schoolsWithLicences } from '../sync/license'
 import '../styles/AdminStats.css'
 
 const TYPES = {
@@ -51,13 +51,13 @@ export default function AdminStats({ ctx }) {
   const [edition, setEdition] = useState(null)
   const [enregistrement, setEnregistrement] = useState(false)
   const formulaire = useRef(null)
-  const ouverte = edition?.key ?? null
+  const ouverte = edition ? (edition.nouvelle ? 'nouvelle' : edition.key) : null
 
   // À l'ouverture du formulaire (ou pour une autre école), l'écran y descend et le focus y va
   useEffect(() => {
     if (!ouverte || !formulaire.current) return
     formulaire.current.scrollIntoView?.({ block: 'center' })
-    formulaire.current.querySelector('select')?.focus({ preventScroll: true })
+    formulaire.current.querySelector('input, select')?.focus({ preventScroll: true })
   }, [ouverte])
 
   const calculer = async () => {
@@ -84,12 +84,20 @@ export default function AdminStats({ ctx }) {
     })
   }
 
+  const ajouterEcole = () => {
+    setMessage(null)
+    setEdition({ nouvelle: true, key: null, name: '', town: '', status: 'pilote', startDate: '', endDate: '', note: '' })
+  }
+
   const enregistrer = async (e) => {
     e.preventDefault()
     setEnregistrement(true)
     setMessage(null)
+    let ecole = edition
     try {
-      await saveLicense(ctx, edition, edition)
+      // École ajoutée à la main : nom et ville vérifiés, clé calculée comme pour les classes
+      if (edition.nouvelle) ecole = { ...edition, ...cleanNewSchool(edition) }
+      await saveLicense(ctx, ecole, edition)
     } catch (err) {
       setMessage(describeCloudError(err))
       setEnregistrement(false)
@@ -97,7 +105,7 @@ export default function AdminStats({ ctx }) {
     }
     // Enregistré : on met l'écran à jour tout de suite, puis on relit sans bloquer
     const { status: statut, startDate, endDate, note } = cleanLicense(edition)
-    setLicences(l => ({ ...l, [licenseId(edition.key)]: { status: statut, startDate, endDate, note } }))
+    setLicences(l => ({ ...l, [licenseId(ecole.key)]: { status: statut, startDate, endDate, note, schoolName: ecole.name, town: ecole.town } }))
     setEdition(null)
     setEnregistrement(false)
     listLicenses(ctx).then(setLicences).catch(() => {})
@@ -141,7 +149,8 @@ export default function AdminStats({ ctx }) {
     </section>
   )
 
-  const comptes = stats ? Object.fromEntries(Object.keys(ETATS).map(k => [k, stats.bySchool.filter(e => etatDe(e).state === k).length])) : {}
+  const ecoles = stats ? schoolsWithLicences(stats.bySchool, licences) : []
+  const comptes = stats ? Object.fromEntries(Object.keys(ETATS).map(k => [k, ecoles.filter(e => etatDe(e).state === k).length])) : {}
 
   return (
     <section className="admin-stats" aria-labelledby="admin-stats-title">
@@ -156,7 +165,7 @@ export default function AdminStats({ ctx }) {
         <button className="admin-stats__btn" onClick={calculer} disabled={status === 'loading'}>
           {status === 'loading' ? t('Calcul…', 'Calculating…') : status === 'idle' ? t('Calculer les statistiques', 'Calculate statistics') : t('Actualiser', 'Refresh')}
         </button>
-        {status === 'ok' && stats.bySchool.length > 0 && (
+        {status === 'ok' && ecoles.length > 0 && (
           <button className="admin-stats__btn admin-stats__btn--secondary" onClick={() => telechargerCsv(`dibie-ecoles-${new Date().toISOString().slice(0, 10)}.csv`, schoolsToCsv(stats, licences))}>
             {t('Exporter le tableau par école (CSV)', 'Export the table by school (CSV)')}
           </button>
@@ -193,7 +202,13 @@ export default function AdminStats({ ctx }) {
           <section className="admin-stats__bloc">
             <h4>{t('Par école', 'By school')}</h4>
             <p className="admin-stats__hint">{t('Les écoles sont regroupées par nom et ville, sans tenir compte des accents ni des majuscules. Deux écritures très différentes comptent comme deux écoles.', 'Schools are grouped by name and town, ignoring accents and capitals. Two very different spellings count as two schools.')}</p>
-            {stats.bySchool.length === 0
+            <p className="admin-stats__hint">{t('Une classe sans école n’apparaît pas ici : l’enseignant peut compléter l’école de sa classe. Pour noter l’abonnement d’une école qui n’a encore aucune classe en ligne, ajoutez-la.', 'A class without a school does not appear here: the teacher can complete the school of their class. To record the subscription of a school with no online class yet, add it.')}</p>
+            <div className="admin-stats__row">
+              <button className="admin-stats__btn admin-stats__btn--secondary" onClick={ajouterEcole} disabled={enregistrement}>
+                {t('Ajouter une école', 'Add a school')}
+              </button>
+            </div>
+            {ecoles.length === 0
               ? <p className="admin-stats__hint">—</p>
               : (
                 <table className="admin-stats__table">
@@ -209,13 +224,13 @@ export default function AdminStats({ ctx }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {stats.bySchool.map(e => {
+                    {ecoles.map(e => {
                       const { state, daysLeft } = etatDe(e)
                       const l = licences[licenseId(e.key)]
                       return (
                         <tr key={e.key}>
                           <td className="admin-stats__name">{e.name} · {e.town}<br /><span className="admin-stats__sub">{nomType(e.type)}</span></td>
-                          <td data-label={t('Région', 'Region')}>{e.region}</td>
+                          <td data-label={t('Région', 'Region')}>{e.region ?? inconnu}</td>
                           <td data-label={t('Classes', 'Classes')}>{e.classes}</td>
                           <td data-label={t('Élèves', 'Pupils')}>{e.students}</td>
                           <td data-label={t('Actifs', 'Active')}>{e.activeStudents}</td>
@@ -238,9 +253,18 @@ export default function AdminStats({ ctx }) {
           </section>
 
           {edition && (
-            <form ref={formulaire} className="admin-stats__form" onSubmit={enregistrer} aria-label={t(`Abonnement de ${edition.name}`, `Subscription of ${edition.name}`)}>
-              <h4>{t('Abonnement', 'Subscription')} : {edition.name} · {edition.town}</h4>
+            <form ref={formulaire} className="admin-stats__form" onSubmit={enregistrer} aria-label={edition.nouvelle ? t('Ajouter une école', 'Add a school') : t(`Abonnement de ${edition.name}`, `Subscription of ${edition.name}`)}>
+              <h4>{edition.nouvelle ? t('Ajouter une école', 'Add a school') : `${t('Abonnement', 'Subscription')} : ${edition.name} · ${edition.town}`}</h4>
               {message && <p className="admin-stats__message" role="alert">{say(message)}</p>}
+              {edition.nouvelle && (
+                <>
+                  <label htmlFor="admin-stats-ecole">{t('Nom de l’école', 'School name')}</label>
+                  <input id="admin-stats-ecole" type="text" maxLength={80} required value={edition.name} onChange={e => setEdition({ ...edition, name: e.target.value })} />
+                  <label htmlFor="admin-stats-ville">{t('Ville', 'Town')}</label>
+                  <input id="admin-stats-ville" type="text" maxLength={60} required value={edition.town} onChange={e => setEdition({ ...edition, town: e.target.value })} />
+                  <p className="admin-stats__hint">{t('Écrivez le nom et la ville comme l’enseignant les saisira pour sa classe : l’école et ses classes seront alors regroupées.', 'Write the name and town as the teacher will enter them for their class: the school and its classes will then be grouped.')}</p>
+                </>
+              )}
               <label htmlFor="admin-stats-statut">{t('Statut', 'Status')}</label>
               <select id="admin-stats-statut" value={edition.status} onChange={e => setEdition({ ...edition, status: e.target.value })}>
                 {LICENSE_STATUSES.map(s => <option key={s} value={s}>{t(...STATUTS[s])}</option>)}
