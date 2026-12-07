@@ -5,6 +5,7 @@
 import { NETWORK_TIMEOUT_MS, withTimeout, millis } from './teacherService.js'
 import { listStudents } from './classService.js'
 import { toCsv } from './csv.js'
+import { computeAdminStats } from './adminStats.js'
 
 export async function listAllClasses(ctx, { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
   const { db, fb } = ctx
@@ -43,3 +44,21 @@ export function scoresToCsv(classe, lignes) {
   ]))
   return toCsv(ENTETE, rows)
 }
+
+// Statistiques de toutes les classes : les classes, puis les élèves de chacune
+// (un document par élève, avec son résumé). Une lecture en échec fait échouer
+// l'ensemble avec son code.
+export async function loadAdminStats(ctx, now = new Date(), { timeoutMs = NETWORK_TIMEOUT_MS } = {}) {
+  const classes = await listAllClasses(ctx, { timeoutMs })
+  const listes = await Promise.all(classes.map(c => listStudents(ctx, c.id, { timeoutMs })))
+  const parClasse = Object.fromEntries(classes.map((c, i) => [c.id, listes[i]]))
+  return computeAdminStats(classes, parClasse, now)
+}
+
+const ENTETE_ECOLES = ['École', 'Ville', 'Région', 'Type d\'école', 'Classes', 'Élèves', 'Élèves actifs (7 jours)', 'Parties']
+
+// Une ligne par école. Aucun nom d'élève ni code enfant.
+export const schoolsToCsv = (stats) => toCsv(ENTETE_ECOLES, stats.bySchool.map(e => [
+  e.name, e.town, e.region, e.type, e.classes, e.students, e.activeStudents, e.games
+]))
+
