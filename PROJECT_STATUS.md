@@ -40,7 +40,7 @@
 - [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion) ; refait en HTTPS réel le 2026-11-30 sur https://dibie.vercel.app, sans réglage Chrome : concluant
 - [x] Bilingue Français/Anglais
 - [x] Responsive (mobile/tablette/desktop)
-- [x] Nouvelle identité visuelle (2026-12-07, branche `feature/identite-visuelle`, non commitée) : logo officiel en ovale rouge (déclinaisons, icônes PWA, favicon), Dibiè Design System (jetons `src/styles/tokens.css`, polices Nunito et Inter embarquées, 13 composants `Dibie*`), écran de référence `/design-system`, tous les écrans passés du violet au rouge de marque, repères des trois niveaux, contrastes AA corrigés ; vrai téléphone non essayé ; logo vectoriel à demander au graphiste ; voir `docs/DIBIE_DESIGN_SYSTEM.md` et `docs/VALIDATION_REFONTE_DIBIE.md`
+- [x] Nouvelle identité visuelle (2026-12-07, PR #60 fusionnée, en ligne depuis le 2026-12-08) : logo officiel en ovale rouge (déclinaisons, icônes PWA, favicon), Dibiè Design System (jetons `src/styles/tokens.css`, polices Nunito et Inter embarquées, 13 composants `Dibie*`), écran de référence `/design-system`, tous les écrans passés du violet au rouge de marque, repères des trois niveaux, contrastes AA corrigés ; vrai téléphone non essayé ; logo vectoriel à demander au graphiste ; voir `docs/DIBIE_DESIGN_SYSTEM.md` et `docs/VALIDATION_REFONTE_DIBIE.md`
 
 ### Données
 - [x] 1 533 entrées structurées
@@ -150,7 +150,7 @@ npm run dev
 Utilisez uniquement des données fictives : les profils et les rôles ne sont pas sécurisés.
 
 ### 3. Tests Enseignants (Fin Septembre)
-- [x] Déployer sur Vercel (gratuit) : fait le 2026-11-30, https://dibie.vercel.app (projet « dibie », équipe Vercel DIBIE) ; redéployé le 2026-12-06 avec `main` au commit 3a6e1bb (sauvegarde en ligne, lots 0 à 4, et école des classes)
+- [x] Déployer sur Vercel (gratuit) : fait le 2026-11-30, https://dibie.vercel.app (projet « dibie », équipe Vercel DIBIE) ; redéployé le 2026-12-06 avec `main` au commit 3a6e1bb (sauvegarde en ligne, lots 0 à 4, et école des classes) ; redéployé le 2026-12-08 avec `main` au commit a4d2f9f (nouvelle identité visuelle, `/design-system` servi par `vercel.json`) (à la main, `vercel deploy --prod`) ; dépôt GitHub relié au projet Vercel le 2026-12-08 : chaque fusion dans `main` déploie la production, chaque branche poussée a son aperçu
 - Partager lien avec 40 enseignants
 - Recueillir feedback Google Form
 
