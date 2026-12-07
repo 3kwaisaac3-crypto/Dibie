@@ -23,8 +23,8 @@
 }
 
 .mystery-games__btn.active {
-  border-color: #667eea;
-  background-color: #667eea;
+  border-color: var(--dibie-primary);
+  background-color: var(--dibie-primary);
   color: white;
 }
 
@@ -85,7 +85,7 @@
 
 .mystery-won {
   font-size: 1.1rem;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
 }
 
 .mystery-mission .anagram-select__start {
@@ -116,7 +116,7 @@
 .mystery-options__btn {
   min-height: 48px;
   padding: 8px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 8px;
   background: white;
   color: #333;
@@ -159,13 +159,13 @@
 
 .mystery-encouragement {
   font-weight: bold;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
   margin-bottom: 12px;
 }
 
 .mystery-skills {
   text-align: left;
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   border-radius: 8px;
   padding: 10px 14px;
   margin-bottom: 12px;
@@ -173,7 +173,7 @@
 
 .mystery-skills h2 {
   font-size: 1rem;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin-bottom: 6px;
 }
 
@@ -193,7 +193,7 @@
 .mystery-code-message {
   font-size: 1.3rem;
   font-weight: bold;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
   text-align: center;
   overflow-wrap: anywhere;
   margin-bottom: 12px;
@@ -217,14 +217,14 @@
 
 .mystery-code__number {
   font-weight: bold;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
 }
 
 .mystery-code__input {
   width: 44px;
   height: 48px;
   padding: 0;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 8px;
   text-align: center;
   text-transform: uppercase;
@@ -275,14 +275,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
   margin-bottom: 12px;
 }
 
 .mystery-given__word {
   padding: 2px 8px;
   border-radius: 6px;
-  background: #ede7f6;
+  background: var(--dibie-creative-light);
   font-weight: bold;
   overflow-wrap: anywhere;
 }
@@ -311,14 +311,14 @@
 }
 
 .mystery-labels__slot {
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   background: white;
   color: #333;
 }
 
 .mystery-labels__slot--empty {
   border-style: dashed;
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   cursor: default;
 }
 
@@ -356,11 +356,11 @@
 }
 
 .mystery-riddle__prompt {
-  background: #f3e5f5;
+  background: var(--dibie-creative-light);
   border-radius: 6px;
   padding: 8px;
   margin-bottom: 12px;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
   overflow-wrap: anywhere;
 }
 
@@ -403,7 +403,7 @@
 
 .mystery-riddle__label {
   font-weight: bold;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
 }
 
 .mystery-riddle__input {
@@ -412,7 +412,7 @@
   min-width: 0;
   padding: 10px;
   font-size: 1.2rem;
-  border: 2px solid #b39ddb;
+  border: 2px solid var(--dibie-creative);
   border-radius: 6px;
   text-transform: uppercase;
 }

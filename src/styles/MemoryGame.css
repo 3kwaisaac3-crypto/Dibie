@@ -22,7 +22,7 @@
   width: 100%;
   min-height: 72px;
   padding: 18px 4px 8px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 10px;
   background: white;
   color: #333;
@@ -39,7 +39,7 @@
 .memory-card--long { font-size: clamp(0.68rem, 3vw, 0.92rem); }
 
 .memory-card:focus-visible {
-  outline: 3px solid #764ba2;
+  outline: 3px solid var(--dibie-primary-hover);
   outline-offset: 2px;
 }
 
@@ -47,8 +47,8 @@
 .memory-card--down,
 .memory-card--down:hover {
   padding: 8px 4px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #5a4fcf;
+  background: var(--dibie-backdrop);
+  border-color: var(--dibie-primary-hover);
   color: white;
 }
 
@@ -60,7 +60,7 @@
 /* Face visible : retournement rapide (désactivé si l'élève réduit les animations) */
 .memory-card--up,
 .memory-card--up:hover {
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   animation: memory-flip 0.25s ease-out;
 }
 
@@ -82,17 +82,17 @@
   top: 3px;
   right: 4px;
   padding: 0 4px;
-  border: 1px solid #667eea;
+  border: 1px solid var(--dibie-primary);
   border-radius: 4px;
   background: white;
-  color: #4a3fb0;
+  color: var(--dibie-primary);
   font-size: 0.65rem;
   line-height: 14px;
 }
 
 .memory-card--primary .memory-card__tag {
-  border-color: #c0a000;
-  background: #c0a000;
+  border-color: var(--dibie-warning-text);
+  background: var(--dibie-warning-text);
   color: white;
 }
 
@@ -125,7 +125,7 @@
 
 .memory-found__title {
   font-size: 0.95rem;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin: 0 0 6px;
 }
 

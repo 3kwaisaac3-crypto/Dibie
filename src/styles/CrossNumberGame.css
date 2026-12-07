@@ -86,7 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 6px;
   background: white;
   color: #333;
@@ -101,8 +101,8 @@ button.cn-cell {
 }
 
 .cn-cell--black {
-  background: #37306b;
-  border-color: #37306b;
+  background: var(--dibie-gray-dark);
+  border-color: var(--dibie-gray-dark);
 }
 
 .cn-cell__num {
@@ -111,19 +111,19 @@ button.cn-cell {
   left: 4px;
   font-size: 0.7rem;
   font-weight: bold;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   line-height: 1;
 }
 
 /* Cases du nombre choisi, puis case active */
 .cn-cell--in-entry {
-  background: #ede7f6;
+  background: var(--dibie-red-light);
 }
 
 .cn-cell--cursor {
-  border-color: #764ba2;
-  box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.45);
-  background: #d1c4e9;
+  border-color: var(--dibie-primary-hover);
+  box-shadow: 0 0 0 3px rgba(142, 29, 20, 0.45);
+  background: var(--dibie-red-muted);
 }
 
 .cn-cell--found {
@@ -141,13 +141,13 @@ button.cn-cell {
 .cn-cell--revealed {
   background: #ffe0b2;
   border-color: #fb8c00;
-  color: #e65100;
+  color: var(--dibie-warning-text);
 }
 
 .cn-cell--found.cn-cell--in-entry,
 .cn-cell--shown.cn-cell--in-entry,
 .cn-cell--revealed.cn-cell--in-entry {
-  box-shadow: inset 0 0 0 2px #764ba2;
+  box-shadow: inset 0 0 0 2px var(--dibie-primary-hover);
 }
 
 .cn-cell--wrong {
@@ -156,14 +156,14 @@ button.cn-cell {
 }
 
 .cn-cell:focus-visible {
-  outline: 3px solid #764ba2;
+  outline: 3px solid var(--dibie-primary-hover);
   outline-offset: 2px;
 }
 
 /* Le survol global (index.css, button:hover) ne change pas les couleurs des cases */
-button.cn-cell--open:hover { background: #f8f6ff; }
-button.cn-cell--in-entry:hover { background: #ede7f6; }
-button.cn-cell--cursor:hover { background: #d1c4e9; }
+button.cn-cell--open:hover { background: var(--dibie-red-light); }
+button.cn-cell--in-entry:hover { background: var(--dibie-red-light); }
+button.cn-cell--cursor:hover { background: var(--dibie-red-muted); }
 button.cn-cell--found:hover { background: #c8f2d0; }
 button.cn-cell--shown:hover { background: #eceff1; }
 button.cn-cell--revealed:hover { background: #ffe0b2; }
@@ -176,15 +176,15 @@ button.cn-cell--wrong:hover { background: #ffebee; }
   min-height: 44px;
   margin: 4px 0 8px;
   padding: 8px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 6px;
   background: white;
-  color: #4a3a8a;
+  color: var(--dibie-red-darker);
   font-weight: bold;
   cursor: pointer;
 }
 
-.cn-list-toggle:hover { background: #f3f4ff; }
+.cn-list-toggle:hover { background: var(--dibie-red-light); }
 
 .cn-list {
   display: grid;
@@ -196,7 +196,7 @@ button.cn-cell--wrong:hover { background: #ffebee; }
 
 .cn-list__title {
   font-size: 1rem;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin-bottom: 4px;
 }
 
@@ -222,12 +222,12 @@ button.cn-cell--wrong:hover { background: #ffebee; }
 }
 
 button.cn-list__item { cursor: pointer; }
-button.cn-list__item:hover { background: #f3f4ff; }
+button.cn-list__item:hover { background: var(--dibie-red-light); }
 
 .cn-list__item--active,
 button.cn-list__item--active:hover {
-  border-color: #764ba2;
-  background: #ede7f6;
+  border-color: var(--dibie-primary-hover);
+  background: var(--dibie-red-light);
 }
 
 .cn-list__item--resolved {
@@ -241,7 +241,7 @@ button.cn-list__item:disabled {
 
 .cn-list__num {
   font-weight: bold;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
 }
 
 .cn-list__answer--found { color: #1b5e20; font-weight: bold; }
@@ -273,14 +273,14 @@ button.cn-list__item:disabled {
 }
 
 .cn-current strong {
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
 }
 
 .cn-feedback {
   min-height: 1.4em;
   font-weight: bold;
   font-size: 0.95rem;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin-bottom: 6px;
   overflow-wrap: anywhere;
   line-height: 1.3;

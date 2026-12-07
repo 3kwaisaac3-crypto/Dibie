@@ -24,8 +24,8 @@
 }
 
 .pairs-select__subject.active {
-  border-color: #667eea;
-  background-color: #667eea;
+  border-color: var(--dibie-primary);
+  background-color: var(--dibie-primary);
   color: white;
 }
 
@@ -67,7 +67,7 @@
 
 .pairs-column__title {
   font-size: 0.95rem;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin-bottom: 8px;
 }
 
@@ -85,9 +85,9 @@
   width: 100%;
   min-height: 48px;
   padding: 8px 6px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 8px;
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   color: #333;
   font-size: clamp(0.8rem, 3.6vw, 1rem);
   font-weight: bold;
@@ -99,18 +99,18 @@
 }
 
 /* Le survol global (index.css, button:hover) ne doit pas effacer le texte */
-.pairs-item:hover { background: #e6e8ff; }
+.pairs-item:hover { background: var(--dibie-red-light); }
 
 .pairs-item:focus-visible {
-  outline: 3px solid #764ba2;
+  outline: 3px solid var(--dibie-primary-hover);
   outline-offset: 2px;
 }
 
 .pairs-item--selected,
 .pairs-item--selected:hover {
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
-  box-shadow: 0 0 0 3px #c5cbff;
+  box-shadow: 0 0 0 3px var(--dibie-red-light);
 }
 
 /* Mauvaise paire : léger tremblement, les mots restent libres */

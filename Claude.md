@@ -130,6 +130,21 @@ const words = await getVocabByLevelAndSubject(level, subject)
 
 ---
 
+## 🔴 Identité visuelle et Design System (règles permanentes, depuis le 2026-12-07)
+
+- **Logo officiel** : l'ovale rouge « Dibiè » (`public/assets/brand/`). Il remplace l'ancien « D » bleu-violet et le titre texte `DIBIÈ`. Toujours l'afficher avec `DibieLogo` ; jamais le recréer en texte ni avec une autre police, jamais le déformer.
+- **Référence graphique obligatoire** : le Dibiè Design System. Écran de référence : `/design-system` (ou `/#design-system`), à comparer à chaque écran nouveau ou modifié. Docs : `docs/DIBIE_DESIGN_SYSTEM.md`, `docs/DIBIE_COMPONENT_LIBRARY.md`.
+- **Couleurs** : toujours un jeton de `src/styles/tokens.css` (`var(--dibie-…)`), jamais un code hexadécimal dans un CSS de page. Plus aucun `#667eea` / `#764ba2`. Rouge Dibiè `#E73622` pour le logo et les accents ; rouge profond `#B9271B` pour les boutons et le texte rouge (le blanc sur `#E73622` n'a que 4,2:1). Fond de marque : `--dibie-backdrop`.
+- **Composants** : réutiliser `src/components/dibie/` (`DibieButton`, `DibieCard`, `DibieHeader`, `DibieLevelCard`, `DibieGameCard`, `DibieProgress`, `DibieFeedback`, `DibieModal`…) ; un composant nouveau y entre et apparaît dans l'écran de référence.
+- **Polices** : Nunito (titres) et Inter (texte), embarquées dans `src/assets/fonts/` ; rien n'est chargé depuis Internet.
+- **Responsive** : tout écran vérifié à 320, 375, 768 et 1 280 px, sans défilement horizontal (`e2e/presentation.spec.js`).
+- **Accessibilité** (WCAG 2.2 AA) : contraste 4,5:1 pour le texte, focus visible, cibles de 44 px (56 px en SIL-CP), jamais d'information par la couleur seule.
+- **Niveaux** : une seule identité, trois repères (numéro, symbole, couleur) par `levelClass` / `LEVEL_META` (`src/components/dibie/levels.js`).
+- **Hors ligne** : polices, logo et icônes font partie du build et sont précachés par le service worker ; le préserver.
+- **Documenter** toute modification importante du système graphique dans `docs/DIBIE_DESIGN_SYSTEM.md`.
+
+---
+
 ## 🎨 Conventions
 
 ### Commits Git

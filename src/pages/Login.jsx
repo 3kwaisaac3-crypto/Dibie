@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useAppStore } from '../stores/appStore'
+import { DibieLogo } from '../components/dibie'
 import '../styles/Login.css'
 
 export default function Login() {
@@ -28,7 +29,7 @@ export default function Login() {
       <div className="login__container">
         {/* Logo */}
         <div className="login__logo">
-          <h1>DIBIÈ</h1>
+          <h1><DibieLogo size="lg" /></h1>
           <p>{language === 'fr' ? 'Jeux Éducatifs Bilingues' : 'Bilingual Educational Games'}</p>
         </div>
 

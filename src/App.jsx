@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useAppStore } from './stores/appStore'
 import { getProfile, loadVocabulaire } from './db/index'
 import vocabData from './data/vocabulaire.json'
@@ -24,7 +24,14 @@ import CrossNumberGame from './pages/CrossNumberGame'
 import MentalMathGame from './pages/MentalMathGame'
 import MasterGridGame from './pages/MasterGridGame'
 
+import { DibieLoader } from './components/dibie'
 import './App.css'
+
+// Écran de référence du design system : chargé à part, ouvert seulement par
+// l'adresse /design-system ou /#design-system, jamais par la navigation des élèves
+const DesignSystemShowcase = lazy(() => import('./pages/DesignSystemShowcase'))
+const isShowcaseUrl = () =>
+  window.location.pathname.replace(/\/+$/, '') === '/design-system' || window.location.hash === '#design-system'
 
 const STUDENT_PAGES = ['studentDashboard', 'crosswordGame', 'wordSearchGame', 'anagramGame', 'mysteryGame', 'pyramidGame', 'pairsGame', 'definitionGame', 'quizGame', 'intrusGame', 'memoryGame', 'tablesMemoryGame', 'crossNumberGame', 'mentalMathGame', 'masterGridGame']
 const ADULT_PAGES = ['roleSelect', 'teacherDashboard', 'parentDashboard', 'adminDashboard']
@@ -32,6 +39,13 @@ const ADULT_PAGES = ['roleSelect', 'teacherDashboard', 'parentDashboard', 'admin
 export default function App() {
   const { currentPage, isAuthenticated, isOnline, language, setLanguage, user, logout } = useAppStore()
   const [vocabLoaded, setVocabLoaded] = useState(false)
+  const [showcase, setShowcase] = useState(isShowcaseUrl)
+
+  useEffect(() => {
+    const onHashChange = () => setShowcase(isShowcaseUrl())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   useEffect(() => {
     // Charger vocabulaire au démarrage - IMPÉRATIF
@@ -72,8 +86,16 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [page])
 
+  if (showcase) {
+    return (
+      <Suspense fallback={<DibieLoader label="Chargement…" />}>
+        <DesignSystemShowcase />
+      </Suspense>
+    )
+  }
+
   if (!vocabLoaded && (page === 'crosswordGame' || page === 'wordSearchGame' || page === 'anagramGame' || page === 'mysteryGame' || page === 'pairsGame' || page === 'definitionGame' || page === 'quizGame' || page === 'memoryGame')) {
-    return <div style={{padding: '20px', textAlign: 'center'}}>⏳ Chargement jeu...</div>
+    return <DibieLoader onBrand label={language === 'fr' ? 'Chargement du jeu…' : 'Loading game…'} />
   }
 
   return (
@@ -88,7 +110,7 @@ export default function App() {
       {page === 'profiles' && <Profiles />}
       {page === 'roleSelect' && <RoleSelect />}
       {page === 'studentDashboard' && <StudentDashboard />}
-      <Suspense fallback={<div style={{ padding: '20px', textAlign: 'center' }}>⏳ {language === 'fr' ? 'Chargement…' : 'Loading…'}</div>}>
+      <Suspense fallback={<DibieLoader onBrand label={language === 'fr' ? 'Chargement…' : 'Loading…'} />}>
         {page === 'teacherDashboard' && <TeacherDashboard />}
         {page === 'parentDashboard' && <ParentDashboard />}
         {page === 'adminDashboard' && <AdminDashboard />}

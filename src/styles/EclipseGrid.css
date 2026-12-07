@@ -1,7 +1,7 @@
 /* HEADER */
 .eclipse-grid {
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--dibie-bg);
   min-height: 100vh;
 }
 
@@ -14,7 +14,7 @@
 
 .eclipse-back-btn {
   padding: 12px 24px;
-  background-color: #667eea;
+  background-color: var(--dibie-primary);
   color: white;
   border: none;
   border-radius: 6px;
@@ -25,7 +25,7 @@
 }
 
 .eclipse-back-btn:hover {
-  background-color: #5568d3;
+  background-color: var(--dibie-primary-hover);
 }
 
 .eclipse-header h2 {
@@ -167,7 +167,7 @@
   font-size: 12px;
   font-weight: bold;
   color: #fff;
-  background-color: #667eea;
+  background-color: var(--dibie-primary);
   padding: 8px 12px;
   border-radius: 4px;
   text-transform: uppercase;
@@ -188,19 +188,19 @@
   padding: 8px;
   background-color: #f9f9f9;
   border-radius: 4px;
-  border-left: 3px solid #667eea;
+  border-left: 3px solid var(--dibie-primary);
   line-height: 1.4;
   transition: all 0.2s;
 }
 
 .clue:hover {
   background-color: #f0f0f0;
-  border-left-color: #5568d3;
+  border-left-color: var(--dibie-primary-hover);
 }
 
 .clue-num {
   font-weight: bold;
-  color: #667eea;
+  color: var(--dibie-primary);
   min-width: 24px;
   text-align: center;
 }

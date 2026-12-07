@@ -1,11 +1,17 @@
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+/* Base globale de Dibiè : jetons du design system, puis règles communes.
+   Remplace le modèle d'origine de Vite (thème sombre automatique, Inter non
+   embarquée), qui ne correspondait à aucun écran de l'application. */
+@import './styles/tokens.css';
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+:root {
+  font-family: var(--dibie-font-body);
+  line-height: var(--dibie-leading-normal);
+  font-weight: var(--dibie-weight-regular);
+
+  /* Une seule apparence claire : les pages fixent leurs propres couleurs */
+  color-scheme: light;
+  color: var(--dibie-text);
+  background-color: var(--dibie-bg);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -38,29 +44,49 @@ body {
   height: 100%;
 }
 
+h1, h2, h3, h4 {
+  font-family: var(--dibie-font-title);
+  line-height: var(--dibie-leading-tight);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
 button {
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: border-color var(--dibie-duration), background-color var(--dibie-duration), transform var(--dibie-duration-fast);
 }
 
-button:hover {
-  border-color: #646cff;
+/* Focus clavier toujours visible, sur tous les fonds (WCAG 2.4.7, 2.4.11) :
+   anneau double, blanc puis bleu. Sur blanc, le bleu contraste (6:1) ; sur le
+   rouge de marque, le blanc contraste (6,2:1). Un anneau bleu seul se confond
+   avec le rouge (luminances presque égales). */
+:focus-visible {
+  outline: 3px solid var(--dibie-white);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--dibie-focus-ring);
 }
 
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+a {
+  color: var(--dibie-primary);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:visited {
-    color: #747bff;
-  }
-  button:hover {
-    background-color: #f7f7f7;
+::selection {
+  background: var(--dibie-red-light);
+  color: var(--dibie-gray-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

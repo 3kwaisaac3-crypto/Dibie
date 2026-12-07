@@ -5,6 +5,7 @@ import { libelleMatiere } from '../data/sujets-matieres'
 import { libelleNiveau } from '../data/niveaux'
 import StudentClass from '../components/StudentClass'
 import { isCloudConfigured } from '../sync/firebaseConfig'
+import { DibieLogo, levelClass } from '../components/dibie'
 import '../styles/StudentDashboard.css'
 
 export default function StudentDashboard() {
@@ -27,39 +28,40 @@ export default function StudentDashboard() {
   }, [user?.id])
 
   const games = [
-    { id: 'crossword', name: language === 'fr' ? 'Mots Croisés' : 'Crossword', icon: '⬜', available: true },
-    { id: 'wordsearch', name: language === 'fr' ? 'Mots Mêlés' : 'Word Search', icon: '🔍', available: true, page: 'wordSearchGame' },
-    { id: 'anagram', name: language === 'fr' ? 'Anagrammes' : 'Anagrams', icon: '🔤', available: true, page: 'anagramGame' },
-    { id: 'pyramid', name: language === 'fr' ? 'Pyramides' : 'Pyramids', icon: '🔺', available: true, page: 'pyramidGame' },
-    { id: 'pairs', name: language === 'fr' ? 'Associations FR ↔ EN' : 'Matching FR ↔ EN', icon: '🔗', available: true, page: 'pairsGame' },
+    { id: 'crossword', tone: 'brand', name: language === 'fr' ? 'Mots Croisés' : 'Crossword', icon: '⬜', available: true },
+    { id: 'wordsearch', tone: 'info', name: language === 'fr' ? 'Mots Mêlés' : 'Word Search', icon: '🔍', available: true, page: 'wordSearchGame' },
+    { id: 'anagram', tone: 'creative', name: language === 'fr' ? 'Anagrammes' : 'Anagrams', icon: '🔤', available: true, page: 'anagramGame' },
+    { id: 'pyramid', tone: 'success', name: language === 'fr' ? 'Pyramides' : 'Pyramids', icon: '🔺', available: true, page: 'pyramidGame' },
+    { id: 'pairs', tone: 'brand', name: language === 'fr' ? 'Associations FR ↔ EN' : 'Matching FR ↔ EN', icon: '🔗', available: true, page: 'pairsGame' },
     // Lot C de la phase 4 : carte visible à tous les niveaux ; en SIL-CP, la page
     // s'ouvre en CE1-CE2 avec un message (pas de L4 en SIL-CP, P3 b), CHOIX PROVISOIRE
-    { id: 'pairsDefinition', name: language === 'fr' ? 'Mot ↔ définition' : 'Word ↔ definition', icon: '📖', available: true, page: 'definitionGame' },
+    { id: 'pairsDefinition', tone: 'info', name: language === 'fr' ? 'Mot ↔ définition' : 'Word ↔ definition', icon: '📖', available: true, page: 'definitionGame' },
     // Phase 7, lot A : quiz définition → mot (moteur D, docs/quiz.md) ; nom validé par Isaac le 2026-11-17 (C7)
-    { id: 'quizDefinition', name: language === 'fr' ? 'Quiz des définitions' : 'Definition quiz', icon: '❓', available: true, page: 'quizGame' },
+    { id: 'quizDefinition', tone: 'creative', name: language === 'fr' ? 'Quiz des définitions' : 'Definition quiz', icon: '❓', available: true, page: 'quizGame' },
     // Phase 7, lot C : l'intrus (moteur D, docs/intrus.md) ; nom à valider (I9).
     // Carte visible à tous les niveaux ; la page dit s'il n'y a pas encore d'item validé
-    { id: 'intrus', name: language === 'fr' ? 'L\'intrus' : 'Odd one out', icon: '🧐', available: true, page: 'intrusGame' },
+    { id: 'intrus', tone: 'brand', name: language === 'fr' ? 'L\'intrus' : 'Odd one out', icon: '🧐', available: true, page: 'intrusGame' },
     // Lot B de la phase 4 : deux cartes séparées (langue / maths), CHOIX PROVISOIRE (docs/paires.md)
-    { id: 'memory', name: language === 'fr' ? 'Mémoire FR ↔ EN' : 'Memory FR ↔ EN', icon: '🃏', available: true, page: 'memoryGame' },
-    { id: 'tablesMemory', name: language === 'fr' ? 'Mémoire des tables' : 'Times tables memory', icon: '✖️', available: true, page: 'tablesMemoryGame' },
+    { id: 'memory', tone: 'info', name: language === 'fr' ? 'Mémoire FR ↔ EN' : 'Memory FR ↔ EN', icon: '🃏', available: true, page: 'memoryGame' },
+    { id: 'tablesMemory', tone: 'success', name: language === 'fr' ? 'Mémoire des tables' : 'Times tables memory', icon: '✖️', available: true, page: 'tablesMemoryGame' },
     // Phase 5, lot B : carte visible à tous les niveaux ; la page dit si la classe
     // du profil joue (CP-CE2, Class 2-4), attend le lot C (CM, Class 5-6) ou n'a
     // pas ce jeu (SIL, Class 1, P2 a). Nom anglais : CHOIX PROVISOIRE
-    { id: 'crossNumber', name: language === 'fr' ? 'Nombres croisés' : 'Number crossword', icon: '🔢', available: true, page: 'crossNumberGame' },
+    { id: 'crossNumber', tone: 'warning', name: language === 'fr' ? 'Nombres croisés' : 'Number crossword', icon: '🔢', available: true, page: 'crossNumberGame' },
     // Phase 7, lot B : calcul mental (M6, docs/calcul-mental.md), toutes les
     // classes ; nom à valider (M10)
-    { id: 'mentalMath', name: language === 'fr' ? 'Calcul mental' : 'Mental maths', icon: '🧮', available: true, page: 'mentalMathGame' },
+    { id: 'mentalMath', tone: 'warning', name: language === 'fr' ? 'Calcul mental' : 'Mental maths', icon: '🧮', available: true, page: 'mentalMathGame' },
     // Phase 6, lot B : Grilles du maître (L16), élèves seuls (P9 a, D11) ; carte
     // visible à tous les niveaux, la page dit s'il n'y a pas encore de grille
     // pour le niveau du profil (SIL-CP). Nom anglais : CHOIX PROVISOIRE
-    { id: 'masterGrid', name: language === 'fr' ? 'Grilles du maître' : 'Teacher\'s grids', icon: '📝', available: true, page: 'masterGridGame' },
+    { id: 'masterGrid', tone: 'creative', name: language === 'fr' ? 'Grilles du maître' : 'Teacher\'s grids', icon: '📝', available: true, page: 'masterGridGame' },
   ]
 
   return (
-    <div className="student-dashboard">
+    <div className={`student-dashboard ${levelClass(user?.level)}`.trim()}>
       {/* Header */}
       <div className="student-dashboard__header">
+        <DibieLogo size="sm" className="student-dashboard__brand" />
         <div className="student-dashboard__user">
           <h1>{language === 'fr' ? 'Bonjour' : 'Hello'}, {user?.name || 'Élève'} 👋</h1>
           <p className="student-dashboard__level">
@@ -131,7 +133,7 @@ export default function StudentDashboard() {
           {games.map(game => (
             <button
               key={game.id}
-              className={`game-card ${!game.available ? 'game-card--disabled' : ''}`}
+              className={`game-card dibie-tone-${game.tone} ${!game.available ? 'game-card--disabled' : ''}`}
               onClick={() => {
                 if (!game.available) return
                 if (game.page) setCurrentPage(game.page)
@@ -140,7 +142,7 @@ export default function StudentDashboard() {
               disabled={!game.available}
               title={!game.available ? (language === 'fr' ? 'Bientôt disponible' : 'Coming soon') : ''}
             >
-              <div className="game-card__icon">{game.icon}</div>
+              <div className="game-card__icon" aria-hidden="true">{game.icon}</div>
               <div className="game-card__name">{game.name}</div>
               {!game.available && (
                 <div className="game-card__soon">

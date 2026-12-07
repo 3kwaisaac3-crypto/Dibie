@@ -1,0 +1,169 @@
+/* =========================================================================
+   Dibiè Design System — jetons de design (design tokens)
+   Source unique des couleurs, polices, espacements, rayons, ombres et durées.
+   Documentation : docs/DIBIE_DESIGN_SYSTEM.md
+   Écran de référence : /design-system (src/pages/DesignSystemShowcase.jsx)
+   Règle : aucune couleur écrite en dur dans un nouveau CSS, toujours un jeton.
+   ========================================================================= */
+
+/* --- Polices embarquées (hors ligne) : sous-ensembles latin et latin étendu --- */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../assets/fonts/nunito-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../assets/fonts/nunito-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* --- Couleurs institutionnelles (charte) --- */
+  --dibie-red: #E73622;          /* Rouge Dibiè : logo, accents, grandes surfaces sans texte courant */
+  --dibie-red-deep: #B9271B;     /* Rouge profond : boutons à texte blanc, liens, texte rouge (6,2:1 sur blanc) */
+  --dibie-red-darker: #8E1D14;   /* Survol et fond sombre de marque (blanc : 9,0:1) */
+  --dibie-red-light: #FDE8E4;    /* Rouge clair : fonds d'accent, sélection */
+  --dibie-red-muted: #F8CFC8;    /* Rouge pâle : case active, curseur (plus marqué que le rouge clair) */
+  --dibie-white: #FFFFFF;
+  --dibie-bg: #F5F6F8;           /* Fond général */
+  --dibie-gray-light: #D9DDE3;   /* Bordures, séparateurs (jamais pour du texte) */
+  --dibie-gray-mid: #5C636A;     /* Texte secondaire (6,1:1 sur blanc) */
+  --dibie-gray-dark: #343A40;    /* Texte principal (11,5:1 sur blanc) */
+
+  /* --- Couleurs fonctionnelles : « fill » pour les surfaces et icônes,
+         « text » pour le texte ou le fond d'un texte blanc (contraste AA) --- */
+  --dibie-success: #20A464;
+  --dibie-success-text: #16804D;
+  --dibie-success-hover: #11653D;
+  --dibie-success-light: #E3F5EC;
+  --dibie-info: #3478C8;
+  --dibie-info-text: #2A64A8;
+  --dibie-info-light: #E6EFFA;
+  --dibie-warning: #F5A623;      /* Toujours avec du texte sombre (--dibie-gray-dark), jamais blanc */
+  --dibie-warning-text: #8A5A00;
+  --dibie-warning-light: #FEF4E2;
+  --dibie-creative: #8655C7;
+  --dibie-creative-text: #6B3FAA;
+  --dibie-creative-light: #F1EAFA;
+  --dibie-error: var(--dibie-red-deep);
+  --dibie-error-light: var(--dibie-red-light);
+
+  /* --- Rôles sémantiques (à utiliser de préférence aux couleurs brutes) --- */
+  --dibie-text: var(--dibie-gray-dark);
+  --dibie-text-muted: var(--dibie-gray-mid);
+  --dibie-text-on-brand: var(--dibie-white);
+  --dibie-surface: var(--dibie-white);
+  --dibie-surface-muted: var(--dibie-bg);
+  --dibie-border: var(--dibie-gray-light);
+  --dibie-primary: var(--dibie-red-deep);
+  --dibie-primary-hover: var(--dibie-red-darker);
+  --dibie-primary-soft: var(--dibie-red-light);
+  --dibie-accent: var(--dibie-red);
+  --dibie-focus-ring: #1F5FBF;   /* Bleu de focus : visible sur blanc, rouge et gris */
+
+  /* Fond de marque des écrans : rouge profond, le texte blanc y reste lisible
+     (6,2:1 à 9,0:1). Remplace l'ancien dégradé violet #667eea → #764ba2. */
+  --dibie-backdrop: linear-gradient(160deg, var(--dibie-red-deep) 0%, var(--dibie-red-darker) 100%);
+  --dibie-backdrop-solid: var(--dibie-red-deep);
+  /* Surfaces translucides posées sur le fond de marque */
+  --dibie-on-brand-soft: rgba(255, 255, 255, 0.14);
+  --dibie-on-brand-strong: rgba(255, 255, 255, 0.24);
+  --dibie-on-brand-border: rgba(255, 255, 255, 0.45);
+
+  /* --- Niveaux scolaires : une couleur, un numéro et un symbole par niveau
+         (l'information ne passe jamais par la couleur seule) --- */
+  --dibie-level-1: var(--dibie-warning);        /* SIL-CP */
+  --dibie-level-1-text: var(--dibie-warning-text);
+  --dibie-level-1-light: var(--dibie-warning-light);
+  --dibie-level-2: var(--dibie-success);        /* CE1-CE2 */
+  --dibie-level-2-text: var(--dibie-success-text);
+  --dibie-level-2-light: var(--dibie-success-light);
+  --dibie-level-3: var(--dibie-info);           /* CM1-CM2 */
+  --dibie-level-3-text: var(--dibie-info-text);
+  --dibie-level-3-light: var(--dibie-info-light);
+
+  /* --- Typographie --- */
+  --dibie-font-title: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --dibie-font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --dibie-font-mono: ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+  /* Échelle : texte courant jamais sous 1rem pour les élèves */
+  --dibie-text-xs: 0.8125rem;    /* 13 px : mentions, jamais pour une consigne */
+  --dibie-text-sm: 0.9375rem;    /* 15 px : informations secondaires */
+  --dibie-text-md: 1rem;         /* 16 px : texte courant */
+  --dibie-text-lg: 1.125rem;     /* 18 px : texte de bouton, consignes */
+  --dibie-text-xl: 1.375rem;     /* 22 px : sous-titres */
+  --dibie-text-2xl: 1.75rem;     /* 28 px : titres secondaires */
+  --dibie-text-3xl: clamp(1.875rem, 1.4rem + 2vw, 2.5rem); /* titres principaux */
+  --dibie-weight-regular: 400;
+  --dibie-weight-medium: 600;
+  --dibie-weight-bold: 800;
+  --dibie-leading-tight: 1.2;
+  --dibie-leading-normal: 1.5;
+
+  /* --- Espacements (base 4 px) --- */
+  --dibie-space-1: 4px;
+  --dibie-space-2: 8px;
+  --dibie-space-3: 12px;
+  --dibie-space-4: 16px;
+  --dibie-space-5: 24px;
+  --dibie-space-6: 32px;
+  --dibie-space-7: 48px;
+  --dibie-space-8: 64px;
+
+  /* --- Mise en page --- */
+  --dibie-content-max: 1100px;
+  --dibie-card-max: 460px;
+  --dibie-touch-min: 44px;       /* WCAG 2.2 : cible tactile minimale */
+  --dibie-touch-large: 56px;     /* SIL-CP : cibles agrandies */
+
+  /* --- Formes : arrondis inspirés de l'ovale du logo --- */
+  --dibie-radius-sm: 8px;
+  --dibie-radius-md: 14px;
+  --dibie-radius-lg: 20px;
+  --dibie-radius-pill: 999px;
+  --dibie-radius-oval: 50%;
+
+  /* --- Ombres discrètes --- */
+  --dibie-shadow-sm: 0 1px 2px rgba(52, 58, 64, 0.08), 0 1px 3px rgba(52, 58, 64, 0.06);
+  --dibie-shadow-md: 0 4px 12px rgba(52, 58, 64, 0.10);
+  --dibie-shadow-lg: 0 12px 32px rgba(52, 58, 64, 0.16);
+
+  /* --- Interactions --- */
+  --dibie-duration-fast: 120ms;
+  --dibie-duration: 200ms;
+  --dibie-duration-slow: 360ms;
+  --dibie-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dibie-z-header: 50;
+  --dibie-z-modal: 1100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dibie-duration-fast: 0ms;
+    --dibie-duration: 0ms;
+    --dibie-duration-slow: 0ms;
+  }
+}

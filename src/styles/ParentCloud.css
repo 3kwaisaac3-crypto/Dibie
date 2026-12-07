@@ -16,12 +16,12 @@
 .parent-cloud__form { display: flex; flex-direction: column; gap: 6px; max-width: 320px; }
 .parent-cloud__form label { font-weight: bold; font-size: 0.9rem; }
 .parent-cloud__form input { min-height: 44px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; }
-.parent-cloud__btn { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 6px; background: #E65100; color: #fff; font-size: 1rem; cursor: pointer; }
+.parent-cloud__btn { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 6px; background: var(--dibie-warning-text); color: #fff; font-size: 1rem; cursor: pointer; }
 .parent-cloud__btn--secondary { background: #eee; color: #222; }
-.parent-cloud__btn--danger { background: #c62828; }
+.parent-cloud__btn--danger { background: var(--dibie-red-deep); }
 .parent-cloud__btn:disabled { opacity: 0.6; cursor: default; }
 
 /* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
-.parent-cloud__btn:hover { background: #E65100; }
+.parent-cloud__btn:hover { background: var(--dibie-warning-text); }
 .parent-cloud__btn--secondary:hover { background: #eee; }
-.parent-cloud__btn--danger:hover { background: #c62828; }
+.parent-cloud__btn--danger:hover { background: var(--dibie-red-deep); }

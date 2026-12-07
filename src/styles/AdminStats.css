@@ -1,11 +1,11 @@
 /* Statistiques de l'espace Admin (écoles, classes, élèves actifs) */
-.admin-stats { min-width: 0; margin: 0 0 18px; padding: 14px; border: 2px solid #7B1FA2; border-radius: 8px; background: #fbf5fd; color: #333; }
-.admin-stats h3 { margin: 0 0 6px; color: #6A1B9A; }
+.admin-stats { min-width: 0; margin: 0 0 18px; padding: 14px; border: 2px solid var(--dibie-creative-text); border-radius: 8px; background: var(--dibie-creative-light); color: #333; }
+.admin-stats h3 { margin: 0 0 6px; color: var(--dibie-creative-text); }
 .admin-stats h4 { margin: 14px 0 6px; font-size: 1rem; }
 .admin-stats__hint { margin: 6px 0; color: #555; font-size: 0.9rem; line-height: 1.4; }
 .admin-stats__message { margin: 8px 0; padding: 10px 12px; border: 1px solid #e6b84a; border-radius: 6px; background: #fff8df; color: #5f4a00; }
 .admin-stats__row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.admin-stats__btn { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px; background: #7B1FA2; color: #fff; font-size: 1rem; cursor: pointer; }
+.admin-stats__btn { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px; background: var(--dibie-creative-text); color: #fff; font-size: 1rem; cursor: pointer; }
 .admin-stats__btn--secondary { background: #eee; color: #222; }
 .admin-stats__btn:disabled { opacity: 0.6; cursor: default; }
 .admin-stats__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
@@ -17,7 +17,7 @@
 .admin-stats__sub { color: #666; font-size: 0.8rem; }
 
 /* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
-.admin-stats__btn:hover { background: #7B1FA2; }
+.admin-stats__btn:hover { background: var(--dibie-creative-text); }
 .admin-stats__btn--secondary:hover { background: #eee; }
 
 /* Téléphone : chaque ligne devient un bloc, rien ne dépasse */
@@ -47,7 +47,7 @@
 .admin-stats__badge.admin-stats__etat--suspended { background: #e0e0e0; }
 .admin-stats__note { display: block; margin-top: 2px; overflow-wrap: anywhere; }
 .admin-stats__btn--small { min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 0.9rem; }
-.admin-stats__form { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin-top: 14px; padding: 12px; border: 2px solid #7B1FA2; border-radius: 8px; background: #fff; }
+.admin-stats__form { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin-top: 14px; padding: 12px; border: 2px solid var(--dibie-creative-text); border-radius: 8px; background: #fff; }
 .admin-stats__form h4 { margin: 0 0 4px; }
 .admin-stats__form label { font-weight: bold; font-size: 0.9rem; }
 .admin-stats__form select, .admin-stats__form input, .admin-stats__form textarea { min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; font-family: inherit; }
