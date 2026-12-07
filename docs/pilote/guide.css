@@ -1,0 +1,23 @@
+/* Guides du pilote (enseignant, parent) : lisibles à l'écran et à l'impression A4 */
+@page { size: A4; margin: 12mm 14mm; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 190mm; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; color: #222; }
+header { border-bottom: 3px solid #1976d2; margin-bottom: 8px; padding-bottom: 6px; }
+h1 { margin: 0; color: #1565c0; font-size: 20pt; }
+.adresse { margin: 4px 0 0; font-size: 11.5pt; }
+h2 { margin: 0 0 6px; color: #1565c0; font-size: 13pt; }
+h2 span { display: inline-block; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: #1976d2; color: #fff; text-align: center; line-height: 22px; font-size: 11pt; }
+p { margin: 0 0 6px; }
+ul { margin: 4px 0 0; padding-left: 18px; }
+li { margin-bottom: 3px; }
+.etape { display: flex; gap: 14px; align-items: flex-start; margin: 8px 0; padding: 8px 0; border-bottom: 1px solid #ddd; break-inside: avoid; }
+.etape .texte { flex: 1 1 58%; }
+.etape figure { flex: 0 0 38%; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.etape img { width: 100%; max-height: 62mm; object-fit: contain; border: 1px solid #bbb; border-radius: 6px; background: #f5faff; }
+.etape img.haute { max-height: 92mm; }
+.astuce { padding: 6px 8px; border-left: 4px solid #2e7d32; background: #edf7ee; }
+.attention { padding: 6px 8px; border-left: 4px solid #e65100; background: #fff3e0; }
+.encadre { margin: 8px 0; padding: 8px 12px; border: 2px solid #1976d2; border-radius: 8px; background: #f5faff; break-inside: avoid; }
+footer { margin-top: 10px; padding-top: 6px; border-top: 3px solid #1976d2; }
+.petit { font-size: 9.5pt; color: #555; }
+@media (max-width: 600px) { .etape { flex-direction: column; } .etape figure { flex-basis: auto; width: 100%; } }
