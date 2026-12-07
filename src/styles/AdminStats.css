@@ -29,3 +29,25 @@
   .admin-stats__table td[data-label]::before { content: attr(data-label) ' : '; color: #555; }
   .admin-stats__name { font-weight: bold; }
 }
+
+/* Abonnements */
+.admin-stats__cards--licences { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
+.admin-stats__etat { border-left: 5px solid #999; }
+.admin-stats__etat--none { border-left-color: #9e9e9e; }
+.admin-stats__etat--pilot { border-left-color: #1976d2; }
+.admin-stats__etat--active { border-left-color: #2e7d32; }
+.admin-stats__etat--expiring { border-left-color: #e65100; }
+.admin-stats__etat--expired { border-left-color: #c62828; }
+.admin-stats__etat--suspended { border-left-color: #424242; }
+.admin-stats__badge { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #eee; border-left: 5px solid #999; font-size: 0.85rem; font-weight: bold; }
+.admin-stats__badge.admin-stats__etat--pilot { background: #e3f2fd; }
+.admin-stats__badge.admin-stats__etat--active { background: #e8f5e9; }
+.admin-stats__badge.admin-stats__etat--expiring { background: #fff3e0; }
+.admin-stats__badge.admin-stats__etat--expired { background: #ffebee; }
+.admin-stats__badge.admin-stats__etat--suspended { background: #e0e0e0; }
+.admin-stats__note { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.admin-stats__btn--small { min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 0.9rem; }
+.admin-stats__form { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin-top: 14px; padding: 12px; border: 2px solid #7B1FA2; border-radius: 8px; background: #fff; }
+.admin-stats__form h4 { margin: 0 0 4px; }
+.admin-stats__form label { font-weight: bold; font-size: 0.9rem; }
+.admin-stats__form select, .admin-stats__form input, .admin-stats__form textarea { min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 1rem; font-family: inherit; }

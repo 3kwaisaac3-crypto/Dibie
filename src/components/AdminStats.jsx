@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { useAppStore } from '../stores/appStore'
 import { describeCloudError } from '../sync/teacherService'
-import { loadAdminStats, schoolsToCsv } from '../sync/adminService'
+import { loadAdminStats, listLicenses, saveLicense, schoolsToCsv } from '../sync/adminService'
+import { LICENSE_STATUSES, licenseId, licenseState } from '../sync/license'
 import '../styles/AdminStats.css'
 
 const TYPES = {
@@ -9,6 +10,17 @@ const TYPES = {
   anglophone: ['Anglophone', 'English-speaking'],
   bilingue: ['Bilingue', 'Bilingual']
 }
+
+const ETATS = {
+  none: ['Non défini', 'Not set'],
+  pilot: ['Pilote (gratuit)', 'Pilot (free)'],
+  active: ['Actif', 'Active'],
+  expiring: ['Expire bientôt', 'Expiring soon'],
+  expired: ['Expiré', 'Expired'],
+  suspended: ['Suspendu', 'Suspended']
+}
+
+const STATUTS = { pilote: ['Pilote (gratuit)', 'Pilot (free)'], actif: ['Actif (payant)', 'Active (paid)'], suspendu: ['Suspendu', 'Suspended'] }
 
 function telechargerCsv(nom, contenu) {
   const url = URL.createObjectURL(new Blob([contenu], { type: 'text/csv;charset=utf-8' }))
@@ -21,9 +33,11 @@ function telechargerCsv(nom, contenu) {
   URL.revokeObjectURL(url)
 }
 
-// Statistiques de l'espace Admin : écoles, classes, élèves actifs (7 jours) et
-// parties, par région, type d'école et école. Calculées sur demande : chaque
-// calcul relit tous les élèves (quota gratuit). États : idle, loading, ok, error.
+// Statistiques et abonnements de l'espace Admin : écoles, classes, élèves actifs
+// (7 jours), parties, et l'état de la licence de chaque école. Calculés sur
+// demande : chaque calcul relit tous les élèves (quota gratuit). Suivi seulement :
+// une école expirée ou suspendue continue de fonctionner.
+// États : idle, loading, ok, error.
 export default function AdminStats({ ctx }) {
   const { language } = useAppStore()
   const t = (fr, en) => (language === 'fr' ? fr : en)
@@ -31,13 +45,19 @@ export default function AdminStats({ ctx }) {
 
   const [status, setStatus] = useState('idle')
   const [stats, setStats] = useState(null)
+  const [licences, setLicences] = useState({})
   const [message, setMessage] = useState(null)
+  // Formulaire d'abonnement ouvert : { key, name, town, status, startDate, endDate, note }
+  const [edition, setEdition] = useState(null)
+  const [enregistrement, setEnregistrement] = useState(false)
 
   const calculer = async () => {
     setStatus('loading')
     setMessage(null)
     try {
-      setStats(await loadAdminStats(ctx))
+      const [s, l] = await Promise.all([loadAdminStats(ctx), listLicenses(ctx)])
+      setStats(s)
+      setLicences(l)
       setStatus('ok')
     } catch (e) {
       setStatus('error')
@@ -45,8 +65,33 @@ export default function AdminStats({ ctx }) {
     }
   }
 
+  const ouvrir = (ecole) => {
+    const l = licences[licenseId(ecole.key)]
+    setMessage(null)
+    setEdition({
+      key: ecole.key, name: ecole.name, town: ecole.town,
+      status: l?.status ?? 'pilote', startDate: l?.startDate ?? '', endDate: l?.endDate ?? '', note: l?.note ?? ''
+    })
+  }
+
+  const enregistrer = async (e) => {
+    e.preventDefault()
+    setEnregistrement(true)
+    setMessage(null)
+    try {
+      await saveLicense(ctx, edition, edition)
+      setLicences(await listLicenses(ctx))
+      setEdition(null)
+    } catch (err) {
+      setMessage(describeCloudError(err))
+    } finally {
+      setEnregistrement(false)
+    }
+  }
+
   const inconnu = t('Non renseignée', 'Not specified')
   const nomType = (type) => (type ? t(...(TYPES[type] ?? [type, type])) : inconnu)
+  const etatDe = (ecole) => licenseState(licences[licenseId(ecole.key)] ?? null)
 
   const tableau = (titre, lignes, premiereColonne, nom) => (
     <section className="admin-stats__bloc">
@@ -82,9 +127,11 @@ export default function AdminStats({ ctx }) {
     </section>
   )
 
+  const comptes = stats ? Object.fromEntries(Object.keys(ETATS).map(k => [k, stats.bySchool.filter(e => etatDe(e).state === k).length])) : {}
+
   return (
     <section className="admin-stats" aria-labelledby="admin-stats-title">
-      <h3 id="admin-stats-title">{t('Statistiques', 'Statistics')}</h3>
+      <h3 id="admin-stats-title">{t('Statistiques et abonnements', 'Statistics and subscriptions')}</h3>
       <p className="admin-stats__hint">
         {t('Écoles, classes et élèves actifs (au moins une partie dans les 7 derniers jours). Chaque calcul relit tous les élèves : environ une lecture par élève, sur 50 000 par jour gratuits.',
           'Schools, classes and active pupils (at least one game in the last 7 days). Each calculation reads all pupils: about one read per pupil, out of 50,000 free reads a day.')}
@@ -96,7 +143,7 @@ export default function AdminStats({ ctx }) {
           {status === 'loading' ? t('Calcul…', 'Calculating…') : status === 'idle' ? t('Calculer les statistiques', 'Calculate statistics') : t('Actualiser', 'Refresh')}
         </button>
         {status === 'ok' && stats.bySchool.length > 0 && (
-          <button className="admin-stats__btn admin-stats__btn--secondary" onClick={() => telechargerCsv(`dibie-ecoles-${new Date().toISOString().slice(0, 10)}.csv`, schoolsToCsv(stats))}>
+          <button className="admin-stats__btn admin-stats__btn--secondary" onClick={() => telechargerCsv(`dibie-ecoles-${new Date().toISOString().slice(0, 10)}.csv`, schoolsToCsv(stats, licences))}>
             {t('Exporter le tableau par école (CSV)', 'Export the table by school (CSV)')}
           </button>
         )}
@@ -118,6 +165,14 @@ export default function AdminStats({ ctx }) {
             </p>
           )}
 
+          <h4>{t('Abonnements', 'Subscriptions')}</h4>
+          <dl className="admin-stats__cards admin-stats__cards--licences">
+            {Object.keys(ETATS).map(k => (
+              <div key={k} className={`admin-stats__etat admin-stats__etat--${k}`}><dt>{t(...ETATS[k])}</dt><dd>{comptes[k]}</dd></div>
+            ))}
+          </dl>
+          <p className="admin-stats__hint">{t('Suivi seulement : une école expirée ou suspendue continue de fonctionner. Choisissez « Abonnement » sur une école pour noter son statut, ses dates et une remarque (montant, contact…).', 'Tracking only: an expired or suspended school keeps working. Choose “Subscription” on a school to record its status, its dates and a note (amount, contact…).')}</p>
+
           {tableau(t('Par région', 'By region'), stats.byRegion, t('Région', 'Region'), n => n ?? inconnu)}
           {tableau(t('Par type d’école', 'By school type'), stats.byType, t('Type', 'Type'), nomType)}
 
@@ -136,23 +191,57 @@ export default function AdminStats({ ctx }) {
                       <th>{t('Élèves', 'Pupils')}</th>
                       <th>{t('Actifs', 'Active')}</th>
                       <th>{t('Parties', 'Games')}</th>
+                      <th>{t('Abonnement', 'Subscription')}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {stats.bySchool.map(e => (
-                      <tr key={e.key}>
-                        <td className="admin-stats__name">{e.name} · {e.town}<br /><span className="admin-stats__sub">{nomType(e.type)}</span></td>
-                        <td data-label={t('Région', 'Region')}>{e.region}</td>
-                        <td data-label={t('Classes', 'Classes')}>{e.classes}</td>
-                        <td data-label={t('Élèves', 'Pupils')}>{e.students}</td>
-                        <td data-label={t('Actifs', 'Active')}>{e.activeStudents}</td>
-                        <td data-label={t('Parties', 'Games')}>{e.games}</td>
-                      </tr>
-                    ))}
+                    {stats.bySchool.map(e => {
+                      const { state, daysLeft } = etatDe(e)
+                      const l = licences[licenseId(e.key)]
+                      return (
+                        <tr key={e.key}>
+                          <td className="admin-stats__name">{e.name} · {e.town}<br /><span className="admin-stats__sub">{nomType(e.type)}</span></td>
+                          <td data-label={t('Région', 'Region')}>{e.region}</td>
+                          <td data-label={t('Classes', 'Classes')}>{e.classes}</td>
+                          <td data-label={t('Élèves', 'Pupils')}>{e.students}</td>
+                          <td data-label={t('Actifs', 'Active')}>{e.activeStudents}</td>
+                          <td data-label={t('Parties', 'Games')}>{e.games}</td>
+                          <td data-label={t('Abonnement', 'Subscription')}>
+                            <span className={`admin-stats__badge admin-stats__etat--${state}`}>{t(...ETATS[state])}</span>
+                            {l?.endDate && <span className="admin-stats__sub"> {t('fin', 'ends')} {l.endDate}{state === 'expiring' ? ` (${daysLeft} ${t('j', 'd')})` : ''}</span>}
+                            {l?.note && <span className="admin-stats__sub admin-stats__note"> {l.note}</span>}
+                            <br />
+                            <button className="admin-stats__btn admin-stats__btn--small admin-stats__btn--secondary" onClick={() => ouvrir(e)}>
+                              {t('Abonnement', 'Subscription')}
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               )}
           </section>
+
+          {edition && (
+            <form className="admin-stats__form" onSubmit={enregistrer} aria-label={t(`Abonnement de ${edition.name}`, `Subscription of ${edition.name}`)}>
+              <h4>{t('Abonnement', 'Subscription')} : {edition.name} · {edition.town}</h4>
+              <label htmlFor="admin-stats-statut">{t('Statut', 'Status')}</label>
+              <select id="admin-stats-statut" value={edition.status} onChange={e => setEdition({ ...edition, status: e.target.value })}>
+                {LICENSE_STATUSES.map(s => <option key={s} value={s}>{t(...STATUTS[s])}</option>)}
+              </select>
+              <label htmlFor="admin-stats-debut">{t('Début', 'Start')}</label>
+              <input id="admin-stats-debut" type="date" value={edition.startDate} onChange={e => setEdition({ ...edition, startDate: e.target.value })} />
+              <label htmlFor="admin-stats-fin">{t('Fin', 'End')}</label>
+              <input id="admin-stats-fin" type="date" value={edition.endDate} onChange={e => setEdition({ ...edition, endDate: e.target.value })} />
+              <label htmlFor="admin-stats-note">{t('Remarque (200 signes au plus)', 'Note (200 characters at most)')}</label>
+              <textarea id="admin-stats-note" rows={3} maxLength={200} value={edition.note} onChange={e => setEdition({ ...edition, note: e.target.value })} />
+              <div className="admin-stats__row">
+                <button type="submit" className="admin-stats__btn" disabled={enregistrement}>{enregistrement ? t('Enregistrement…', 'Saving…') : t('Enregistrer', 'Save')}</button>
+                <button type="button" className="admin-stats__btn admin-stats__btn--secondary" onClick={() => setEdition(null)} disabled={enregistrement}>{t('Annuler', 'Cancel')}</button>
+              </div>
+            </form>
+          )}
         </>
       )}
     </section>
