@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
   padding: 20px;
 }
 
@@ -68,8 +68,8 @@
 }
 
 .wordsearch-select__btn.active {
-  border-color: #667eea;
-  background-color: #667eea;
+  border-color: var(--dibie-primary);
+  background-color: var(--dibie-primary);
   color: white;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .wordsearch-select__start {
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
 }
 
@@ -120,7 +120,7 @@
 .wordsearch-finished__score {
   font-size: 3rem;
   font-weight: bold;
-  color: #667eea;
+  color: var(--dibie-primary);
   margin: 16px 0;
 }
 
@@ -128,7 +128,7 @@
 
 .wordsearch-game {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
   padding: 16px;
   padding-bottom: 72px; /* place pour le sélecteur de langue global */
 }
@@ -190,7 +190,7 @@
 }
 
 .wordsearch-grid__cell:focus-visible {
-  outline: 3px solid #764ba2;
+  outline: 3px solid var(--dibie-primary-hover);
   outline-offset: -2px;
 }
 
@@ -240,7 +240,7 @@
 .wordsearch-game__feedback {
   min-height: 1.5em;
   font-weight: bold;
-  color: #764ba2;
+  color: var(--dibie-primary-hover);
   margin-bottom: 8px;
 }
 
@@ -260,7 +260,7 @@
   min-height: 44px;
   border: none;
   border-radius: 6px;
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
   font-weight: bold;
   cursor: pointer;

@@ -1,0 +1,485 @@
+/* Écran de référence du design system (src/pages/DesignSystemShowcase.jsx) */
+
+.ds {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--dibie-bg);
+  color: var(--dibie-text);
+}
+
+.ds-top {
+  position: sticky;
+  top: 0;
+  z-index: var(--dibie-z-header);
+  background: var(--dibie-backdrop);
+  color: var(--dibie-white);
+  box-shadow: var(--dibie-shadow-md);
+}
+
+.ds-top__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dibie-space-3) var(--dibie-space-4);
+  max-width: var(--dibie-content-max);
+  margin: 0 auto;
+  padding: var(--dibie-space-3) var(--dibie-space-4);
+}
+
+.ds-top__text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ds-top__text h1 {
+  font-size: var(--dibie-text-xl);
+}
+
+.ds-top__text p {
+  font-size: var(--dibie-text-sm);
+  opacity: 0.92;
+}
+
+.ds-top__nav {
+  max-width: var(--dibie-content-max);
+  margin: 0 auto;
+  padding: 0 var(--dibie-space-4) var(--dibie-space-3);
+}
+
+.ds-main {
+  max-width: var(--dibie-content-max);
+  margin: 0 auto;
+  padding: var(--dibie-space-5) var(--dibie-space-4) var(--dibie-space-8);
+}
+
+.ds-section {
+  padding: var(--dibie-space-6) 0;
+  border-bottom: 1px solid var(--dibie-border);
+  scroll-margin-top: 150px;
+}
+
+.ds-section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--dibie-space-3);
+  margin-bottom: var(--dibie-space-5);
+  font-size: var(--dibie-text-2xl);
+}
+
+.ds-section__letter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 36px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--dibie-red);
+  color: var(--dibie-white);
+  font-size: var(--dibie-text-lg);
+}
+
+.ds-subtitle {
+  margin: var(--dibie-space-6) 0 var(--dibie-space-3);
+  font-size: var(--dibie-text-xl);
+}
+
+.ds-lead {
+  max-width: 70ch;
+  margin-bottom: var(--dibie-space-4);
+  color: var(--dibie-text-muted);
+}
+
+.ds-note {
+  margin-top: var(--dibie-space-3);
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+}
+
+.ds-card-title {
+  margin-bottom: var(--dibie-space-3);
+  font-size: var(--dibie-text-lg);
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-2);
+  margin-bottom: var(--dibie-space-3);
+}
+
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-2);
+}
+
+.ds-gap {
+  height: var(--dibie-space-4);
+}
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--dibie-space-4);
+}
+
+.ds-grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+
+.ds-grid ul,
+.ds-levels__adapt ul {
+  padding-left: var(--dibie-space-5);
+}
+
+/* A. Marque */
+.ds-brand {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--dibie-space-4);
+}
+
+.ds-brand__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dibie-space-4);
+  text-align: center;
+}
+
+.ds-brand__hero .dibie-logo img {
+  height: auto;
+  width: min(100%, 360px);
+}
+
+.ds-brand__tagline {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-lg);
+  font-weight: var(--dibie-weight-bold);
+  color: var(--dibie-red-deep);
+}
+
+.ds-brand__variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+.ds-brand__variant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dibie-space-4);
+  font-size: var(--dibie-text-sm);
+  color: var(--dibie-text-muted);
+}
+
+.ds-brand__variant--dark {
+  background: var(--dibie-backdrop);
+  border-color: transparent;
+  color: var(--dibie-white);
+}
+
+.ds-brand__icons {
+  display: flex;
+  align-items: center;
+  gap: var(--dibie-space-3);
+}
+
+.ds-brand__icons img {
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+}
+
+.ds-brand__icons .ds-brand__maskable {
+  border-radius: 50%;
+}
+
+.ds-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--dibie-space-3);
+  margin-bottom: var(--dibie-space-4);
+  list-style: none;
+}
+
+.ds-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--dibie-space-2);
+  background: var(--dibie-surface);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  font-size: var(--dibie-text-sm);
+}
+
+.ds-swatch__color {
+  display: flex;
+  align-items: flex-end;
+  height: 72px;
+  margin-bottom: var(--dibie-space-1);
+  padding: var(--dibie-space-2);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-sm);
+}
+
+.ds-swatch__sample {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-lg);
+  font-weight: var(--dibie-weight-bold);
+  color: var(--dibie-gray-dark);
+}
+
+.ds-swatch__sample--light {
+  color: var(--dibie-white);
+}
+
+.ds-swatch__name {
+  font-weight: var(--dibie-weight-bold);
+}
+
+.ds-swatch__hex,
+.ds-swatch__token {
+  overflow-wrap: anywhere;
+  font-family: var(--dibie-font-mono);
+  font-size: var(--dibie-text-xs);
+  color: var(--dibie-text-muted);
+}
+
+.ds-swatch__use {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-xs);
+}
+
+/* B. Typographie */
+.ds-typo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-4);
+}
+
+.ds-typo__row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--dibie-space-4);
+  padding-bottom: var(--dibie-space-3);
+  border-bottom: 1px dashed var(--dibie-border);
+}
+
+.ds-typo__meta {
+  color: var(--dibie-text-muted);
+  font-family: var(--dibie-font-mono);
+  font-size: var(--dibie-text-xs);
+}
+
+.ds-typo__h1 { font-family: var(--dibie-font-title); font-size: var(--dibie-text-3xl); font-weight: var(--dibie-weight-bold); line-height: var(--dibie-leading-tight); }
+.ds-typo__h2 { font-family: var(--dibie-font-title); font-size: var(--dibie-text-2xl); font-weight: var(--dibie-weight-bold); line-height: var(--dibie-leading-tight); }
+.ds-typo__h3 { font-family: var(--dibie-font-title); font-size: var(--dibie-text-xl); font-weight: 700; color: var(--dibie-red-deep); }
+.ds-typo__body { max-width: 60ch; font-size: var(--dibie-text-md); }
+.ds-typo__muted { color: var(--dibie-text-muted); font-size: var(--dibie-text-sm); }
+
+/* C. Composants */
+.ds-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: var(--dibie-space-3);
+}
+
+/* D. Niveaux */
+.ds-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--dibie-space-3);
+}
+
+.ds-levels__adapt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--dibie-space-3);
+  margin-top: var(--dibie-space-4);
+}
+
+/* E. Jeu */
+.ds-game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.ds-game__board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-4);
+}
+
+.ds-game__instruction {
+  padding: var(--dibie-space-2) var(--dibie-space-3);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-info-light);
+  color: var(--dibie-info-text);
+  font-weight: var(--dibie-weight-medium);
+}
+
+.ds-game__question {
+  font-size: var(--dibie-text-2xl);
+  text-align: center;
+}
+
+.ds-game__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--dibie-space-3);
+}
+
+.ds-game__option {
+  display: flex;
+  align-items: center;
+  gap: var(--dibie-space-3);
+  min-height: var(--dibie-touch-large);
+  padding: var(--dibie-space-3) var(--dibie-space-4);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-lg);
+  font-weight: var(--dibie-weight-medium);
+  text-align: left;
+}
+
+.ds-game__option:hover:not(:disabled) {
+  border-color: var(--dibie-red);
+  background: var(--dibie-red-light);
+}
+
+.ds-game__option-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dibie-bg);
+  font-weight: var(--dibie-weight-bold);
+}
+
+.ds-game__option.is-correct {
+  border-color: var(--dibie-success);
+  background: var(--dibie-success-light);
+}
+
+.ds-game__option.is-correct .ds-game__option-mark {
+  background: var(--dibie-success-text);
+  color: var(--dibie-white);
+}
+
+.ds-game__option.is-wrong {
+  border-color: var(--dibie-red-deep);
+  background: var(--dibie-red-light);
+}
+
+.ds-game__option.is-wrong .ds-game__option-mark {
+  background: var(--dibie-red-deep);
+  color: var(--dibie-white);
+}
+
+.ds-game__option.is-dim,
+.ds-game__option:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ds-game__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--dibie-space-3);
+}
+
+.ds-game__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dibie-space-3);
+  text-align: center;
+}
+
+.ds-game__trophy {
+  font-size: 3.5rem;
+  animation: dibie-cheer var(--dibie-duration-slow) var(--dibie-ease);
+}
+
+.ds-game__cheer {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-lg);
+  font-weight: var(--dibie-weight-bold);
+  color: var(--dibie-success-text);
+}
+
+.ds-game__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dibie-space-2);
+}
+
+/* F. Navigation */
+.ds-phone {
+  display: flex;
+  flex-direction: column;
+  max-width: 340px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 8px solid var(--dibie-gray-dark);
+  border-radius: 28px;
+  background: var(--dibie-bg);
+}
+
+.ds-phone__screen {
+  min-height: 140px;
+  padding: var(--dibie-space-3);
+}
+
+.ds-phone .dibie-nav--bar .dibie-nav__item {
+  min-width: 0;
+}
+
+/* G. Responsive */
+.ds-breakpoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-2);
+}
+
+.ds-breakpoints .dibie-badge {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  /* Téléphone : l'en-tête défile avec la page, il ne garde pas un tiers de l'écran */
+  .ds-top {
+    position: static;
+  }
+
+  .ds-section {
+    scroll-margin-top: 8px;
+  }
+
+  .ds-brand {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-typo__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dibie-space-1);
+  }
+
+  .ds-section__title {
+    font-size: var(--dibie-text-xl);
+  }
+}

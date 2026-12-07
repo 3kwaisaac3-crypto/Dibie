@@ -18,9 +18,9 @@
   margin: 0 auto 8px;
   max-width: 12ch;
   padding: 4px 8px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 8px;
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   color: #333;
   font-size: clamp(1.3rem, 7vw, 1.8rem);
   font-weight: bold;
@@ -39,9 +39,9 @@
 .mm-hint {
   margin: 0 0 8px;
   padding: 8px 10px;
-  border-left: 4px solid #764ba2;
+  border-left: 4px solid var(--dibie-primary-hover);
   border-radius: 4px;
-  background: #f7f3fb;
+  background: var(--dibie-surface-muted);
   color: #333;
   text-align: left;
   overflow-wrap: anywhere;

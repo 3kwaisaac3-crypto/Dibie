@@ -48,7 +48,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div style={{ padding: '20px', minHeight: '100vh', background: 'linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)', color: 'white' }}>
+    <div style={{ padding: '20px', minHeight: '100vh', background: 'var(--dibie-backdrop)', color: 'white' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>{language === 'fr' ? 'Administration' : 'Administration'}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>

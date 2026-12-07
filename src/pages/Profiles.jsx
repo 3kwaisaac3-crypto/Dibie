@@ -3,6 +3,7 @@ import { useAppStore } from '../stores/appStore'
 import { classesOf, createProfile, getProfiles, PROFILE_LEVELS, PROFILE_NAME_MAX } from '../db/index'
 import { libelleNiveau } from '../data/niveaux'
 import { isCloudConfigured } from '../sync/firebaseConfig'
+import { DibieLogo } from '../components/dibie'
 import '../styles/Profiles.css'
 import '../styles/RestoreProfile.css'
 
@@ -61,7 +62,7 @@ export default function Profiles() {
     <div className="profiles">
       <div className="profiles__container">
         <div className="profiles__logo">
-          <h1>DIBIÈ</h1>
+          <h1><DibieLogo size="lg" /></h1>
           <p>{t('Jeux Éducatifs Bilingues', 'Bilingual Educational Games')}</p>
         </div>
 

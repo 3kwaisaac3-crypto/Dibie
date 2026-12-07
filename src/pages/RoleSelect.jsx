@@ -16,21 +16,21 @@ export default function RoleSelect() {
       title: language === 'fr' ? 'Enseignant' : 'Teacher',
       icon: '👨‍🏫',
       description: language === 'fr' ? 'Suivre les élèves' : 'Monitor students',
-      color: '#2196F3'
+      color: 'var(--dibie-info)'
     },
     {
       id: 'parent',
       title: language === 'fr' ? 'Parent' : 'Parent',
       icon: '👨‍👩‍👧',
       description: language === 'fr' ? 'Voir progrès' : 'View progress',
-      color: '#FF9800'
+      color: 'var(--dibie-warning)'
     },
     {
       id: 'admin',
       title: language === 'fr' ? 'Administrateur' : 'Administrator',
       icon: '⚙️',
       description: language === 'fr' ? 'Gérer l\'app' : 'Manage app',
-      color: '#9C27B0'
+      color: 'var(--dibie-creative)'
     }
   ]
 

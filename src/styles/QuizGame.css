@@ -15,9 +15,9 @@
 .quiz-question {
   margin: 0 0 16px;
   padding: 12px;
-  border-left: 4px solid #764ba2;
+  border-left: 4px solid var(--dibie-primary-hover);
   border-radius: 4px;
-  background: #f7f3fb;
+  background: var(--dibie-surface-muted);
   color: #333;
   font-size: clamp(1rem, 4.2vw, 1.15rem);
   line-height: 1.4;
@@ -37,9 +37,9 @@
   width: 100%;
   min-height: 48px;
   padding: 8px 10px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   border-radius: 8px;
-  background: #f3f4ff;
+  background: var(--dibie-red-light);
   color: #333;
   font-size: clamp(0.9rem, 4vw, 1.05rem);
   font-weight: bold;
@@ -50,7 +50,7 @@
   hyphens: auto;
 }
 
-.quiz-option:hover:not(:disabled) { background: #e3e6ff; }
+.quiz-option:hover:not(:disabled) { background: var(--dibie-red-light); }
 .quiz-option:disabled { cursor: default; }
 
 .quiz-option--correct,

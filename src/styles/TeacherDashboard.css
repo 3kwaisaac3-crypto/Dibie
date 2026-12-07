@@ -1,6 +1,6 @@
 .teacher-dashboard {
   min-height: 100vh;
-  background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+  background: var(--dibie-backdrop);
   color: white;
   padding: 20px;
 }

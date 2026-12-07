@@ -1,170 +1,231 @@
+/* Tableau de bord élève. Norme graphique : /design-system
+   Bandeau de marque rouge en haut, puis cartes blanches sur fond clair. */
 .student-dashboard {
   height: 100vh;
   overflow-y: auto;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 20px;
+  background: var(--dibie-bg);
+  color: var(--dibie-text);
+  padding: var(--dibie-space-5);
+}
+
+.student-dashboard > * {
+  max-width: var(--dibie-content-max);
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .student-dashboard__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 20px;
-  border-radius: 8px;
+  gap: var(--dibie-space-4);
+  margin-bottom: var(--dibie-space-5);
+  padding: var(--dibie-space-4) var(--dibie-space-5);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-backdrop);
+  color: var(--dibie-text-on-brand);
+  box-shadow: var(--dibie-shadow-md);
+}
+
+.student-dashboard__brand {
+  align-self: center;
+}
+
+.student-dashboard__brand img {
+  height: 44px;
+  width: auto;
 }
 
 /* Un pseudonyme long d'un seul mot se coupe : il ne doit jamais pousser les
    boutons « Profil » et ❌ hors de l'écran */
 .student-dashboard__user {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.student-dashboard__user h1 {
+  font-size: var(--dibie-text-2xl);
+}
+
+.student-dashboard__level {
+  font-size: var(--dibie-text-sm);
+  font-weight: var(--dibie-weight-medium);
+  opacity: 0.95;
 }
 
 .student-dashboard__actions {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
+  gap: var(--dibie-space-2);
 }
 
 .student-dashboard__back {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: white;
-  padding: 8px 14px;
-  border-radius: 6px;
+  min-height: var(--dibie-touch-min);
+  padding: 8px 16px;
+  border: 2px solid var(--dibie-on-brand-border);
+  border-radius: var(--dibie-radius-pill);
+  background: var(--dibie-on-brand-soft);
+  color: var(--dibie-white);
+  font-family: var(--dibie-font-title);
+  font-weight: var(--dibie-weight-bold);
   cursor: pointer;
-  font-weight: bold;
-  transition: background 0.3s;
 }
 
 .student-dashboard__back:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--dibie-on-brand-strong);
 }
 
 .student-dashboard__logout {
-  background: none;
+  display: grid;
+  place-items: center;
+  width: var(--dibie-touch-min);
+  height: var(--dibie-touch-min);
   border: none;
-  font-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--dibie-white);
+  font-size: 1.1rem;
   cursor: pointer;
-  opacity: 0.8;
-  transition: opacity 0.3s;
 }
 
 .student-dashboard__logout:hover {
-  opacity: 1;
+  background: var(--dibie-red-light);
 }
 
 .student-dashboard__stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
-  margin-bottom: 30px;
+  gap: var(--dibie-space-3);
+  margin-bottom: var(--dibie-space-5);
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.15);
-  padding: 20px;
-  border-radius: 8px;
+  padding: var(--dibie-space-4);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  box-shadow: var(--dibie-shadow-sm);
   text-align: center;
-  backdrop-filter: blur(10px);
 }
 
 .stat-card__value {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #ffd700;
+  color: var(--dibie-red-deep);
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-3xl);
+  font-weight: var(--dibie-weight-bold);
+  line-height: var(--dibie-leading-tight);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card__label {
-  font-size: 0.9rem;
-  opacity: 0.9;
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+  font-weight: var(--dibie-weight-medium);
 }
 
 .student-dashboard__badges {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 30px;
+  margin-bottom: var(--dibie-space-5);
+  padding: var(--dibie-space-5);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  box-shadow: var(--dibie-shadow-sm);
 }
 
 .student-dashboard__badges h2 {
-  margin-bottom: 15px;
+  margin-bottom: var(--dibie-space-3);
+  font-size: var(--dibie-text-xl);
 }
 
 .badges-grid {
   display: flex;
-  gap: 10px;
+  gap: var(--dibie-space-2);
   flex-wrap: wrap;
 }
 
 .badge {
-  font-size: 2rem;
-  padding: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 56px;
+  border: 2px solid var(--dibie-creative);
+  border-radius: var(--dibie-radius-oval);
+  background: var(--dibie-creative-light);
+  font-size: 1.8rem;
 }
 
 .student-dashboard__games {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 20px;
-  border-radius: 8px;
+  padding: var(--dibie-space-5);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  box-shadow: var(--dibie-shadow-sm);
 }
 
 .student-dashboard__games h2 {
-  margin-bottom: 20px;
+  margin-bottom: var(--dibie-space-4);
+  font-size: var(--dibie-text-xl);
 }
 
 .student-dashboard__matieres {
-  margin-bottom: 30px;
+  margin-bottom: var(--dibie-space-5);
 }
 
 .matieres-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--dibie-space-2);
 }
 
 .matiere-btn {
   flex: 1 1 140px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  font-weight: bold;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-3);
+  border: 2px solid var(--dibie-primary);
+  border-radius: var(--dibie-radius-pill);
+  background: var(--dibie-surface);
+  color: var(--dibie-primary);
+  font-family: var(--dibie-font-title);
+  font-weight: var(--dibie-weight-bold);
   cursor: pointer;
 }
 
 .matiere-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--dibie-primary-soft);
 }
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--dibie-space-3);
 }
 
+/* Carte de jeu : même dessin que DibieGameCard (src/components/dibie) */
 .game-card {
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  padding: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dibie-space-2);
+  min-width: 0;
+  min-height: 132px;
+  padding: var(--dibie-space-4) var(--dibie-space-2);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  color: white;
-  position: relative;
+  transition: border-color var(--dibie-duration), box-shadow var(--dibie-duration), transform var(--dibie-duration-fast);
 }
 
 .game-card:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-5px);
+  border-color: var(--tone, var(--dibie-red));
+  box-shadow: var(--dibie-shadow-md);
+  transform: translateY(-3px);
 }
 
 .game-card--disabled {
@@ -173,21 +234,50 @@
 }
 
 .game-card__icon {
-  font-size: 3rem;
-  margin-bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 50px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--tone-light, var(--dibie-red-light));
+  font-size: 1.7rem;
+  line-height: 1;
 }
 
 .game-card__name {
-  font-weight: bold;
+  max-width: 100%;
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .game-card__soon {
-  font-size: 0.75rem;
-  background: rgba(0, 0, 0, 0.25);
-  padding: 2px 8px;
-  border-radius: 10px;
-  margin-top: 6px;
   display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--dibie-radius-pill);
+  background: var(--dibie-gray-dark);
+  color: var(--dibie-white);
+  font-size: var(--dibie-text-xs);
+}
+
+/* Niveau 1 (SIL-CP) : cartes et boutons plus grands */
+.student-dashboard.dibie-level--1 .game-card {
+  min-height: 150px;
+}
+
+.student-dashboard.dibie-level--1 .game-card__name {
+  font-size: var(--dibie-text-lg);
+}
+
+.student-dashboard.dibie-level--1 .matiere-btn {
+  min-height: var(--dibie-touch-large);
+  font-size: var(--dibie-text-lg);
+}
+
+/* Niveau 3 (CM1-CM2) : grille plus dense, plus de jeux visibles à la fois */
+.student-dashboard.dibie-level--3 .games-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 }
 
 /* Le sélecteur de langue est au-dessus du tableau de bord (voir App.css) :
@@ -197,19 +287,52 @@
     height: auto;
     min-height: 100vh;
     overflow-y: visible;
+    padding: var(--dibie-space-3);
+  }
+
+  .student-dashboard__header {
+    flex-wrap: wrap;
+    padding: var(--dibie-space-3) var(--dibie-space-4);
+  }
+
+  .student-dashboard__user h1 {
+    font-size: var(--dibie-text-xl);
   }
 }
 
 @media (max-width: 480px) {
   .student-dashboard {
-    padding: 10px;
+    padding: var(--dibie-space-2);
+  }
+
+  /* Logo seul sur sa ligne, pseudonyme et boutons dessous */
+  .student-dashboard__brand {
+    flex-basis: 100%;
+  }
+
+  .student-dashboard__brand img {
+    height: 36px;
+  }
+
+  .student-dashboard__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--dibie-space-2);
+  }
+
+  .stat-card {
+    padding: var(--dibie-space-3) var(--dibie-space-1);
   }
 
   .stat-card__value {
-    font-size: 1.5rem;
+    font-size: var(--dibie-text-2xl);
+  }
+
+  .student-dashboard__games,
+  .student-dashboard__badges {
+    padding: var(--dibie-space-4);
   }
 
   .games-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

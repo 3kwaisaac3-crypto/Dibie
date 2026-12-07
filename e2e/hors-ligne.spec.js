@@ -118,7 +118,7 @@ test('Manifeste et icônes déclarés, disponibles hors ligne', async ({ page, c
     return { nom: manifeste.short_name, debut: manifeste.start_url, affichage: manifeste.display, icones }
   }, adresse)
   await context.setOffline(false)
-  expect(resultat).toMatchObject({ nom: 'DIBIÈ', debut: '/', affichage: 'standalone' })
+  expect(resultat).toMatchObject({ nom: 'Dibiè', debut: '/', affichage: 'standalone' })
   expect(resultat.icones.every(i => i.ok)).toBe(true)
   expect(resultat.icones.map(i => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
 })

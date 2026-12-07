@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
   padding: 20px;
 }
 
@@ -54,8 +54,8 @@
 }
 
 .crossword-select__btn.active {
-  border-color: #667eea;
-  background-color: #667eea;
+  border-color: var(--dibie-primary);
+  background-color: var(--dibie-primary);
   color: white;
 }
 
@@ -75,12 +75,12 @@
 }
 
 .crossword-select__subject:hover {
-  border-color: #667eea;
+  border-color: var(--dibie-primary);
 }
 
 .crossword-select__subject.active {
-  border-color: #667eea;
-  background-color: #667eea;
+  border-color: var(--dibie-primary);
+  background-color: var(--dibie-primary);
   color: white;
 }
 
@@ -94,7 +94,7 @@
 }
 
 .crossword-select__subject.active:disabled {
-  border-color: #667eea;
+  border-color: var(--dibie-primary);
 }
 
 .crossword-select__soon {
@@ -107,7 +107,7 @@
 .crossword-select__start {
   width: 100%;
   padding: 15px;
-  background-color: #4CAF50;
+  background-color: var(--dibie-success-text);
   color: white;
   border: none;
   border-radius: 6px;
@@ -133,7 +133,7 @@
 }
 
 .crossword-select__start:hover:not(:disabled) {
-  background-color: #45a049;
+  background-color: var(--dibie-success-hover);
   transform: translateY(-2px);
 }
 
@@ -171,7 +171,7 @@
 /* Game State */
 .crossword-game {
   padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
   min-height: 100vh;
   color: white;
 }
@@ -207,7 +207,7 @@
 }
 
 .crossword-game__finish {
-  background-color: #4CAF50;
+  background-color: var(--dibie-success-text);
   color: white;
   padding: 10px 30px;
   border: none;
@@ -226,7 +226,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
 }
 
 .crossword-finished__container {
@@ -244,7 +244,7 @@
 }
 
 .crossword-finished__button {
-  background-color: #667eea;
+  background-color: var(--dibie-primary);
   color: white;
   padding: 15px 30px;
   border: none;
@@ -257,7 +257,7 @@
 }
 
 .crossword-finished__button:hover {
-  background-color: #764ba2;
+  background-color: var(--dibie-primary-hover);
   transform: translateY(-2px);
 }
 
@@ -320,7 +320,7 @@
 .crossword-game__new {
   margin-left: 10px;
   padding: 10px 16px;
-  background-color: #667eea;
+  background-color: var(--dibie-primary);
   color: white;
   border: none;
   border-radius: 6px;
@@ -329,7 +329,7 @@
 }
 
 .crossword-game__new:hover {
-  background-color: #5568d3;
+  background-color: var(--dibie-primary-hover);
 }
 
 /* Confirmation avant d'abandonner une grille commencée (décision du 2026-10-09) */
@@ -367,17 +367,17 @@
 .crossword-confirm__ok {
   padding: 10px 16px;
   border-radius: 6px;
-  border: 2px solid #667eea;
+  border: 2px solid var(--dibie-primary);
   font-weight: bold;
   cursor: pointer;
 }
 
 .crossword-confirm__cancel {
   background: white;
-  color: #667eea;
+  color: var(--dibie-primary);
 }
 
 .crossword-confirm__ok {
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
 }

@@ -186,14 +186,22 @@ test('Bouton Commencer visible sans défiler sur petit écran', async ({ page },
 })
 
 // Anomalie A-04 (audit 2026-10-29), corrigée : pas d'icône, /favicon.ico en 404.
+// Nouvelle identité (2026-12-07) : plusieurs icônes déclarées (PNG 32 et 48 px,
+// SVG) ; chacune doit exister et avoir le type annoncé.
 test('Icône du site déclarée et disponible', async ({ page, request }) => {
   await page.goto('/')
-  const adresse = await page.locator('link[rel="icon"]').getAttribute('href')
-  const reponse = await request.get(adresse)
-  expect(reponse.status()).toBe(200)
-  // Le serveur de développement répond 200 même pour un fichier absent
-  expect(reponse.headers()['content-type']).toContain('image/svg+xml')
-  expect(await reponse.text()).toContain('<svg')
+  const icones = await page.locator('link[rel="icon"]').evaluateAll(liens =>
+    liens.map(l => ({ adresse: l.getAttribute('href'), type: l.getAttribute('type') })))
+  expect(icones.length).toBeGreaterThan(0)
+  expect(icones.map(i => i.type)).toContain('image/svg+xml')
+  for (const { adresse, type } of icones) {
+    const reponse = await request.get(adresse)
+    expect(reponse.status(), adresse).toBe(200)
+    // Le serveur de développement répond 200 même pour un fichier absent,
+    // mais en HTML : le type prouve que le fichier existe
+    expect(reponse.headers()['content-type'], adresse).toContain(type)
+    if (type === 'image/svg+xml') expect(await reponse.text()).toContain('<svg')
+  }
 })
 
 async function grilleVisibleEnLargeur(page) {

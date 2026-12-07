@@ -70,7 +70,7 @@
   padding: 10px 16px;
   border: none;
   border-radius: 6px;
-  background: #2196F3;
+  background: var(--dibie-info-text);
   color: white;
   font-size: 1rem;
   cursor: pointer;
@@ -83,7 +83,7 @@
 
 .teacher-cloud__btn--secondary {
   background: white;
-  color: #1565c0;
+  color: var(--dibie-info-text);
   border: 1px solid #2196F3;
 }
 
@@ -146,6 +146,6 @@
 }
 
 /* Boutons touchés : ils gardent leur couleur (index.css les éclaircirait) */
-.teacher-cloud__btn:hover { background: #2196F3; }
+.teacher-cloud__btn:hover { background: var(--dibie-info-text); }
 .teacher-cloud__btn--secondary:hover { background: white; }
 .teacher-cloud__btn--google:hover { background: white; }

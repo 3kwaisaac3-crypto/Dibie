@@ -3,14 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DIBIÈ - Jeux Éducatifs Bilingues Cameroun</title>
+  <title>Dibiè - Jeux Éducatifs Bilingues Cameroun</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/favicon-48.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <meta name="theme-color" content="#667eea" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <meta name="theme-color" content="#B9271B" />
+  <!-- Écran de démarrage : affiché jusqu'au premier rendu de React, qui le remplace -->
+  <style>
+    .dibie-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: linear-gradient(160deg, #B9271B 0%, #8E1D14 100%); }
+    .dibie-boot img { width: min(60vw, 240px); height: auto; animation: dibie-boot-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .dibie-boot p { margin: 0; color: #fff; font: 700 1rem system-ui, sans-serif; opacity: 0.9; }
+    @keyframes dibie-boot-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .dibie-boot img { animation: none; } }
+  </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="dibie-boot" role="status">
+      <img src="/assets/brand/dibie-logo-header.webp" alt="Dibiè" width="360" height="187" />
+      <p>Chargement… · Loading…</p>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

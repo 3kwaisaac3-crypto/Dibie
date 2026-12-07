@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
 }
 
 .privacy__container {
@@ -21,7 +21,7 @@
 
 .privacy h1 {
   margin: 0 0 12px;
-  color: #4a4fb5;
+  color: var(--dibie-primary);
   font-size: 1.5rem;
 }
 
@@ -54,10 +54,10 @@
   min-height: 44px;
   margin-top: 20px;
   padding: 10px;
-  border: 1px solid #667eea;
+  border: 1px solid var(--dibie-primary);
   border-radius: 6px;
   background: white;
-  color: #4a4fb5;
+  color: var(--dibie-primary);
   font-size: 1rem;
   cursor: pointer;
 }

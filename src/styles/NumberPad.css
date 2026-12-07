@@ -16,17 +16,17 @@
   padding: 0;
   border: none;
   border-radius: 8px;
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
   font-size: 1.5rem;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 3px 0 #4a5bd0;
+  box-shadow: 0 3px 0 var(--dibie-red-darker);
 }
 
 .number-pad__key:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #4a5bd0;
+  box-shadow: 0 1px 0 var(--dibie-red-darker);
 }
 
 .number-pad__key--delete {
@@ -47,15 +47,15 @@
 }
 
 .number-pad__key:focus-visible {
-  outline: 3px solid #764ba2;
+  outline: 3px solid var(--dibie-primary-hover);
   outline-offset: 2px;
 }
 
 /* Le survol global (index.css, button:hover) blanchit les boutons : les
    touches gardent leur couleur */
-.number-pad__key:hover { background: #5a6fe0; }
+.number-pad__key:hover { background: var(--dibie-primary-hover); }
 .number-pad__key--delete:hover { background: #e2e2e2; }
 .number-pad__key--validate:hover { background: #43a047; }
-.number-pad__key:disabled:hover { background: #667eea; }
+.number-pad__key:disabled:hover { background: var(--dibie-primary); }
 .number-pad__key--delete:disabled:hover { background: #eee; }
 .number-pad__key--validate:disabled:hover { background: #4caf50; }

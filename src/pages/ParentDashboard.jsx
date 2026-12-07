@@ -13,7 +13,7 @@ export default function ParentDashboard() {
   }
 
   return (
-    <div style={{ padding: '20px', minHeight: '100vh', background: 'linear-gradient(135deg, #FF9800 0%, #F57C00 100%)', color: 'white' }}>
+    <div style={{ padding: '20px', minHeight: '100vh', background: 'var(--dibie-backdrop)', color: 'white' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1>{language === 'fr' ? 'Suivi Parent' : 'Parent Monitoring'}</h1>
         <div style={{ display: 'flex', gap: '10px' }}>

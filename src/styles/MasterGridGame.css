@@ -48,7 +48,7 @@
 
 .master-grid-list__item:hover,
 .master-grid-list__item:focus-visible {
-  border-color: #667eea;
+  border-color: var(--dibie-primary);
 }
 
 .master-grid-list__title {

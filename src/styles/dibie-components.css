@@ -1,0 +1,672 @@
+/* =========================================================================
+   Dibiè Design System — styles des composants (src/components/dibie/)
+   Toutes les valeurs viennent de src/styles/tokens.css.
+   ========================================================================= */
+
+/* --- Tons : trois variables locales réutilisées par chaque composant ---
+   --tone (surface, icône), --tone-text (texte, fond d'un texte blanc), --tone-light (fond doux) */
+.dibie-tone-brand    { --tone: var(--dibie-red);      --tone-text: var(--dibie-red-deep);      --tone-light: var(--dibie-red-light); }
+.dibie-tone-success  { --tone: var(--dibie-success);  --tone-text: var(--dibie-success-text);  --tone-light: var(--dibie-success-light); }
+.dibie-tone-info     { --tone: var(--dibie-info);     --tone-text: var(--dibie-info-text);     --tone-light: var(--dibie-info-light); }
+.dibie-tone-warning  { --tone: var(--dibie-warning);  --tone-text: var(--dibie-warning-text);  --tone-light: var(--dibie-warning-light); }
+.dibie-tone-creative { --tone: var(--dibie-creative); --tone-text: var(--dibie-creative-text); --tone-light: var(--dibie-creative-light); }
+.dibie-tone-error    { --tone: var(--dibie-red-deep); --tone-text: var(--dibie-red-deep);      --tone-light: var(--dibie-red-light); }
+.dibie-tone-neutral  { --tone: var(--dibie-gray-mid); --tone-text: var(--dibie-gray-dark);     --tone-light: var(--dibie-bg); }
+.dibie-tone-level-1  { --tone: var(--dibie-level-1);  --tone-text: var(--dibie-level-1-text);  --tone-light: var(--dibie-level-1-light); }
+.dibie-tone-level-2  { --tone: var(--dibie-level-2);  --tone-text: var(--dibie-level-2-text);  --tone-light: var(--dibie-level-2-light); }
+.dibie-tone-level-3  { --tone: var(--dibie-level-3);  --tone-text: var(--dibie-level-3-text);  --tone-light: var(--dibie-level-3-light); }
+
+/* --- Logo --- */
+.dibie-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.dibie-logo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* --- Bouton --- */
+.dibie-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dibie-space-2);
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-5);
+  border: 2px solid transparent;
+  border-radius: var(--dibie-radius-pill);
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+  line-height: var(--dibie-leading-tight);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dibie-duration), border-color var(--dibie-duration), color var(--dibie-duration), transform var(--dibie-duration-fast), box-shadow var(--dibie-duration);
+}
+
+.dibie-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.dibie-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.dibie-btn--lg {
+  min-height: var(--dibie-touch-large);
+  padding: var(--dibie-space-3) var(--dibie-space-6);
+  font-size: var(--dibie-text-lg);
+}
+
+.dibie-btn--full {
+  width: 100%;
+}
+
+.dibie-btn__icon {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.dibie-btn--primary {
+  background: var(--dibie-primary);
+  color: var(--dibie-white);
+  box-shadow: var(--dibie-shadow-sm);
+}
+
+.dibie-btn--primary:hover:not(:disabled) {
+  background: var(--dibie-primary-hover);
+  box-shadow: var(--dibie-shadow-md);
+}
+
+.dibie-btn--secondary {
+  background: var(--dibie-white);
+  border-color: var(--dibie-primary);
+  color: var(--dibie-primary);
+}
+
+.dibie-btn--secondary:hover:not(:disabled) {
+  background: var(--dibie-primary-soft);
+}
+
+.dibie-btn--ghost {
+  background: transparent;
+  color: var(--dibie-primary);
+}
+
+.dibie-btn--ghost:hover:not(:disabled) {
+  background: var(--dibie-primary-soft);
+}
+
+.dibie-btn--onBrand {
+  background: var(--dibie-on-brand-soft);
+  border-color: var(--dibie-on-brand-border);
+  color: var(--dibie-white);
+}
+
+.dibie-btn--onBrand:hover:not(:disabled) {
+  background: var(--dibie-on-brand-strong);
+}
+
+.dibie-btn--success {
+  background: var(--dibie-success-text);
+  color: var(--dibie-white);
+}
+
+.dibie-btn--success:hover:not(:disabled) {
+  background: var(--dibie-success-hover);
+}
+
+.dibie-btn--danger {
+  background: var(--dibie-white);
+  border-color: var(--dibie-red-deep);
+  color: var(--dibie-red-deep);
+}
+
+.dibie-btn--danger:hover:not(:disabled) {
+  background: var(--dibie-red-deep);
+  color: var(--dibie-white);
+}
+
+/* --- Carte --- */
+.dibie-card {
+  position: relative;
+  min-width: 0;
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  border: 1px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  box-shadow: var(--dibie-shadow-sm);
+}
+
+.dibie-card--pad-sm { padding: var(--dibie-space-3); }
+.dibie-card--pad-md { padding: var(--dibie-space-5); }
+.dibie-card--pad-lg { padding: var(--dibie-space-6); }
+
+.dibie-card--tone {
+  border-top: 6px solid var(--tone);
+}
+
+@media (max-width: 480px) {
+  .dibie-card--pad-md { padding: var(--dibie-space-4); }
+  .dibie-card--pad-lg { padding: var(--dibie-space-5); }
+}
+
+/* --- En-tête --- */
+.dibie-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dibie-space-3) var(--dibie-space-4);
+  padding: var(--dibie-space-3) var(--dibie-space-5);
+  border-radius: var(--dibie-radius-lg);
+}
+
+.dibie-header--brand {
+  background: var(--dibie-backdrop);
+  color: var(--dibie-text-on-brand);
+}
+
+.dibie-header--light {
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  border: 1px solid var(--dibie-border);
+  box-shadow: var(--dibie-shadow-sm);
+}
+
+.dibie-header__text {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dibie-header__title {
+  font-size: var(--dibie-text-xl);
+  font-weight: var(--dibie-weight-bold);
+}
+
+.dibie-header__subtitle {
+  font-size: var(--dibie-text-sm);
+  opacity: 0.92;
+}
+
+.dibie-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-2);
+  margin-left: auto;
+}
+
+/* --- Navigation --- */
+.dibie-nav__list {
+  display: flex;
+  gap: var(--dibie-space-2);
+  list-style: none;
+}
+
+.dibie-nav--tabs .dibie-nav__list {
+  overflow-x: auto;
+  padding: var(--dibie-space-1);
+  background: var(--dibie-surface-muted);
+  border-radius: var(--dibie-radius-pill);
+  scrollbar-width: thin;
+}
+
+.dibie-nav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dibie-space-2);
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-4);
+  border: 2px solid transparent;
+  border-radius: var(--dibie-radius-pill);
+  background: transparent;
+  color: var(--dibie-text);
+  font-weight: var(--dibie-weight-medium);
+  white-space: nowrap;
+}
+
+.dibie-nav__item:hover {
+  background: var(--dibie-white);
+}
+
+.dibie-nav__item.is-active {
+  background: var(--dibie-white);
+  border-color: var(--dibie-primary);
+  color: var(--dibie-primary);
+  box-shadow: var(--dibie-shadow-sm);
+}
+
+.dibie-nav--bar {
+  background: var(--dibie-surface);
+  border-top: 1px solid var(--dibie-border);
+  box-shadow: 0 -2px 12px rgba(52, 58, 64, 0.08);
+}
+
+.dibie-nav--bar .dibie-nav__list {
+  justify-content: space-around;
+  gap: 0;
+}
+
+.dibie-nav--bar .dibie-nav__list > li {
+  flex: 1;
+}
+
+.dibie-nav--bar .dibie-nav__item {
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--dibie-touch-large);
+  padding: var(--dibie-space-1);
+  border-radius: var(--dibie-radius-md);
+  font-size: var(--dibie-text-xs);
+}
+
+.dibie-nav--bar .dibie-nav__icon {
+  font-size: 1.4rem;
+}
+
+.dibie-nav--bar .dibie-nav__item.is-active {
+  border-color: transparent;
+  background: var(--dibie-primary-soft);
+  box-shadow: none;
+  font-weight: var(--dibie-weight-bold);
+}
+
+/* --- Carte de niveau --- */
+.dibie-level-card {
+  display: flex;
+  align-items: center;
+  gap: var(--dibie-space-4);
+  width: 100%;
+  min-height: 88px;
+  padding: var(--dibie-space-4);
+  border: 2px solid var(--dibie-border);
+  border-left: 8px solid var(--tone);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  text-align: left;
+}
+
+button.dibie-level-card:hover {
+  border-color: var(--tone);
+  box-shadow: var(--dibie-shadow-md);
+}
+
+.dibie-level-card.is-selected {
+  border-color: var(--tone);
+  background: var(--tone-light);
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+
+.dibie-level-card__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 52px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--tone-light);
+  border: 3px solid var(--tone);
+}
+
+.dibie-level-card__symbol {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.dibie-level-card__number {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tone-text);
+  color: var(--dibie-white);
+  font-family: var(--dibie-font-title);
+  font-weight: var(--dibie-weight-bold);
+  font-size: var(--dibie-text-sm);
+}
+
+.dibie-level-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dibie-level-card__title {
+  color: var(--tone-text);
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-sm);
+  font-weight: var(--dibie-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dibie-level-card__label {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-xl);
+  font-weight: var(--dibie-weight-bold);
+}
+
+.dibie-level-card__hint {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+}
+
+/* --- Carte de jeu --- */
+.dibie-game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dibie-space-2);
+  min-width: 0;
+  min-height: 132px;
+  padding: var(--dibie-space-4) var(--dibie-space-3);
+  border: 2px solid transparent;
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  box-shadow: var(--dibie-shadow-sm);
+  text-align: center;
+}
+
+.dibie-game-card:hover:not(:disabled) {
+  border-color: var(--tone);
+  box-shadow: var(--dibie-shadow-md);
+  transform: translateY(-2px);
+}
+
+.dibie-game-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dibie-game-card__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--tone-light);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.dibie-game-card__name {
+  max-width: 100%;
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.dibie-game-card__desc {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+}
+
+.dibie-game-card__badge {
+  position: absolute;
+  top: var(--dibie-space-2);
+  right: var(--dibie-space-2);
+  padding: 2px var(--dibie-space-2);
+  border-radius: var(--dibie-radius-pill);
+  background: var(--tone-text);
+  color: var(--dibie-white);
+  font-size: var(--dibie-text-xs);
+  font-weight: var(--dibie-weight-bold);
+}
+
+/* --- Progression --- */
+.dibie-progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dibie-space-2);
+  margin-bottom: var(--dibie-space-1);
+  font-size: var(--dibie-text-sm);
+}
+
+.dibie-progress__label {
+  font-weight: var(--dibie-weight-medium);
+}
+
+.dibie-progress__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--dibie-weight-bold);
+  color: var(--tone-text);
+}
+
+.dibie-progress__track {
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--dibie-radius-pill);
+  background: var(--dibie-gray-light);
+}
+
+.dibie-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width var(--dibie-duration-slow) var(--dibie-ease);
+}
+
+/* --- Pastille --- */
+.dibie-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dibie-space-1);
+  padding: 4px var(--dibie-space-3);
+  border: 1px solid var(--tone);
+  border-radius: var(--dibie-radius-pill);
+  background: var(--tone-light);
+  color: var(--tone-text);
+  font-size: var(--dibie-text-sm);
+  font-weight: var(--dibie-weight-bold);
+  white-space: nowrap;
+}
+
+/* --- Modale --- */
+.dibie-modal {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  box-shadow: var(--dibie-shadow-lg);
+}
+
+.dibie-modal::backdrop {
+  background: rgba(52, 58, 64, 0.55);
+}
+
+.dibie-modal[open] {
+  animation: dibie-pop var(--dibie-duration) var(--dibie-ease);
+}
+
+.dibie-modal__panel {
+  padding: var(--dibie-space-5);
+}
+
+.dibie-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dibie-space-3);
+  margin-bottom: var(--dibie-space-3);
+}
+
+.dibie-modal__title {
+  font-size: var(--dibie-text-xl);
+}
+
+.dibie-modal__close {
+  flex-shrink: 0;
+  width: var(--dibie-touch-min);
+  height: var(--dibie-touch-min);
+  border: none;
+  border-radius: 50%;
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text);
+  font-size: 1.1rem;
+}
+
+.dibie-modal__close:hover {
+  background: var(--dibie-gray-light);
+}
+
+.dibie-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--dibie-space-2);
+  margin-top: var(--dibie-space-5);
+}
+
+/* --- Message de retour --- */
+.dibie-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dibie-space-3);
+  padding: var(--dibie-space-3) var(--dibie-space-4);
+  border: 1px solid var(--tone);
+  border-left-width: 6px;
+  border-radius: var(--dibie-radius-md);
+  background: var(--tone-light);
+  color: var(--dibie-text);
+}
+
+.dibie-feedback__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tone-text);
+  color: var(--dibie-white);
+  font-weight: var(--dibie-weight-bold);
+  line-height: 1;
+}
+
+.dibie-feedback__title {
+  display: block;
+  color: var(--tone-text);
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-md);
+}
+
+.dibie-feedback__message {
+  font-size: var(--dibie-text-sm);
+}
+
+/* --- Chargement --- */
+.dibie-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dibie-space-3);
+  padding: var(--dibie-space-5);
+  color: var(--dibie-text);
+}
+
+.dibie-loader--on-brand {
+  color: var(--dibie-white);
+}
+
+.dibie-loader__oval {
+  width: 64px;
+  height: 34px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--dibie-red);
+  box-shadow: 0 0 0 4px var(--dibie-red-light);
+  animation: dibie-pulse 1.1s ease-in-out infinite;
+}
+
+.dibie-loader__label {
+  font-weight: var(--dibie-weight-medium);
+}
+
+/* --- État vide --- */
+.dibie-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dibie-space-2);
+  padding: var(--dibie-space-6) var(--dibie-space-4);
+  border: 2px dashed var(--dibie-border);
+  border-radius: var(--dibie-radius-lg);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  text-align: center;
+}
+
+.dibie-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 56px;
+  border-radius: var(--dibie-radius-oval);
+  background: var(--dibie-surface-muted);
+  font-size: 1.8rem;
+}
+
+.dibie-empty__title {
+  font-size: var(--dibie-text-lg);
+}
+
+.dibie-empty__message {
+  max-width: 36ch;
+  color: var(--dibie-text-muted);
+}
+
+.dibie-empty__action {
+  margin-top: var(--dibie-space-2);
+}
+
+/* --- Niveaux : cibles agrandies en SIL-CP --- */
+.dibie-level--1 .dibie-btn {
+  min-height: var(--dibie-touch-large);
+  font-size: var(--dibie-text-lg);
+}
+
+.dibie-level--1 .dibie-game-card {
+  min-height: 150px;
+}
+
+.dibie-level--1 .dibie-game-card__name {
+  font-size: var(--dibie-text-lg);
+}
+
+/* --- Animations --- */
+@keyframes dibie-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dibie-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.86); opacity: 0.7; }
+}
+
+@keyframes dibie-cheer {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}

@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--dibie-backdrop);
   padding: 20px;
 }
 
@@ -52,7 +52,7 @@
 .role-select__card:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  border-color: #667eea;
+  border-color: var(--dibie-primary);
 }
 
 .role-select__icon {
@@ -107,7 +107,7 @@
   padding: 12px;
   border: none;
   border-radius: 6px;
-  background: #667eea;
+  background: var(--dibie-primary);
   color: white;
   font-size: 1rem;
   font-weight: bold;
@@ -118,10 +118,10 @@
   display: block;
   margin: 24px auto 0;
   padding: 10px 16px;
-  border: 1px solid #667eea;
+  border: 1px solid var(--dibie-primary);
   border-radius: 6px;
   background: white;
-  color: #4a5bc4;
+  color: var(--dibie-primary-hover);
   font-weight: bold;
   cursor: pointer;
 }
