@@ -1,95 +1,108 @@
-.crossword-select {
+/* Mots croisés, refaits avec les composants du Dibiè Design System (2026-12-08).
+   Couleurs : jetons de tokens.css uniquement.
+   .crossword-game et .crossword-game__container sont aussi la mise en page des
+   Grilles du maître : leurs marges fixent la taille des cases (EclipseGrid.css,
+   tests des 320 px). Ne pas changer leurs dimensions. */
+
+/* --- Pages (choix, indisponible, fin) --- */
+.crossword-select,
+.crossword-finished {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   /* min-height et non height : avec une longue liste de sujets, le haut de
      l'écran (type, niveau) était coupé et inaccessible au défilement */
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: var(--dibie-space-5);
   background: var(--dibie-backdrop);
-  padding: 20px;
 }
 
-.crossword-select__container {
-  background: white;
-  padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  max-width: 600px;
+.crossword-select__container,
+.crossword-finished__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-5);
   width: 100%;
+  max-width: 640px;
 }
 
-.crossword-select__container h1 {
-  font-size: 2rem;
-  margin-bottom: 30px;
-  color: #333;
+.crossword-finished__container {
+  max-width: 440px;
   text-align: center;
 }
 
-.crossword-select__section {
-  margin-bottom: 30px;
+.crossword-select__title {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-2xl);
+  text-align: center;
 }
 
-.crossword-select__section label {
-  display: block;
-  margin-bottom: 15px;
-  font-weight: bold;
-  color: #333;
+/* --- Choix --- */
+.crossword-select__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+.crossword-select__label {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
 }
 
 .crossword-select__options {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-2);
 }
 
-.crossword-select__btn {
-  flex: 1;
-  padding: 10px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-weight: bold;
-}
-
-.crossword-select__btn.active {
-  border-color: var(--dibie-primary);
-  background-color: var(--dibie-primary);
-  color: white;
+.crossword-select__options .crossword-select__btn {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .crossword-select__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--dibie-space-2);
 }
 
 .crossword-select__subject {
-  padding: 12px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-family: var(--dibie-font-body);
+  font-size: var(--dibie-text-sm);
+  font-weight: var(--dibie-weight-medium);
+  overflow-wrap: break-word;
+  hyphens: auto;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: border-color var(--dibie-duration-fast) var(--dibie-ease),
+    background-color var(--dibie-duration-fast) var(--dibie-ease);
 }
 
-.crossword-select__subject:hover {
+.crossword-select__subject:hover:not(:disabled) {
   border-color: var(--dibie-primary);
+  background: var(--dibie-primary-soft);
 }
 
 .crossword-select__subject.active {
   border-color: var(--dibie-primary);
-  background-color: var(--dibie-primary);
-  color: white;
+  background: var(--dibie-primary);
+  color: var(--dibie-text-on-brand);
+  font-weight: var(--dibie-weight-bold);
 }
 
-/* Sujet sans grille possible pour ce niveau et ce type : grisé */
+/* Sujet sans grille possible pour ce niveau et ce type : grisé, bord pointillé
+   et mention « bientôt disponible » (pas seulement la couleur) */
 .crossword-select__subject:disabled {
-  background: #f3f3f3;
-  color: #999;
   border-style: dashed;
-  border-color: #ddd;
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text-muted);
   cursor: not-allowed;
 }
 
@@ -99,171 +112,132 @@
 
 .crossword-select__soon {
   display: block;
-  margin-top: 4px;
-  font-size: 0.75rem;
+  margin-top: var(--dibie-space-1);
+  font-size: var(--dibie-text-xs);
   font-style: italic;
 }
 
-.crossword-select__start {
+.crossword-select__empty {
+  padding: var(--dibie-space-3);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-warning-light);
+  color: var(--dibie-warning-text);
+  font-size: var(--dibie-text-sm);
+  text-align: center;
+}
+
+.crossword-select__seed {
   width: 100%;
-  padding: 15px;
-  background-color: var(--dibie-success-text);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 20px;
-  transition: all 0.3s ease;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-3);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
 }
 
-/* « Retour » de l'écran de choix (quitte l'activité), comme les mots mêlés */
-.crossword-select__back {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  background: #eee;
-  color: #333;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
+.crossword-select__seed.is-invalid {
+  border-color: var(--dibie-error);
 }
 
-.crossword-select__start:hover:not(:disabled) {
-  background-color: var(--dibie-success-hover);
-  transform: translateY(-2px);
+.crossword-select__seed-hint,
+.crossword-select__hint {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
 }
 
-.crossword-select__start:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
+.crossword-select__seed-hint.is-error {
+  color: var(--dibie-error);
+  font-weight: var(--dibie-weight-bold);
 }
 
 .crossword-select__hint {
-  margin-top: 10px;
-  color: #999;
-  font-size: 0.9rem;
   text-align: center;
 }
 
-/* Filtre par matière : les libellés longs passent à la ligne */
-.crossword-select__matieres {
-  flex-wrap: wrap;
+.crossword-select__back {
+  align-self: center;
 }
 
-.crossword-select__matieres .crossword-select__btn {
-  flex: 1 1 auto;
-  min-width: 0;
+/* --- Fin --- */
+.crossword-finished__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--dibie-success-text);
 }
 
-.crossword-select__empty {
-  padding: 12px;
-  border-radius: 6px;
-  background: #fff8df;
-  color: #5f4a00;
-  font-size: 0.95rem;
-  text-align: center;
+.crossword-finished__score-value {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-3xl);
+  font-weight: var(--dibie-weight-bold);
+  line-height: 1.1;
 }
 
-/* Game State */
+.crossword-finished__unit {
+  font-weight: var(--dibie-weight-bold);
+}
+
+.crossword-finished__seed {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.crossword-finished__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+/* --- Partie --- */
 .crossword-game {
   padding: 20px;
   background: var(--dibie-backdrop);
   min-height: 100vh;
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .crossword-game__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   margin-bottom: 20px;
 }
 
-.crossword-game__score {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 10px 20px;
-  border-radius: 6px;
-  font-weight: bold;
+.crossword-game__header .dibie-header__title {
+  font-size: var(--dibie-text-lg);
 }
 
 .crossword-game__container {
-  background: white;
+  background: var(--dibie-surface);
   padding: 20px;
   border-radius: 8px;
-  color: #333;
+  color: var(--dibie-text);
   min-height: 400px;
 }
 
 .crossword-game__progress {
-  text-align: center;
-  margin-top: 20px;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-}
-
-.crossword-game__finish {
-  background-color: var(--dibie-success-text);
-  color: white;
-  padding: 10px 30px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-/* Finished State */
-.crossword-finished {
-  width: 100%;
-  /* min-height et non height : si le contenu dépasse la hauteur de la
-     fenêtre (petit écran, zoom), le haut (titre) était rogné et inaccessible */
-  min-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--dibie-space-4);
+  margin-top: var(--dibie-space-5);
+}
+
+.crossword-game__actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  background: var(--dibie-backdrop);
+  gap: var(--dibie-space-3);
 }
 
-.crossword-finished__container {
-  background: white;
-  padding: 60px;
-  border-radius: 12px;
-  text-align: center;
-  max-width: 400px;
-}
-
-.crossword-finished__score-value {
-  font-size: 4rem;
-  color: #ffd700;
-  font-weight: bold;
-}
-
-.crossword-finished__button {
-  background-color: var(--dibie-primary);
-  color: white;
-  padding: 15px 30px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  margin-top: 20px;
-  transition: all 0.3s ease;
-}
-
-.crossword-finished__button:hover {
-  background-color: var(--dibie-primary-hover);
-  transform: translateY(-2px);
+/* Confirmation avant d'abandonner une grille commencée (décision du 2026-10-09) */
+.crossword-confirm .dibie-modal__actions {
+  flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {
-  .crossword-select__container {
-    padding: 20px;
+  .crossword-select,
+  .crossword-finished {
+    padding: var(--dibie-space-3);
   }
 
   /* « Commencer » reste visible pendant le défilement de la liste des sujets
@@ -272,15 +246,7 @@
     position: sticky;
     bottom: 12px;
     z-index: 2;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  }
-
-  .crossword-finished__container {
-    padding: 30px;
-  }
-
-  .crossword-finished__score-value {
-    font-size: 2.5rem;
+    box-shadow: var(--dibie-shadow-lg);
   }
 }
 
@@ -291,93 +257,11 @@
   }
 
   .crossword-game__header {
-    padding: 0 8px;
-    flex-wrap: wrap;
-    gap: 8px;
+    margin: 0 8px 16px;
+    padding: var(--dibie-space-3);
   }
 
   .crossword-game__container {
     padding: 12px 4px;
   }
-}
-
-/* Numéro de grille (tirage au hasard par graine, décision du 2026-10-07) */
-.crossword-select__seed {
-  width: 100%;
-  padding: 10px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  font-size: 1rem;
-  box-sizing: border-box;
-}
-
-.crossword-game__seed {
-  margin: 0;
-  font-size: 0.95rem;
-  opacity: 0.9;
-}
-
-.crossword-game__new {
-  margin-left: 10px;
-  padding: 10px 16px;
-  background-color: var(--dibie-primary);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.crossword-game__new:hover {
-  background-color: var(--dibie-primary-hover);
-}
-
-/* Confirmation avant d'abandonner une grille commencée (décision du 2026-10-09) */
-.crossword-confirm__overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-
-.crossword-confirm {
-  background: white;
-  color: #333;
-  border-radius: 12px;
-  padding: 24px;
-  max-width: 420px;
-  width: 100%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  text-align: center;
-}
-
-.crossword-confirm__buttons {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 16px;
-}
-
-.crossword-confirm__cancel,
-.crossword-confirm__ok {
-  padding: 10px 16px;
-  border-radius: 6px;
-  border: 2px solid var(--dibie-primary);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.crossword-confirm__cancel {
-  background: white;
-  color: var(--dibie-primary);
-}
-
-.crossword-confirm__ok {
-  background: var(--dibie-primary);
-  color: white;
 }

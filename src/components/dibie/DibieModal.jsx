@@ -2,7 +2,8 @@ import React, { useEffect, useId, useRef } from 'react'
 
 // Fenêtre modale sur l'élément natif <dialog> : focus piégé, touche Échap,
 // retour du focus à l'élément d'origine à la fermeture (gérés par le navigateur).
-export default function DibieModal({ open, onClose, title, children, actions, closeLabel = 'Fermer' }) {
+// role="alertdialog" pour une confirmation qui attend une réponse.
+export default function DibieModal({ open, onClose, title, children, actions, closeLabel = 'Fermer', role, className = '' }) {
   const ref = useRef(null)
   const titleId = useId()
 
@@ -16,7 +17,8 @@ export default function DibieModal({ open, onClose, title, children, actions, cl
   return (
     <dialog
       ref={ref}
-      className="dibie-modal"
+      className={`dibie-modal ${className}`.trim()}
+      role={role}
       aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose?.() }}
       onClick={(e) => { if (e.target === ref.current) onClose?.() }}

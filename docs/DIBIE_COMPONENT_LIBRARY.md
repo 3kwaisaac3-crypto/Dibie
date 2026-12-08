@@ -37,6 +37,8 @@ Sert un WebP avec repli PNG. Exporte aussi `LOGO_RATIO`.
 
 Les autres props (`onClick`, `disabled`, `type`, `aria-*`) passent au `<button>`.
 
+La `ref` est transmise au `<button>` (pour y placer le focus).
+
 ### DibieCard
 
 Surface blanche arrondie. `as` (`'div'`, `'section'`, `'article'`), `padding` (`sm`, `md`, `lg`), `tone` (bord supérieur coloré).
@@ -67,7 +69,7 @@ Pastille : `tone`, `icon`, contenu.
 
 ### DibieModal
 
-Fenêtre modale sur `<dialog>` natif : focus piégé, Échap, retour du focus. `open`, `onClose`, `title`, `actions`, `closeLabel`. Un clic sur le voile ferme.
+Fenêtre modale sur `<dialog>` natif : focus piégé, Échap, retour du focus. `open`, `onClose`, `title`, `actions`, `closeLabel`, `role` (`"alertdialog"` pour une confirmation qui attend une réponse, comme « Nouvelle grille ? » des mots croisés), `className`. Un clic sur le voile ferme.
 
 ### DibieFeedback
 
