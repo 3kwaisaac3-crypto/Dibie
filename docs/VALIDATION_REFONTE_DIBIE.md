@@ -87,5 +87,5 @@ L'unique échec, « Icône du site déclarée et disponible » (`e2e/presentatio
 - **Écrans de jeu** : couleurs passées aux jetons, mais balisage et CSS d'origine gardés (les 600 tests de bout en bout s'appuient sur leurs classes). Les réécrire avec les composants `Dibie*` est à faire écran par écran, quand chacun est retouché.
 - **Couleurs encore écrites en dur** dans les CSS des jeux : gris, verts, oranges, rouges d'erreur, couleurs de paires. Elles ne viennent pas de l'ancienne identité ; leur passage aux jetons peut se faire au fil des retouches.
 - **Espace Admin et Parent** : styles écrits dans le JSX (`style={{…}}`) ; seul le fond a été changé.
-- **Vrai téléphone** : non essayé. À faire : installer la PWA (nouvelle icône), puis mode avion (polices et logo hors ligne).
-- **Adresse `/design-system` sur Vercel** : servie par la réécriture de `vercel.json` (vers `index.html`), à vérifier après le prochain déploiement ; `/#design-system` marche partout, même sans elle.
+- **Vrai téléphone** : essai concluant (Isaac, 2026-12-08, sur https://dibie.vercel.app) : PWA installée avec la nouvelle icône, puis mode avion (polices et logo hors ligne).
+- **Adresse `/design-system` sur Vercel** : servie par la réécriture de `vercel.json` (vers `index.html`) ; vérifiée en ligne le 2026-12-08 ; `/#design-system` marche partout, même sans elle.
