@@ -19,6 +19,15 @@ import {
 import { resolveMathClass } from '../data/reglages-maths'
 import { libelleNiveau } from '../data/niveaux'
 import NumberPad from '../components/NumberPad'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieEmptyState,
+  DibieHeader,
+  DibieProgress,
+  levelClass
+} from '../components/dibie'
 import '../styles/PyramidGame.css'
 
 // Pyramides additives et multiplicatives (fiches M2 et M3 du catalogue v0.2 ;
@@ -274,12 +283,14 @@ export default function PyramidGame() {
         `Set for: ${className} (${sub}), default class: the profile has no class.`)
   }
 
+  const pageClass = (base) => `${base} py-screen ${levelClass(mathClass.level)}`.trim()
+
   if (gameState === 'select') {
     const current = pyramidSettings(className, subsystem, operation)
     return (
-      <div className="pyramid-select">
-        <div className="pyramid-select__container">
-          <h1>{t('Pyramides', 'Pyramids')}</h1>
+      <div className={pageClass('pyramid-select')}>
+        <DibieCard as="main" padding="lg" className="pyramid-select__container">
+          <h1 className="pyramid-select__title">{t('Pyramides', 'Pyramids')}</h1>
           <p className="pyramid-select__intro">
             {t('Chaque case est la somme (ou le produit) des deux cases sur lesquelles elle repose. Trouve les cases vides.',
               'Each box is the sum (or the product) of the two boxes it sits on. Find the empty boxes.')}
@@ -288,16 +299,18 @@ export default function PyramidGame() {
             {libelleNiveau(mathClass.level, language)} · {classLine()}
           </p>
 
-          <div className="pyramid-select__section">
-            <span className="pyramid-select__label" id="pyramid-op-label">{t('Opération', 'Operation')}</span>
+          <section className="pyramid-select__section" aria-labelledby="pyramid-op-label">
+            <h2 className="pyramid-select__label" id="pyramid-op-label">{t('Opération', 'Operation')}</h2>
             <div className="pyramid-select__options" role="group" aria-labelledby="pyramid-op-label">
               {['add', 'mul'].map(op => {
                 const available = operations.includes(op)
                 const s = available ? pyramidSettings(className, subsystem, op) : null
                 return (
-                  <button
+                  <DibieButton
                     key={op}
-                    className={`pyramid-select__btn ${operation === op ? 'active' : ''}`}
+                    variant={operation === op ? 'primary' : 'secondary'}
+                    icon={op === 'add' ? '+' : '×'}
+                    className={`pyramid-select__btn ${operation === op ? 'active' : ''}`.trim()}
                     onClick={() => setOperation(op)}
                     aria-pressed={operation === op}
                     disabled={!available}
@@ -309,19 +322,20 @@ export default function PyramidGame() {
                           `${s.floors} rows, top up to ${formatNumber(s.maxTop)}`)
                         : t('pas dans cette classe', 'not in this class')}
                     </span>
-                  </button>
+                  </DibieButton>
                 )
               })}
             </div>
-          </div>
+          </section>
 
-          <div className="pyramid-select__section">
+          <section className="pyramid-select__section">
             <label className="pyramid-select__label" htmlFor="pyramid-seed">
               {t('Numéro de partie (facultatif)', 'Game number (optional)')}
             </label>
             <input
               id="pyramid-seed"
-              className="pyramid-select__seed"
+              className={`pyramid-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+              aria-invalid={seedError}
               type="text"
               inputMode="numeric"
               value={seedInput}
@@ -329,55 +343,68 @@ export default function PyramidGame() {
               placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
               aria-describedby="pyramid-seed-hint"
             />
-            <p id="pyramid-seed-hint" className="pyramid-select__hint">
+            <p id="pyramid-seed-hint" className={`pyramid-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, la même classe et la même opération donnent la même partie (toute la classe peut jouer la même).',
                   'With the same version of the app, the same number, class and operation give the same game (the whole class can play the same one).')}
             </p>
-          </div>
+          </section>
 
-          <button className="pyramid-select__start" onClick={handleStart} disabled={!current}>
-            {t('Commencer', 'Start')}
-          </button>
-          <button className="pyramid-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="pyramid-select__actions">
+            <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleStart} disabled={!current}>
+              {t('Commencer', 'Start')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="pyramid-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'unavailable') {
     return (
-      <div className="pyramid-select">
-        <div className="pyramid-select__container">
-          <h1>{t('Pyramides', 'Pyramids')}</h1>
-          <p className="pyramid-select__intro" role="status">
-            {t('Cette partie n\'est pas disponible pour le moment. Essaie une nouvelle partie.',
-              'This game is not available right now. Try a new game.')}
-          </p>
-          <button className="pyramid-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-select__back" onClick={handleBackToSelect}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+      <div className={pageClass('pyramid-select')}>
+        <DibieCard as="main" padding="lg" className="pyramid-select__container">
+          <h1 className="pyramid-select__title">{t('Pyramides', 'Pyramids')}</h1>
+          <DibieEmptyState
+            icon="🔺"
+            message={
+              <span role="status">
+                {t('Cette partie n\'est pas disponible pour le moment. Essaie une nouvelle partie.',
+                  'This game is not available right now. Try a new game.')}
+              </span>
+            }
+          />
+          <div className="pyramid-select__actions">
+            <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="pyramid-select__back" onClick={handleBackToSelect}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'finished' && game) {
     return (
-      <div className="pyramid-finished">
-        <div className="pyramid-finished__container">
-          <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
-          <p>
+      <div className={pageClass('pyramid-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="pyramid-finished__container">
+          <h1 className="pyramid-select__title"><span aria-hidden="true">🎉 </span>{t('Partie terminée !', 'Game over!')}</h1>
+          <p className="pyramid-finished__text">
             {t(`Tu as trouvé ${cellsFound} case(s) dans ${game.pyramids.length} pyramides.`,
               `You found ${cellsFound} box(es) in ${game.pyramids.length} pyramids.`)}
           </p>
-          <p className="pyramid-finished__score">{score}</p>
+          <p className="pyramid-finished__points">
+            <span className="pyramid-finished__score">{score}</span>
+            <span className="pyramid-finished__unit">{t('points', 'points')}</span>
+          </p>
           <p className="pyramid-finished__errors">
             {t(`Réponses fausses pendant la partie : ${errors}`, `Wrong answers during the game: ${errors}`)}
           </p>
@@ -386,16 +413,18 @@ export default function PyramidGame() {
               {t(`Réponses montrées (sans points) : ${cellsShown}`, `Answers shown (no points): ${cellsShown}`)}
             </p>
           )}
-          <p className="pyramid-game__seed">
+          <p className="pyramid-finished__seed">
             {t('Partie n°', 'Game no.')} {game.seed} · {game.className} · {opName(game.operation)}
           </p>
-          <button className="pyramid-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="pyramid-select__actions">
+            <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="pyramid-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -420,16 +449,27 @@ export default function PyramidGame() {
   }
 
   return (
-    <div className="pyramid-game">
-      <div className="pyramid-game__header">
-        <h1>{opName(game.operation)} - {game.className}</h1>
-        <div className="pyramid-game__progress">
-          {t('Pyramide', 'Pyramid')} {pyramidIndex + 1} / {game.pyramids.length} · {score} {t('points', 'points')}
-        </div>
-        <p className="pyramid-game__seed">{t('Partie n°', 'Game no.')} {game.seed} · {libelleNiveau(game.level, language)}</p>
-      </div>
+    <div className={`pyramid-game py-screen ${levelClass(game.level)}`.trim()}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="pyramid-game__header"
+        title={`${opName(game.operation)} - ${game.className}`}
+        subtitle={<span className="pyramid-game__seed">{t('Partie n°', 'Game no.')} {game.seed} · {libelleNiveau(game.level, language)}</span>}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐" className="pyramid-game__progress">
+            {t('Pyramide', 'Pyramid')} {pyramidIndex + 1} / {game.pyramids.length} · {score} {t('points', 'points')}
+          </DibieBadge>
+        }
+      />
 
-      <div className="pyramid-game__card">
+      <DibieCard as="main" className="pyramid-game__card">
+        <DibieProgress
+          value={pyramidIndex + (done ? 1 : 0)}
+          max={game.pyramids.length}
+          label={t('Pyramides terminées', 'Pyramids completed')}
+          valueText={t(`${pyramidIndex + (done ? 1 : 0)} sur ${game.pyramids.length}`, `${pyramidIndex + (done ? 1 : 0)} of ${game.pyramids.length}`)}
+        />
         <p className="pyramid-game__rule">
           {game.operation === 'add'
             ? t('Chaque case = la somme des deux cases du dessous.', 'Each box = the sum of the two boxes below.')
@@ -483,9 +523,9 @@ export default function PyramidGame() {
         <p className="pyramid-game__feedback" role="status" aria-live="polite">{feedback}</p>
 
         {!done && selected !== null && canShowAnswer(tries[selected] ?? 0) && (
-          <button className="pyramid-game__btn pyramid-game__btn--answer" onClick={handleShowAnswer}>
+          <DibieButton variant="secondary" icon="💡" className="pyramid-game__btn pyramid-game__btn--answer" onClick={handleShowAnswer}>
             {t('Voir la réponse', 'Show the answer')}
-          </button>
+          </DibieButton>
         )}
 
         {!done && (
@@ -499,20 +539,20 @@ export default function PyramidGame() {
         )}
 
         {done && (
-          <button className="pyramid-game__btn pyramid-game__btn--validate pyramid-game__next" onClick={handleNext}>
+          <DibieButton variant="success" size="lg" className="pyramid-game__btn pyramid-game__btn--validate pyramid-game__next" onClick={handleNext}>
             {last ? t('Terminer', 'Finish') : t('Pyramide suivante', 'Next pyramid')}
-          </button>
+          </DibieButton>
         )}
 
         <div className="pyramid-game__footer">
-          <button className="pyramid-game__btn pyramid-game__btn--secondary" onClick={handleNewGame}>
+          <DibieButton variant="secondary" className="pyramid-game__btn pyramid-game__btn--secondary" onClick={handleNewGame}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-game__btn pyramid-game__btn--secondary pyramid-game__back" onClick={handleBackToSelect}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="pyramid-game__btn pyramid-game__btn--secondary pyramid-game__back" onClick={handleBackToSelect}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
     </div>
   )
 }
