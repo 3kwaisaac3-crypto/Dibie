@@ -1,7 +1,20 @@
-/* Anagrammes — même palette que les mots mêlés (WordSearchGame.css) */
+/* Anagrammes, refaites avec les composants du Dibiè Design System (2026-12-09).
+   Couleurs : jetons de tokens.css uniquement.
 
-.anagram-select,
-.anagram-finished {
+   Huit autres jeux (définitions, intrus, calcul mental, mystères, paires, quiz,
+   mémoire, tables) réutilisent les classes anagram-select / anagram-finished /
+   anagram-game et ce fichier. Jusqu'à leur propre passage aux composants :
+   - « Ancien dessin » : leurs règles d'origine, qui ne visent plus les
+     anagrammes (:where(:not(.an-screen *)), sans poids : ni la spécificité ni
+     l'ordre des règles ne changent pour ces jeux) ;
+   - « Anagrammes » : le nouveau dessin, sous :where(.an-screen), sans poids.
+   Le plateau (cases et tuiles, src/components/AnagramBoard.jsx, partagé avec
+   les mystères) est commun aux deux. */
+
+/* ===== Ancien dessin (autres jeux) ===== */
+
+.anagram-select:where(:not(.an-screen)),
+.anagram-finished:where(:not(.an-screen)) {
   width: 100%;
   min-height: 100vh;
   display: flex;
@@ -11,39 +24,39 @@
   padding: 20px;
 }
 
-.anagram-select__container,
-.anagram-finished__container {
-  background: white;
+.anagram-select__container:where(:not(.an-screen *)),
+.anagram-finished__container:where(:not(.an-screen *)) {
+  background: var(--dibie-surface);
   padding: 32px;
   border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--dibie-shadow-lg);
   max-width: 600px;
   width: 100%;
   text-align: center;
 }
 
-.anagram-select__container h1,
-.anagram-finished__container h1 {
+.anagram-select__container:where(:not(.an-screen *)) h1,
+.anagram-finished__container:where(:not(.an-screen *)) h1 {
   font-size: 2rem;
   margin-bottom: 16px;
-  color: #333;
+  color: var(--dibie-text);
 }
 
-.anagram-select__intro {
-  color: #555;
+.anagram-select__intro:where(:not(.an-screen *)) {
+  color: var(--dibie-text-muted);
   margin-bottom: 24px;
 }
 
-.anagram-select__section {
+.anagram-select__section:where(:not(.an-screen *)) {
   margin-bottom: 24px;
   text-align: left;
 }
 
-.anagram-select__label {
+.anagram-select__label:where(:not(.an-screen *)) {
   display: block;
   margin-bottom: 10px;
   font-weight: bold;
-  color: #333;
+  color: var(--dibie-text);
 }
 
 .anagram-select__options {
@@ -52,13 +65,13 @@
   flex-wrap: wrap;
 }
 
-.anagram-select__btn {
+.anagram-select__btn:where(:not(.an-screen *)) {
   flex: 1;
   min-width: 100px;
   min-height: 48px;
   padding: 10px;
-  border: 2px solid #ddd;
-  background: white;
+  border: 2px solid var(--dibie-border);
+  background: var(--dibie-surface);
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
@@ -70,7 +83,7 @@
 .anagram-select__btn.active {
   border-color: var(--dibie-primary);
   background-color: var(--dibie-primary);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .anagram-select__size {
@@ -78,23 +91,23 @@
   font-weight: normal;
 }
 
-.anagram-select__seed {
+.anagram-select__seed:where(:not(.an-screen *)) {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--dibie-border);
   border-radius: 6px;
   font-size: 1rem;
 }
 
-.anagram-select__hint {
+.anagram-select__hint:where(:not(.an-screen *)) {
   margin-top: 6px;
   font-size: 0.85rem;
-  color: #666;
+  color: var(--dibie-text-muted);
 }
 
-.anagram-select__start,
-.anagram-select__back {
+.anagram-select__start:where(:not(.an-screen *)),
+.anagram-select__back:where(:not(.an-screen *)) {
   display: block;
   width: 100%;
   min-height: 48px;
@@ -107,17 +120,17 @@
   margin-top: 10px;
 }
 
-.anagram-select__start {
+.anagram-select__start:where(:not(.an-screen *)) {
   background: var(--dibie-primary);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
-.anagram-select__back {
-  background: #eee;
-  color: #333;
+.anagram-select__back:where(:not(.an-screen *)) {
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text);
 }
 
-.anagram-finished__score {
+.anagram-finished__score:where(:not(.an-screen *)) {
   font-size: 3rem;
   font-weight: bold;
   color: var(--dibie-primary);
@@ -142,53 +155,53 @@
 }
 
 .anagram-finished__word--found {
-  background: #c8f2d0;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  color: var(--dibie-success-text);
 }
 
 .anagram-finished__word--missed {
-  background: #f0f0f0;
-  color: #555;
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text-muted);
 }
 
 /* Partie en cours */
 
-.anagram-game {
+.anagram-game:where(:not(.an-screen)) {
   min-height: 100vh;
   background: var(--dibie-backdrop);
   padding: 16px;
   padding-bottom: 72px; /* place pour le sélecteur de langue global */
 }
 
-.anagram-game__header {
-  color: white;
+.anagram-game__header:where(:not(.an-screen *)) {
+  color: var(--dibie-text-on-brand);
   text-align: center;
   margin-bottom: 16px;
 }
 
-.anagram-game__header h1 {
+.anagram-game__header:where(:not(.an-screen *)) h1 {
   font-size: 1.6rem;
   margin-bottom: 6px;
 }
 
-.anagram-game__progress {
+.anagram-game__progress:where(:not(.an-screen *)) {
   font-size: 1.1rem;
   font-weight: bold;
 }
 
-.anagram-game__seed {
+.anagram-game__seed:where(:not(.an-screen *)) {
   font-size: 0.85rem;
   opacity: 0.85;
   margin-top: 4px;
 }
 
-.anagram-game__card {
-  background: white;
+.anagram-game__card:where(:not(.an-screen *)) {
+  background: var(--dibie-surface);
   border-radius: 10px;
   padding: 16px;
   width: min(100%, 600px);
   margin: 0 auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--dibie-shadow-lg);
   text-align: center;
 }
 
@@ -200,10 +213,91 @@
 
 .anagram-game__clue {
   font-size: 1.1rem;
-  color: #333;
+  color: var(--dibie-text);
   margin-bottom: 16px;
   overflow-wrap: anywhere;
 }
+
+.anagram-game__actions,
+.anagram-game__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anagram-game__footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dibie-border);
+}
+
+.anagram-game__btn:where(:not(.an-screen *)) {
+  flex: 1;
+  min-width: 90px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: var(--dibie-primary);
+  color: var(--dibie-text-on-brand);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.anagram-game__btn:where(:not(.an-screen *)):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.anagram-game__btn--secondary:where(:not(.an-screen *)) {
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text);
+}
+
+.anagram-game__btn--validate:where(:not(.an-screen *)) {
+  background: var(--dibie-success-text);
+}
+
+.anagram-game__btn--solution:where(:not(.an-screen *)) {
+  width: 100%;
+  background: var(--dibie-warning-text);
+  margin-bottom: 8px;
+}
+
+.anagram-game__feedback {
+  min-height: 1.5em;
+  font-weight: bold;
+  color: var(--dibie-primary-hover);
+  margin: 12px 0 8px;
+}
+
+.anagram-game__result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anagram-game__answer {
+  font-size: 1.2rem;
+  color: var(--dibie-text);
+  overflow-wrap: anywhere;
+}
+
+.anagram-game__other {
+  color: var(--dibie-text-muted);
+  font-size: 0.95rem;
+}
+
+.anagram-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ===== Plateau (commun : anagrammes et mystères) ===== */
 
 /* Cases du mot : une colonne par lettre, qui rétrécit sur petit écran
    (10 lettres tiennent à 320 px) */
@@ -226,28 +320,30 @@
   border: 2px solid var(--dibie-primary);
   border-radius: 6px;
   background: var(--dibie-red-light);
+  font-family: var(--dibie-font-title);
   font-size: clamp(0.9rem, 4.5vw, 1.5rem);
   font-weight: bold;
-  color: #333;
+  color: var(--dibie-text);
   cursor: pointer;
 }
 
+/* Case vide : pointillés (pas seulement la couleur) */
 .anagram-slot--empty {
   border-style: dashed;
-  background: white;
+  background: var(--dibie-surface);
   cursor: default;
 }
 
 .anagram-slot--given {
-  background: #ffe082;
-  border-color: #ff9800;
+  background: var(--dibie-warning-light);
+  border-color: var(--dibie-warning);
   cursor: default;
 }
 
 .anagram-slot--found {
-  background: #c8f2d0;
-  border-color: #4caf50;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  border-color: var(--dibie-success);
+  color: var(--dibie-success-text);
 }
 
 .anagram-slot:disabled {
@@ -269,9 +365,10 @@
   height: 44px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--dibie-radius-sm);
   background: var(--dibie-primary);
-  color: white;
+  color: var(--dibie-text-on-brand);
+  font-family: var(--dibie-font-title);
   font-size: 1.3rem;
   font-weight: bold;
   cursor: pointer;
@@ -279,148 +376,30 @@
   user-select: none;
 }
 
+/* Tuile déjà posée : vide, simple contour */
 .anagram-tile--used {
-  background: #eee;
-  box-shadow: none;
+  background: var(--dibie-surface-muted);
+  box-shadow: inset 0 0 0 2px var(--dibie-border);
   cursor: default;
 }
 
 /* Le survol global (index.css, button:hover) rendait la tuile blanche, lettre
    blanche comprise : la lettre devenait invisible. Couleurs gardées au survol. */
 .anagram-tile:hover { background: var(--dibie-primary-hover); }
-.anagram-tile--used:hover { background: #eee; }
+.anagram-tile--used:hover { background: var(--dibie-surface-muted); }
 
 .anagram-tile:focus-visible,
 .anagram-slot:focus-visible {
-  outline: 3px solid var(--dibie-primary-hover);
+  outline: 3px solid var(--dibie-focus-ring);
   outline-offset: 2px;
-}
-
-.anagram-game__actions,
-.anagram-game__footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.anagram-game__footer {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.anagram-game__btn {
-  flex: 1;
-  min-width: 90px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--dibie-primary);
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.anagram-game__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.anagram-game__btn--secondary {
-  background: #eee;
-  color: #333;
-}
-
-.anagram-game__btn--validate {
-  background: #4caf50;
-}
-
-.anagram-game__btn--solution {
-  width: 100%;
-  background: #ff9800;
-  margin-bottom: 8px;
-}
-
-.anagram-game__feedback {
-  min-height: 1.5em;
-  font-weight: bold;
-  color: var(--dibie-primary-hover);
-  margin: 12px 0 8px;
-}
-
-.anagram-game__result {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.anagram-game__answer {
-  font-size: 1.2rem;
-  color: #333;
-  overflow-wrap: anywhere;
-}
-
-.anagram-game__other {
-  color: #555;
-  font-size: 0.95rem;
-}
-
-.anagram-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-/* Accueil du module : les deux familles (anagrammes classiques, mystères) */
-.anagram-home__families {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.anagram-home__family {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 48px;
-  padding: 14px 16px;
-  border: 2px solid var(--dibie-primary);
-  border-radius: 10px;
-  background: var(--dibie-red-light);
-  color: #333;
-  text-align: left;
-  cursor: pointer;
-}
-
-.anagram-home__family:hover { background: var(--dibie-red-light); }
-
-.anagram-home__family:focus-visible {
-  outline: 3px solid var(--dibie-primary-hover);
-  outline-offset: 2px;
-}
-
-.anagram-home__family-name {
-  font-size: 1.15rem;
-  font-weight: bold;
-  color: var(--dibie-red-darker);
-}
-
-.anagram-home__family-text {
-  font-size: 0.95rem;
-  color: #555;
 }
 
 /* Case de la lettre secrète (anagrammes mystères) : bordure orange et étoile */
 .anagram-slot--marked {
   position: relative;
-  border-color: #ff9800;
+  border-color: var(--dibie-warning);
   border-style: solid;
-  box-shadow: 0 0 0 2px #ffe0b2;
+  box-shadow: 0 0 0 2px var(--dibie-warning-light);
 }
 
 .anagram-slot--marked::after {
@@ -429,5 +408,260 @@
   top: -0.7em;
   right: -0.3em;
   font-size: 0.75rem;
-  color: #e65100;
+  color: var(--dibie-warning-text);
+}
+
+/* ===== Anagrammes (nouveau dessin) ===== */
+
+/* --- Pages (accueil, choix, indisponible, fin) --- */
+:where(.an-screen).anagram-select,
+:where(.an-screen).anagram-finished {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--dibie-space-5);
+  background: var(--dibie-backdrop);
+}
+
+:where(.an-screen) .anagram-select__container,
+:where(.an-screen) .anagram-finished__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-5);
+  width: 100%;
+  max-width: 600px;
+}
+
+:where(.an-screen) .anagram-finished__container {
+  max-width: 480px;
+  text-align: center;
+}
+
+:where(.an-screen) .anagram-select__title {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-2xl);
+  text-align: center;
+}
+
+:where(.an-screen) .anagram-select__intro,
+:where(.an-screen) .anagram-finished__text {
+  color: var(--dibie-text-muted);
+  text-align: center;
+}
+
+/* Accueil du module : les deux familles */
+.anagram-home__families {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+:where(.an-screen) .anagram-home__family {
+  width: 100%;
+}
+
+/* --- Choix --- */
+:where(.an-screen) .anagram-select__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+:where(.an-screen) .anagram-select__label {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+}
+
+.anagram-select__levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--dibie-space-3);
+}
+
+:where(.an-screen) .anagram-select__seed {
+  width: 100%;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-3);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
+}
+
+:where(.an-screen) .anagram-select__seed.is-invalid {
+  border-color: var(--dibie-error);
+}
+
+:where(.an-screen) .anagram-select__hint {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+}
+
+:where(.an-screen) .anagram-select__hint.is-error {
+  color: var(--dibie-error);
+  font-weight: var(--dibie-weight-bold);
+}
+
+:where(.an-screen) .anagram-select__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dibie-space-3);
+}
+
+/* --- Fin --- */
+:where(.an-screen) .anagram-finished__points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--dibie-success-text);
+}
+
+:where(.an-screen) .anagram-finished__score {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-3xl);
+  font-weight: var(--dibie-weight-bold);
+  line-height: 1.1;
+}
+
+:where(.an-screen) .anagram-finished__unit {
+  font-weight: var(--dibie-weight-bold);
+}
+
+:where(.an-screen) .anagram-finished__words {
+  margin: 0;
+}
+
+:where(.an-screen) .anagram-finished__words li {
+  padding: var(--dibie-space-1) var(--dibie-space-3);
+  border-radius: var(--dibie-radius-pill);
+}
+
+:where(.an-screen) .anagram-game__seed {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* --- Partie --- */
+:where(.an-screen).anagram-game {
+  min-height: 100vh;
+  padding: var(--dibie-space-4);
+  padding-bottom: 72px; /* place pour le sélecteur de langue global */
+  background: var(--dibie-backdrop);
+}
+
+:where(.an-screen) .anagram-game__header {
+  max-width: 600px;
+  margin: 0 auto var(--dibie-space-4);
+}
+
+:where(.an-screen) .anagram-game__header .dibie-header__title {
+  font-size: var(--dibie-text-lg);
+}
+
+:where(.an-screen) .anagram-game__card {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+:where(.an-screen) .anagram-game__clue-title {
+  color: var(--dibie-primary);
+  font-size: var(--dibie-text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:where(.an-screen) .anagram-game__clue {
+  font-size: var(--dibie-text-lg);
+}
+
+/* Boutons du plateau (AnagramBoard) : même dessin que DibieButton */
+:where(.an-screen) .anagram-game__btn {
+  display: inline-flex;
+  flex: 1 1 120px;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-4);
+  border: 2px solid var(--dibie-primary);
+  border-radius: var(--dibie-radius-pill);
+  background: var(--dibie-surface);
+  color: var(--dibie-primary);
+  font-family: var(--dibie-font-body);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+  cursor: pointer;
+  transition: background var(--dibie-duration) var(--dibie-ease);
+}
+
+:where(.an-screen) .anagram-game__btn:hover:not(:disabled) {
+  background: var(--dibie-primary-soft);
+}
+
+:where(.an-screen) .anagram-game__btn:disabled {
+  border-color: var(--dibie-border);
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text-muted);
+  cursor: not-allowed;
+}
+
+:where(.an-screen) .anagram-game__btn--validate:not(:disabled) {
+  border-color: var(--dibie-success-text);
+  background: var(--dibie-success-text);
+  color: var(--dibie-text-on-brand);
+}
+
+:where(.an-screen) .anagram-game__btn--validate:hover:not(:disabled) {
+  background: var(--dibie-success-hover);
+}
+
+/* Dans la colonne du résultat (« Mot suivant »), pas d'étirement en hauteur */
+:where(.an-screen) .anagram-game__result .anagram-game__btn {
+  flex: none;
+}
+
+:where(.an-screen) .anagram-game__btn--solution {
+  width: 100%;
+  margin-bottom: var(--dibie-space-2);
+  border-color: var(--dibie-warning);
+  background: var(--dibie-warning-light);
+  color: var(--dibie-warning-text);
+}
+
+:where(.an-screen) .anagram-game__btn--solution:hover:not(:disabled) {
+  background: var(--dibie-warning-light);
+}
+
+:where(.an-screen) .anagram-game__btn:focus-visible {
+  outline: 3px solid var(--dibie-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(.an-screen) .anagram-game__feedback {
+  color: var(--dibie-primary);
+  text-align: center;
+}
+
+:where(.an-screen) .anagram-game__footer {
+  justify-content: center;
+  gap: var(--dibie-space-3);
+  margin-top: var(--dibie-space-4);
+  padding-top: var(--dibie-space-3);
+}
+
+@media (max-width: 600px) {
+  :where(.an-screen).anagram-select,
+  :where(.an-screen).anagram-finished {
+    padding: var(--dibie-space-3);
+  }
+
+  :where(.an-screen).anagram-game {
+    padding: var(--dibie-space-3) var(--dibie-space-2) 72px;
+  }
 }
