@@ -12,6 +12,16 @@ import {
   WORD_SEARCH_SETTINGS
 } from '../utils/wordSearchGame'
 import { libelleNiveau } from '../data/niveaux'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieEmptyState,
+  DibieHeader,
+  DibieLevelCard,
+  DibieProgress,
+  levelClass
+} from '../components/dibie'
 import '../styles/WordSearchGame.css'
 
 const POINTS_PER_WORD = 10 // comme les mots croisés
@@ -160,105 +170,121 @@ export default function WordSearchGame() {
     if (newFound.length === result.placements.length) finishGame(newFound.length * POINTS_PER_WORD)
   }
 
+  const levelLabel = libelleNiveau(level, language)
+  const pageClass = (base) => `${base} ${levelClass(level)}`.trim()
+
   if (gameState === 'select') {
     return (
-      <div className="wordsearch-select">
-        <div className="wordsearch-select__container">
-          <h1>{t('Mots Mêlés', 'Word Search')}</h1>
+      <div className={pageClass('wordsearch-select')}>
+        <DibieCard as="main" padding="lg" className="wordsearch-select__container">
+          <h1 className="wordsearch-select__title">{t('Mots Mêlés', 'Word Search')}</h1>
           <p className="wordsearch-select__intro">
             {t('Retrouve les mots de la liste dans la grille. Ils se lisent de gauche à droite ou de haut en bas.',
               'Find the words of the list in the grid. They read from left to right or from top to bottom.')}
           </p>
 
-          <div className="wordsearch-select__section">
-            <span className="wordsearch-select__label" id="wordsearch-level-label">{t('Niveau', 'Level')}</span>
+          <section className="wordsearch-select__section" aria-labelledby="wordsearch-level-label">
+            <h2 className="wordsearch-select__label" id="wordsearch-level-label">{t('Niveau', 'Level')}</h2>
             <div className="wordsearch-select__options" role="group" aria-labelledby="wordsearch-level-label">
               {WORD_SEARCH_LEVELS.map(l => (
-                <button
+                <DibieLevelCard
                   key={l}
-                  className={`wordsearch-select__btn ${level === l ? 'active' : ''}`}
+                  level={l}
+                  language={language}
+                  label={`${libelleNiveau(l, language)} · ${t('grille', 'grid')} ${WORD_SEARCH_SETTINGS[l].size}x${WORD_SEARCH_SETTINGS[l].size}`}
+                  selected={level === l}
                   onClick={() => setLevel(l)}
-                  aria-pressed={level === l}
-                >
-                  {libelleNiveau(l, language)}
-                  <span className="wordsearch-select__size">
-                    {WORD_SEARCH_SETTINGS[l].size}x{WORD_SEARCH_SETTINGS[l].size}
-                  </span>
-                </button>
+                />
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="wordsearch-select__section">
+          <section className="wordsearch-select__section">
             <label className="wordsearch-select__label" htmlFor="wordsearch-seed">
               {t('Numéro de grille (facultatif)', 'Grid number (optional)')}
             </label>
             <input
               id="wordsearch-seed"
-              className="wordsearch-select__seed"
+              className={`wordsearch-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
               type="text"
               inputMode="numeric"
               value={seedInput}
               onChange={e => setSeedInput(e.target.value)}
               placeholder={t('Laisser vide pour une nouvelle grille', 'Leave empty for a new grid')}
               aria-describedby="wordsearch-seed-hint"
+              aria-invalid={seedError}
             />
-            <p id="wordsearch-seed-hint" className="wordsearch-select__hint">
+            <p id="wordsearch-seed-hint" className={`wordsearch-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, le même niveau et la même langue donnent la même grille (toute la classe peut jouer la même).',
                   'With the same version of the app, the same number, level and language give the same grid (the whole class can play the same one).')}
             </p>
-          </div>
+          </section>
 
-          <button className="wordsearch-select__start" onClick={handleStart} disabled={generating}>
-            {t('Commencer', 'Start')}
-          </button>
-          <button className="wordsearch-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="wordsearch-select__actions">
+            <DibieButton size="lg" fullWidth className="wordsearch-select__start" onClick={handleStart} disabled={generating}>
+              {t('Commencer', 'Start')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="wordsearch-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'unavailable') {
     return (
-      <div className="wordsearch-select">
-        <div className="wordsearch-select__container">
-          <h1>{t('Mots Mêlés', 'Word Search')}</h1>
-          <p className="wordsearch-select__intro" role="status">
-            {t('Cette grille n\'est pas disponible pour le moment. Essaie une nouvelle grille.',
-              'This grid is not available right now. Try a new grid.')}
-          </p>
-          <button className="wordsearch-select__start" onClick={handleNewGrid}>
-            {t('Nouvelle grille', 'New grid')}
-          </button>
-          <button className="wordsearch-select__back" onClick={handleBackToSelect}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+      <div className={pageClass('wordsearch-select')}>
+        <DibieCard as="main" padding="lg" className="wordsearch-select__container">
+          <h1 className="wordsearch-select__title">{t('Mots Mêlés', 'Word Search')}</h1>
+          <DibieEmptyState
+            icon="🔤"
+            message={
+              <span role="status">
+                {t('Cette grille n\'est pas disponible pour le moment. Essaie une nouvelle grille.',
+                  'This grid is not available right now. Try a new grid.')}
+              </span>
+            }
+          />
+          <div className="wordsearch-select__actions">
+            <DibieButton size="lg" fullWidth className="wordsearch-select__start" onClick={handleNewGrid}>
+              {t('Nouvelle grille', 'New grid')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="wordsearch-select__back" onClick={handleBackToSelect}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'finished' && game) {
     return (
-      <div className="wordsearch-finished">
-        <div className="wordsearch-finished__container">
-          <h1>🎉 {t('Bravo !', 'Great!')}</h1>
-          <p>{t('Tu as trouvé tous les mots.', 'You found all the words.')}</p>
-          <p className="wordsearch-finished__score">{found.length * POINTS_PER_WORD}</p>
-          <p className="wordsearch-game__seed">
-            {t('Grille n°', 'Grid no.')} {game.result.requestedSeed} · {libelleNiveau(level, language)}
+      <div className={pageClass('wordsearch-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="wordsearch-finished__container">
+          <h1 className="wordsearch-select__title"><span aria-hidden="true">🎉 </span>{t('Bravo !', 'Great!')}</h1>
+          <p className="wordsearch-finished__text">{t('Tu as trouvé tous les mots.', 'You found all the words.')}</p>
+          <p className="wordsearch-finished__points">
+            <span className="wordsearch-finished__score">{found.length * POINTS_PER_WORD}</span>
+            <span className="wordsearch-finished__unit">{t('points', 'points')}</span>
           </p>
-          <button className="wordsearch-select__start" onClick={handleNewGrid}>
-            {t('Nouvelle grille', 'New grid')}
-          </button>
-          <button className="wordsearch-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <p className="wordsearch-finished__seed">
+            {t('Grille n°', 'Grid no.')} {game.result.requestedSeed} · {levelLabel}
+          </p>
+          <div className="wordsearch-select__actions">
+            <DibieButton size="lg" fullWidth className="wordsearch-select__start" onClick={handleNewGrid}>
+              {t('Nouvelle grille', 'New grid')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="wordsearch-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -271,16 +297,19 @@ export default function WordSearchGame() {
   if (start) cellState[`${start.row}-${start.col}`] = 'start'
 
   return (
-    <div className="wordsearch-game">
-      <div className="wordsearch-game__header">
-        <h1>{t('Mots Mêlés', 'Word Search')} - {libelleNiveau(level, language)}</h1>
-        <div className="wordsearch-game__progress">
-          {found.length} / {result.placements.length} {t('mots', 'words')}
-        </div>
-        <p className="wordsearch-game__seed">
-          {t('Grille n°', 'Grid no.')} {result.requestedSeed}
-        </p>
-      </div>
+    <div className={pageClass('wordsearch-game')}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="wordsearch-game__header"
+        title={`${t('Mots Mêlés', 'Word Search')} - ${levelLabel}`}
+        subtitle={`${t('Grille n°', 'Grid no.')} ${result.requestedSeed}`}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐">
+            {t('Points', 'Points')} : <strong>{found.length * POINTS_PER_WORD}</strong>
+          </DibieBadge>
+        }
+      />
 
       <div className="wordsearch-game__body">
         <div
@@ -307,11 +336,18 @@ export default function WordSearchGame() {
           )}
         </div>
 
-        <div className="wordsearch-game__side">
-          <h2>{t('Mots à trouver', 'Words to find')}</h2>
+        <DibieCard as="aside" tone="brand" className="wordsearch-game__side" aria-labelledby="wordsearch-words-title">
+          <DibieProgress
+            value={found.length}
+            max={result.placements.length}
+            label={t('Mots trouvés', 'Words found')}
+            valueText={`${found.length} / ${result.placements.length} ${t('mots', 'words')}`}
+          />
+          <h2 id="wordsearch-words-title" className="wordsearch-game__subtitle">{t('Mots à trouver', 'Words to find')}</h2>
           <ul className="wordsearch-words">
             {result.placements.map((p, i) => (
               <li key={p.affichage} className={found.includes(i) ? 'wordsearch-words__item--found' : ''}>
+                {found.includes(i) && <span className="wordsearch-words__check" aria-hidden="true">✓ </span>}
                 {found.includes(i) ? <s>{p.affichage}</s> : p.affichage}
                 {found.includes(i) && <span className="wordsearch-sr-only">{t(' (trouvé)', ' (found)')}</span>}
               </li>
@@ -322,14 +358,14 @@ export default function WordSearchGame() {
             {t('Touche la première lettre du mot, puis la dernière.', 'Tap the first letter of the word, then the last one.')}
           </p>
           <div className="wordsearch-game__actions">
-            <button className="wordsearch-game__btn" onClick={handleNewGrid}>
+            <DibieButton className="wordsearch-game__btn" onClick={handleNewGrid}>
               {t('Nouvelle grille', 'New grid')}
-            </button>
-            <button className="wordsearch-game__btn wordsearch-game__btn--secondary" onClick={handleBackToSelect}>
+            </DibieButton>
+            <DibieButton variant="secondary" className="wordsearch-game__btn wordsearch-game__btn--secondary" onClick={handleBackToSelect}>
               {t('Retour', 'Back')}
-            </button>
+            </DibieButton>
           </div>
-        </div>
+        </DibieCard>
       </div>
     </div>
   )
