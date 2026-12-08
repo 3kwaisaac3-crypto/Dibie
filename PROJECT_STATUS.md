@@ -40,7 +40,7 @@
 - [x] Hors ligne après une visite en ligne (localStorage + Service Worker) ; essai sur un vrai téléphone concluant (Isaac, 2026-11-27 : version de production servie depuis le PC sur le Wi-Fi local, Chrome Android avec le réglage « Insecure origins treated as secure », puis mode avion) ; refait en HTTPS réel le 2026-11-30 sur https://dibie.vercel.app, sans réglage Chrome : concluant
 - [x] Bilingue Français/Anglais
 - [x] Responsive (mobile/tablette/desktop)
-- [x] Nouvelle identité visuelle (2026-12-07, PR #60 fusionnée, en ligne depuis le 2026-12-08) : logo officiel en ovale rouge (déclinaisons, icônes PWA, favicon), Dibiè Design System (jetons `src/styles/tokens.css`, polices Nunito et Inter embarquées, 13 composants `Dibie*`), écran de référence `/design-system`, tous les écrans passés du violet au rouge de marque, repères des trois niveaux, contrastes AA corrigés ; vrai téléphone non essayé ; logo vectoriel à demander au graphiste ; voir `docs/DIBIE_DESIGN_SYSTEM.md` et `docs/VALIDATION_REFONTE_DIBIE.md`
+- [x] Nouvelle identité visuelle (2026-12-07, PR #60 fusionnée, en ligne depuis le 2026-12-08) : logo officiel en ovale rouge (déclinaisons, icônes PWA, favicon), Dibiè Design System (jetons `src/styles/tokens.css`, polices Nunito et Inter embarquées, 13 composants `Dibie*`), écran de référence `/design-system`, tous les écrans passés du violet au rouge de marque, repères des trois niveaux, contrastes AA corrigés ; essai réel concluant sur téléphone, PWA installée puis mode avion (Isaac, 2026-12-08) ; logo vectoriel à demander au graphiste ; voir `docs/DIBIE_DESIGN_SYSTEM.md` et `docs/VALIDATION_REFONTE_DIBIE.md`
 
 ### Données
 - [x] 1 533 entrées structurées
