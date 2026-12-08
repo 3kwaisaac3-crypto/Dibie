@@ -27,6 +27,14 @@ import {
 import { resolveMathClass } from '../data/reglages-maths'
 import { libelleNiveau } from '../data/niveaux'
 import NumberPad from '../components/NumberPad'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieEmptyState,
+  DibieHeader,
+  levelClass
+} from '../components/dibie'
 import '../styles/PyramidGame.css'
 import '../styles/CrossNumberGame.css'
 
@@ -412,11 +420,14 @@ export default function CrossNumberGame() {
 
   // --- Écrans ---------------------------------------------------------------
 
+  // Écrans partagés avec les pyramides (PyramidGame.css, :where(.py-screen))
+  const pageClass = (base, extra = '') => `${base} py-screen ${extra} ${levelClass(mathClass.level)}`.replace(/\s+/g, ' ').trim()
+
   if (gameState === 'select') {
     return (
-      <div className="pyramid-select cn-screen">
-        <div className="pyramid-select__container">
-          <h1>{title}</h1>
+      <div className={pageClass('pyramid-select')}>
+        <DibieCard as="main" padding="lg" className="pyramid-select__container">
+          <h1 className="pyramid-select__title">{title}</h1>
           <p className="pyramid-select__intro">
             {t('Trouve chaque nombre grâce à sa définition et écris-le dans la grille, un chiffre par case. Les chiffres se croisent : un nombre trouvé aide à trouver les autres.',
               'Find each number from its clue and write it in the grid, one digit per box. The digits cross: a number you find helps with the others.')}
@@ -426,19 +437,21 @@ export default function CrossNumberGame() {
           </p>
 
           {availability === 'not-offered' && (
-            <p className="cn-notice" role="status" data-testid="cn-not-offered">
-              {t(`Pas encore de nombres croisés pour ta classe (${className}) : les nombres étudiés sont encore petits. Ce jeu s'ouvrira à partir de la classe ${FIRST_CLASS[subsystem]}.`,
-                `No number crossword yet for your class (${className}): the numbers you study are still small. This game will open from ${FIRST_CLASS[subsystem]}.`)}
+            <p className="cn-notice" role="status">
+              <span aria-hidden="true">🌱 </span>
+              <span data-testid="cn-not-offered">{t(`Pas encore de nombres croisés pour ta classe (${className}) : les nombres étudiés sont encore petits. Ce jeu s'ouvrira à partir de la classe ${FIRST_CLASS[subsystem]}.`,
+                `No number crossword yet for your class (${className}): the numbers you study are still small. This game will open from ${FIRST_CLASS[subsystem]}.`)}</span>
             </p>
           )}
           {availability === 'playable' && (
-            <div className="pyramid-select__section">
+            <section className="pyramid-select__section">
               <label className="pyramid-select__label" htmlFor="cn-seed">
                 {t('Numéro de partie (facultatif)', 'Game number (optional)')}
               </label>
               <input
                 id="cn-seed"
-                className="pyramid-select__seed"
+                className={`pyramid-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+                aria-invalid={seedError}
                 type="text"
                 inputMode="numeric"
                 value={seedInput}
@@ -446,44 +459,53 @@ export default function CrossNumberGame() {
                 placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
                 aria-describedby="cn-seed-hint"
               />
-              <p id="cn-seed-hint" className="pyramid-select__hint">
+              <p id="cn-seed-hint" className={`pyramid-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
                 {seedError
                   ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                   : t('Avec la même version de l\'application, le même numéro et la même classe donnent la même grille (toute la classe peut jouer la même) ; la langue ne change que le texte des définitions.',
                     'With the same version of the app, the same number and class give the same grid (the whole class can play the same one); the language only changes the text of the clues.')}
               </p>
-            </div>
+            </section>
           )}
 
-          {availability === 'playable' && (
-            <button className="pyramid-select__start" onClick={handleStart}>
-              {t('Commencer', 'Start')}
-            </button>
-          )}
-          <button className="pyramid-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="pyramid-select__actions">
+            {availability === 'playable' && (
+              <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleStart}>
+                {t('Commencer', 'Start')}
+              </DibieButton>
+            )}
+            <DibieButton variant="ghost" icon="←" className="pyramid-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'unavailable') {
     return (
-      <div className="pyramid-select cn-screen">
-        <div className="pyramid-select__container">
-          <h1>{title}</h1>
-          <p className="pyramid-select__intro" role="status" data-testid="cn-unavailable">
-            {t('Aucune grille n\'a pu être préparée avec ce numéro. Essaie un autre numéro ou une nouvelle partie.',
-              'No grid could be prepared with this number. Try another number or a new game.')}
-          </p>
-          <button className="pyramid-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-select__back" onClick={handleBackToSelect}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+      <div className={pageClass('pyramid-select')}>
+        <DibieCard as="main" padding="lg" className="pyramid-select__container">
+          <h1 className="pyramid-select__title">{title}</h1>
+          <DibieEmptyState
+            icon="🔢"
+            message={
+              <span role="status" data-testid="cn-unavailable">
+                {t('Aucune grille n\'a pu être préparée avec ce numéro. Essaie un autre numéro ou une nouvelle partie.',
+                  'No grid could be prepared with this number. Try another number or a new game.')}
+              </span>
+            }
+          />
+          <div className="pyramid-select__actions">
+            <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="pyramid-select__back" onClick={handleBackToSelect}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -496,14 +518,17 @@ export default function CrossNumberGame() {
   if (gameState === 'finished') {
     const s = playSummary(play)
     return (
-      <div className="pyramid-finished cn-screen cn-finished">
-        <div className="pyramid-finished__container">
-          <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
-          <p>
+      <div className={pageClass('pyramid-finished', 'cn-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="pyramid-finished__container">
+          <h1 className="pyramid-select__title"><span aria-hidden="true">🎉 </span>{t('Partie terminée !', 'Game over!')}</h1>
+          <p className="pyramid-finished__text">
             {t(`Tu as trouvé ${s.found.length} nombre(s) sur ${game.entries.length}.`,
               `You found ${s.found.length} number(s) out of ${game.entries.length}.`)}
           </p>
-          <p className="pyramid-finished__score" data-testid="cn-final-score">{score}</p>
+          <p className="pyramid-finished__points">
+            <span className="pyramid-finished__score" data-testid="cn-final-score">{score}</span>
+            <span className="pyramid-finished__unit">{t('points', 'points')}</span>
+          </p>
           <p className="pyramid-finished__errors">
             {t(`Réponses fausses pendant la partie : ${s.errors}`, `Wrong answers during the game: ${s.errors}`)}
           </p>
@@ -520,14 +545,16 @@ export default function CrossNumberGame() {
           {/* Grille complète : nombres montrés distingués des nombres trouvés (cadrage §4.4) */}
           <div className="cn-finished__grid">{renderGrid(false)}</div>
           {renderList(false)}
-          <p className="pyramid-game__seed cn-seed-line">{seedLine}</p>
-          <button className="pyramid-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <p className="pyramid-finished__seed cn-seed-line">{seedLine}</p>
+          <div className="pyramid-select__actions">
+            <DibieButton size="lg" fullWidth className="pyramid-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="pyramid-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -540,20 +567,29 @@ export default function CrossNumberGame() {
   const resolvedCount = game.entries.filter(e => isResolved(play, e.id)).length
 
   return (
-    <div className="pyramid-game cn-screen cn-game" ref={gameRef} style={{ paddingBottom: bottomHeight + 16 }}>
-      <div className="pyramid-game__header cn-header">
-        <h1>{title} - {game.className}</h1>
-        <div className="pyramid-game__progress" data-testid="cn-progress">
-          {t('Nombres', 'Numbers')} {resolvedCount} / {game.entries.length} · {score} {t('points', 'points')}
-        </div>
-        <p className="pyramid-game__seed" data-testid="cn-seed-line">{seedLine}</p>
-      </div>
+    <div className={pageClass('pyramid-game', 'cn-game')} ref={gameRef} style={{ paddingBottom: bottomHeight + 16 }}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="pyramid-game__header cn-header"
+        title={`${title} - ${game.className}`}
+        subtitle={<span className="pyramid-game__seed" data-testid="cn-seed-line">{seedLine}</span>}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐" className="pyramid-game__progress">
+            <span data-testid="cn-progress">
+              {t('Nombres', 'Numbers')} {resolvedCount} / {game.entries.length} · {score} {t('points', 'points')}
+            </span>
+          </DibieBadge>
+        }
+      />
 
-      <div className="pyramid-game__card cn-card">
+      <DibieCard as="main" padding="sm" className="pyramid-game__card cn-card">
         {renderGrid(true)}
 
-        <button
-          type="button"
+        <DibieButton
+          variant="secondary"
+          fullWidth
+          icon={listOpen ? '▲' : '▼'}
           className="cn-list-toggle"
           onClick={() => setListOpen(o => !o)}
           aria-expanded={listOpen}
@@ -562,20 +598,20 @@ export default function CrossNumberGame() {
           {listOpen
             ? t('Cacher les définitions', 'Hide the clues')
             : t(`Toutes les définitions (${game.entries.length})`, `All the clues (${game.entries.length})`)}
-        </button>
+        </DibieButton>
         <div id="cn-list-panel" hidden={!listOpen}>
           {listOpen && renderList(true)}
         </div>
 
         <div className="pyramid-game__footer">
-          <button className="pyramid-game__btn pyramid-game__btn--secondary" onClick={handleNewGame}>
+          <DibieButton variant="secondary" className="pyramid-game__btn pyramid-game__btn--secondary" onClick={handleNewGame}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="pyramid-game__btn pyramid-game__btn--secondary pyramid-game__back" onClick={handleBackToSelect}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="pyramid-game__btn pyramid-game__btn--secondary pyramid-game__back" onClick={handleBackToSelect}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
 
       {/* Bas de l'écran, fixé : définition courante, message, pavé (P11 a) */}
       <div className="cn-bottom" data-testid="cn-bottom" ref={bottomRef}>
@@ -588,9 +624,9 @@ export default function CrossNumberGame() {
         )}
         <p className="cn-feedback" role="status" aria-live="polite">{feedback}</p>
         {answerAvailable && (
-          <button className="pyramid-game__btn pyramid-game__btn--answer cn-answer" onClick={handleShowAnswer}>
+          <DibieButton variant="secondary" icon="💡" className="pyramid-game__btn pyramid-game__btn--answer cn-answer" onClick={handleShowAnswer}>
             {t('Voir la réponse', 'Show the answer')}
-          </button>
+          </DibieButton>
         )}
         {!finished && (
           <NumberPad
@@ -602,9 +638,9 @@ export default function CrossNumberGame() {
           />
         )}
         {finished && (
-          <button className="pyramid-game__btn pyramid-game__btn--validate pyramid-game__next" onClick={handleFinish}>
+          <DibieButton variant="success" size="lg" className="pyramid-game__btn pyramid-game__btn--validate pyramid-game__next" onClick={handleFinish}>
             {t('Terminer', 'Finish')}
-          </button>
+          </DibieButton>
         )}
       </div>
     </div>

@@ -1,280 +1,28 @@
-/* Nombres croisés (src/pages/CrossNumberGame.jsx) — même palette que les
-   pyramides (PyramidGame.css, dont les classes d'écran sont réutilisées).
+/* Nombres croisés (src/pages/CrossNumberGame.jsx), refaits avec les composants
+   du Dibiè Design System (2026-12-09). Les écrans de choix, de partie et de fin
+   sont ceux des pyramides (PyramidGame.css, :where(.py-screen)). Couleurs :
+   jetons de tokens.css uniquement.
    Disposition (P11 a) : grille, puis bas d'écran fixé (définition courante,
    message, pavé) ; liste des définitions repliable. Tient à 320 px. */
 
-/* Écrans de choix, de fin et de partie des nombres croisés : copie des
-   styles d'avant la refonte des pyramides (2026-12-08), limitée à cet écran
-   par :where(.cn-screen) (sans poids : les règles de ce fichier, plus bas,
-   l'emportent comme avant). À supprimer quand les nombres croisés passeront aux
-   composants Dibiè. */
-
-:where(.cn-screen).pyramid-select,
-:where(.cn-screen).pyramid-finished {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--dibie-backdrop);
-  padding: 20px;
-}
-
-:where(.cn-screen) .pyramid-select__container,
-:where(.cn-screen) .pyramid-finished__container {
-  background: white;
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  max-width: 600px;
-  width: 100%;
-  text-align: center;
-}
-
-:where(.cn-screen) .pyramid-select__container h1,
-:where(.cn-screen) .pyramid-finished__container h1 {
-  font-size: 2rem;
-  margin-bottom: 16px;
-  color: #333;
-}
-
-:where(.cn-screen) .pyramid-select__intro {
-  color: #555;
-  margin-bottom: 12px;
-}
-
-:where(.cn-screen) .pyramid-select__class {
-  color: var(--dibie-primary-hover);
-  font-weight: bold;
-  margin-bottom: 24px;
-  overflow-wrap: anywhere;
-}
-
-:where(.cn-screen) .pyramid-select__section {
-  margin-bottom: 24px;
-  text-align: left;
-}
-
-:where(.cn-screen) .pyramid-select__label {
-  display: block;
-  margin-bottom: 10px;
-  font-weight: bold;
-  color: #333;
-}
-
-:where(.cn-screen) .pyramid-select__options {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-:where(.cn-screen) .pyramid-select__btn {
-  flex: 1;
-  min-width: 120px;
-  min-height: 48px;
-  padding: 10px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-:where(.cn-screen) .pyramid-select__btn.active {
-  border-color: var(--dibie-primary);
-  background-color: var(--dibie-primary);
-  color: white;
-}
-
-:where(.cn-screen) .pyramid-select__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-:where(.cn-screen) .pyramid-select__size {
-  font-size: 0.8rem;
-  font-weight: normal;
-}
-
-:where(.cn-screen) .pyramid-select__seed {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  font-size: 1rem;
-}
-
-:where(.cn-screen) .pyramid-select__hint {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: #666;
-}
-
-:where(.cn-screen) .pyramid-select__start,
-:where(.cn-screen) .pyramid-select__back {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-:where(.cn-screen) .pyramid-select__start {
-  background: var(--dibie-primary);
-  color: white;
-}
-
-:where(.cn-screen) .pyramid-select__start:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-:where(.cn-screen) .pyramid-select__back {
-  background: #eee;
-  color: #333;
-}
-
-:where(.cn-screen) .pyramid-finished__score {
-  font-size: 3rem;
-  font-weight: bold;
-  color: var(--dibie-primary);
-  margin: 16px 0;
-}
-
-:where(.cn-screen) .pyramid-finished__errors {
-  color: #555;
-  margin-bottom: 12px;
-}
-
-/* Partie en cours */
-
-:where(.cn-screen).pyramid-game {
-  min-height: 100vh;
-  background: var(--dibie-backdrop);
-  padding: 16px;
-  padding-bottom: 72px; /* place pour le sélecteur de langue global */
-}
-
-:where(.cn-screen) .pyramid-game__header {
-  color: white;
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-:where(.cn-screen) .pyramid-game__header h1 {
-  font-size: 1.5rem;
-  margin-bottom: 6px;
-}
-
-:where(.cn-screen) .pyramid-game__progress {
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
-:where(.cn-screen) .pyramid-game__seed {
-  font-size: 0.85rem;
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
-:where(.cn-screen) .pyramid-game__card {
-  background: white;
-  border-radius: 10px;
-  padding: 16px 10px;
-  width: min(100%, 600px);
-  margin: 0 auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  text-align: center;
-}
-
-:where(.cn-screen) .pyramid-game__rule {
-  color: #555;
-  margin-bottom: 12px;
-}
-:where(.cn-screen) .pyramid-game__feedback {
-  min-height: 1.5em;
-  font-weight: bold;
-  color: var(--dibie-primary-hover);
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-}
-
-:where(.cn-screen) .pyramid-game__footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
-}
-
-:where(.cn-screen) .pyramid-game__btn {
-  flex: 1;
-  min-width: 90px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--dibie-primary);
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-:where(.cn-screen) .pyramid-game__btn--secondary {
-  background: #eee;
-  color: #333;
-}
-
-:where(.cn-screen) .pyramid-game__btn--validate {
-  background: #4caf50;
-}
-
-:where(.cn-screen) .pyramid-game__next {
-  width: 100%;
-  font-size: 1.1rem;
-}
-
-:where(.cn-screen) .pyramid-game__btn--answer {
-  display: block;
-  width: 100%;
-  margin-bottom: 12px;
-  background: #ff9800;
-}
-
-:where(.cn-screen) .pyramid-game__btn--answer:hover { background: #fb8c00; }
-
-:where(.cn-screen) .pyramid-select__btn.active:hover { background-color: var(--dibie-primary-hover); }
-:where(.cn-screen) .pyramid-select__start:hover { background: var(--dibie-primary-hover); }
-:where(.cn-screen) .pyramid-game__btn--validate:hover { background: #43a047; }
-
-
 .cn-notice {
-  background: #fff8e1;
-  border: 2px solid #ffb300;
-  border-radius: 8px;
-  padding: 12px;
-  color: #5d4037;
-  margin-bottom: 16px;
+  background: var(--dibie-warning-light);
+  border: 2px solid var(--dibie-warning);
+  border-radius: var(--dibie-radius-md);
+  padding: var(--dibie-space-3);
+  color: var(--dibie-warning-text);
 }
 
 
+/* En-tête de partie compact : la grille doit tenir au-dessus du bas fixé */
 .cn-header {
   margin-bottom: 10px;
+  padding: var(--dibie-space-2) var(--dibie-space-4);
+  row-gap: var(--dibie-space-2);
 }
 
 .cn-header h1 {
-  font-size: 1.3rem;
-  margin-bottom: 2px;
+  font-size: var(--dibie-text-lg);
 }
 
 .cn-card {
@@ -343,8 +91,8 @@
   justify-content: center;
   border: 2px solid var(--dibie-primary);
   border-radius: 6px;
-  background: white;
-  color: #333;
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   font-size: clamp(1.2rem, 7vw, 1.9rem);
@@ -377,25 +125,25 @@ button.cn-cell {
 
 .cn-cell--cursor {
   border-color: var(--dibie-primary-hover);
-  box-shadow: 0 0 0 3px rgba(142, 29, 20, 0.45);
+  box-shadow: 0 0 0 3px var(--dibie-red-muted);
   background: var(--dibie-red-muted);
 }
 
 .cn-cell--found {
-  background: #c8f2d0;
-  border-color: #4caf50;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  border-color: var(--dibie-success);
+  color: var(--dibie-success-text);
 }
 
 .cn-cell--shown {
-  background: #eceff1;
-  border-color: #90a4ae;
-  color: #455a64;
+  background: var(--dibie-surface-muted);
+  border-color: var(--dibie-gray-mid);
+  color: var(--dibie-gray-dark);
 }
 
 .cn-cell--revealed {
-  background: #ffe0b2;
-  border-color: #fb8c00;
+  background: var(--dibie-warning-light);
+  border-color: var(--dibie-warning);
   color: var(--dibie-warning-text);
 }
 
@@ -406,8 +154,8 @@ button.cn-cell {
 }
 
 .cn-cell--wrong {
-  border-color: #e53935;
-  background: #ffebee;
+  border-color: var(--dibie-error);
+  background: var(--dibie-error-light);
 }
 
 .cn-cell:focus-visible {
@@ -419,27 +167,15 @@ button.cn-cell {
 button.cn-cell--open:hover { background: var(--dibie-red-light); }
 button.cn-cell--in-entry:hover { background: var(--dibie-red-light); }
 button.cn-cell--cursor:hover { background: var(--dibie-red-muted); }
-button.cn-cell--found:hover { background: #c8f2d0; }
-button.cn-cell--shown:hover { background: #eceff1; }
-button.cn-cell--revealed:hover { background: #ffe0b2; }
-button.cn-cell--wrong:hover { background: #ffebee; }
+button.cn-cell--found:hover { background: var(--dibie-success-light); }
+button.cn-cell--shown:hover { background: var(--dibie-surface-muted); }
+button.cn-cell--revealed:hover { background: var(--dibie-warning-light); }
+button.cn-cell--wrong:hover { background: var(--dibie-error-light); }
 
 /* Liste repliable des définitions */
 .cn-list-toggle {
-  display: block;
-  width: 100%;
-  min-height: 44px;
   margin: 4px 0 8px;
-  padding: 8px;
-  border: 2px solid var(--dibie-primary);
-  border-radius: 6px;
-  background: white;
-  color: var(--dibie-red-darker);
-  font-weight: bold;
-  cursor: pointer;
 }
-
-.cn-list-toggle:hover { background: var(--dibie-red-light); }
 
 .cn-list {
   display: grid;
@@ -467,10 +203,10 @@ button.cn-cell--wrong:hover { background: #ffebee; }
   width: 100%;
   min-height: 40px;
   padding: 6px 8px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--dibie-border);
   border-radius: 6px;
-  background: white;
-  color: #333;
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
   text-align: left;
   font-size: 1rem;
   overflow-wrap: anywhere;
@@ -486,7 +222,7 @@ button.cn-list__item--active:hover {
 }
 
 .cn-list__item--resolved {
-  color: #555;
+  color: var(--dibie-text-muted);
 }
 
 button.cn-list__item:disabled {
@@ -499,8 +235,8 @@ button.cn-list__item:disabled {
   color: var(--dibie-primary-hover);
 }
 
-.cn-list__answer--found { color: #1b5e20; font-weight: bold; }
-.cn-list__answer--shown { color: #455a64; font-weight: bold; }
+.cn-list__answer--found { color: var(--dibie-success-text); font-weight: bold; }
+.cn-list__answer--shown { color: var(--dibie-gray-dark); font-weight: bold; }
 
 /* Bas d'écran fixé : définition courante, message, pavé (P11 a). La page
    réserve sa hauteur en bas (CrossNumberGame.jsx, ResizeObserver) */
@@ -514,15 +250,15 @@ button.cn-list__item:disabled {
      (fixé en bas à droite au-delà de 768 px) */
   width: min(100%, 480px);
   padding: 8px 10px 10px;
-  background: white;
+  background: var(--dibie-surface);
   border-radius: 10px 10px 0 0;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--dibie-shadow-lg);
   text-align: center;
 }
 
 .cn-current {
   font-size: 1.1rem;
-  color: #333;
+  color: var(--dibie-text);
   margin-bottom: 2px;
   overflow-wrap: anywhere;
 }
@@ -576,13 +312,37 @@ button.cn-list__item:disabled {
 }
 
 .cn-seed-line {
-  color: #555;
+  color: var(--dibie-text-muted);
   margin: 12px 0 4px;
 }
 
 @media (max-width: 400px) {
   .cn-game {
     padding: 8px;
+  }
+
+  /* Petit écran : sans le logo (il reste sur les écrans de choix et de fin) */
+  .cn-header {
+    margin-bottom: 6px;
+    padding: 6px var(--dibie-space-3);
+    gap: 2px var(--dibie-space-2);
+  }
+
+  .cn-header .dibie-header__logo {
+    display: none;
+  }
+
+  .cn-header .dibie-header__actions {
+    margin-left: 0;
+  }
+
+  /* Points en simple ligne de texte (même contenu que la pastille) */
+  .cn-header .dibie-badge {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--dibie-text-sm);
   }
 
   .cn-header h1 {
