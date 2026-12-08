@@ -6,6 +6,17 @@ import { crosswordSubjects, defaultCrosswordSubject, createCrosswordGame } from 
 import { newSeed, isValidSeed } from '../utils/wordSearchGame'
 import { MATIERES, MATIERE_TOUTES, filtrerParMatiere, libelleMatiere, libelleSujet, titreDeGrille } from '../data/sujets-matieres'
 import { libelleNiveau } from '../data/niveaux'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieEmptyState,
+  DibieHeader,
+  DibieModal,
+  DibieProgress,
+  levelClass,
+  levelMeta
+} from '../components/dibie'
 import '../styles/CrosswordGame.css'
 
 // Valeurs internes en français (moteur, scores enregistrés) ; seul l'affichage est traduit
@@ -239,115 +250,142 @@ export default function CrosswordGame() {
     setCurrentPage('studentDashboard')
   }
 
+  const fr = language === 'fr'
+  const pageClass = (base) => `${base} ${levelClass(level)}`.trim()
+
   if (gameState === 'select') {
     return (
-      <div className="crossword-select">
-        <div className="crossword-select__container">
-          <h1>{language === 'fr' ? 'Mots croisés' : 'Crossword'}</h1>
+      <div className={pageClass('crossword-select')}>
+        <DibieCard as="main" padding="lg" className="crossword-select__container">
+          <h1 className="crossword-select__title">{fr ? 'Mots croisés' : 'Crossword'}</h1>
 
-          <div className="crossword-select__section">
-            <label>{language === 'fr' ? 'Type de Puzzle' : 'Puzzle Type'}</label>
-            <div className="crossword-select__options">
+          <section className="crossword-select__section" aria-labelledby="crossword-type-label">
+            <h2 id="crossword-type-label" className="crossword-select__label">{fr ? 'Type de Puzzle' : 'Puzzle Type'}</h2>
+            <div className="crossword-select__options" role="group" aria-labelledby="crossword-type-label">
               {PUZZLE_TYPES.map(t => (
-                <button key={t} className={`crossword-select__btn ${puzzleType === t ? 'active' : ''}`} onClick={() => setPuzzleType(t)}>
+                <DibieButton
+                  key={t}
+                  variant={puzzleType === t ? 'primary' : 'secondary'}
+                  className={`crossword-select__btn ${puzzleType === t ? 'active' : ''}`.trim()}
+                  onClick={() => setPuzzleType(t)}
+                  aria-pressed={puzzleType === t}
+                >
                   {typeLabel(t)}
-                </button>
+                </DibieButton>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="crossword-select__section">
-            <label>{language === 'fr' ? 'Niveau' : 'Level'}</label>
-            <div className="crossword-select__options">
-              {levels.map(l => (
-                <button key={l} className={`crossword-select__btn ${level === l ? 'active' : ''}`} onClick={() => setLevel(l)}>
-                  {libelleNiveau(l, language)}
-                </button>
-              ))}
+          <section className="crossword-select__section" aria-labelledby="crossword-level-label">
+            <h2 id="crossword-level-label" className="crossword-select__label">{fr ? 'Niveau' : 'Level'}</h2>
+            <div className="crossword-select__options" role="group" aria-labelledby="crossword-level-label">
+              {levels.map(l => {
+                const meta = levelMeta(l)
+                return (
+                  <DibieButton
+                    key={l}
+                    variant={level === l ? 'primary' : 'secondary'}
+                    icon={meta?.symbol}
+                    className={`crossword-select__btn ${level === l ? 'active' : ''}`.trim()}
+                    onClick={() => setLevel(l)}
+                    aria-pressed={level === l}
+                  >
+                    {libelleNiveau(l, language)}
+                  </DibieButton>
+                )
+              })}
             </div>
-          </div>
+          </section>
 
-          <div className="crossword-select__section">
-            <label id="crossword-matiere-label">{language === 'fr' ? 'Matière' : 'Subject area'}</label>
+          <section className="crossword-select__section" aria-labelledby="crossword-matiere-label">
+            <h2 id="crossword-matiere-label" className="crossword-select__label">{fr ? 'Matière' : 'Subject area'}</h2>
             <div className="crossword-select__options crossword-select__matieres" role="group" aria-labelledby="crossword-matiere-label">
               {MATIERES.map(m => (
-                <button key={m.id} className={`crossword-select__btn ${matiere === m.id ? 'active' : ''}`} onClick={() => chooseMatiere(m.id)} aria-pressed={matiere === m.id}>
+                <DibieButton
+                  key={m.id}
+                  variant={matiere === m.id ? 'primary' : 'secondary'}
+                  className={`crossword-select__btn ${matiere === m.id ? 'active' : ''}`.trim()}
+                  onClick={() => chooseMatiere(m.id)}
+                  aria-pressed={matiere === m.id}
+                >
                   {libelleMatiere(m.id, language)}
-                </button>
+                </DibieButton>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="crossword-select__section">
-            <label>{language === 'fr' ? 'Sujet' : 'Topic'}</label>
+          <section className="crossword-select__section" aria-labelledby="crossword-sujet-label">
+            <h2 id="crossword-sujet-label" className="crossword-select__label">{fr ? 'Sujet' : 'Topic'}</h2>
             {emptyMatiere && (
               <p className="crossword-select__empty" role="status">
-                {language === 'fr'
+                <span aria-hidden="true">🗂️ </span>
+                {fr
                   ? `Aucun sujet en ${libelleMatiere(matiere, language)} pour le niveau ${level}. Choisis une autre matière ou un autre niveau.`
                   : `No topics in ${libelleMatiere(matiere, language)} for ${libelleNiveau(level, language)}. Choose another subject area or level.`}
               </p>
             )}
             <div className="crossword-select__grid">
-              {displayedSubjects.map(({ subject: s, playable }) => {
-                const unavailable = !playable
-                return (
-                  <button
-                    key={s}
-                    className={`crossword-select__subject ${subject === s ? 'active' : ''}`}
-                    onClick={() => setSubject(s)}
-                    disabled={unavailable}
-                  >
-                    {libelleSujet(s, language)}
-                    {unavailable && (
-                      <span className="crossword-select__soon">
-                        {language === 'fr' ? 'bientôt disponible' : 'coming soon'}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
+              {displayedSubjects.map(({ subject: s, playable }) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`crossword-select__subject ${subject === s ? 'active' : ''}`.trim()}
+                  onClick={() => setSubject(s)}
+                  disabled={!playable}
+                  aria-pressed={subject === s}
+                >
+                  {libelleSujet(s, language)}
+                  {!playable && (
+                    <span className="crossword-select__soon">
+                      {fr ? 'bientôt disponible' : 'coming soon'}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
-          </div>
+          </section>
 
-          <div className="crossword-select__section">
-            <label htmlFor="crossword-seed">
-              {language === 'fr' ? 'Numéro de grille (facultatif)' : 'Grid number (optional)'}
+          <section className="crossword-select__section">
+            <label className="crossword-select__label" htmlFor="crossword-seed">
+              {fr ? 'Numéro de grille (facultatif)' : 'Grid number (optional)'}
             </label>
             <input
               id="crossword-seed"
-              className="crossword-select__seed"
+              className={`crossword-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
               type="text"
               inputMode="numeric"
               value={seedInput}
               onChange={e => setSeedInput(e.target.value)}
-              placeholder={language === 'fr' ? 'Laisser vide pour une nouvelle grille' : 'Leave empty for a new grid'}
+              placeholder={fr ? 'Laisser vide pour une nouvelle grille' : 'Leave empty for a new grid'}
               aria-describedby="crossword-seed-hint"
+              aria-invalid={seedError}
             />
-            <p id="crossword-seed-hint" className="crossword-select__hint">
+            <p id="crossword-seed-hint" className={`crossword-select__seed-hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
-                ? (language === 'fr' ? 'Numéro invalide : un nombre entier de 0 à 4294967295.' : 'Invalid number: a whole number from 0 to 4294967295.')
-                : (language === 'fr'
+                ? (fr ? 'Numéro invalide : un nombre entier de 0 à 4294967295.' : 'Invalid number: a whole number from 0 to 4294967295.')
+                : (fr
                     ? 'Avec la même version de l\'application, le même numéro, le même niveau, le même type et le même sujet donnent la même grille.'
                     : 'With the same version of the app, the same number, level, type and topic give the same grid.')}
             </p>
-          </div>
+          </section>
 
-          <button className="crossword-select__start" onClick={handleStartGame} disabled={!canStart}>
-            {language === 'fr' ? 'Commencer' : 'Start'}
-          </button>
-          <button className="crossword-select__back" onClick={handleBackToDashboard}>
-            {language === 'fr' ? 'Retour' : 'Back'}
-          </button>
+          <DibieButton size="lg" fullWidth className="crossword-select__start" onClick={handleStartGame} disabled={!canStart}>
+            {fr ? 'Commencer' : 'Start'}
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="crossword-select__back" onClick={handleBackToDashboard}>
+            {fr ? 'Retour' : 'Back'}
+          </DibieButton>
           {noPlayableSubject && (
             <p className="crossword-select__hint">
-              {language === 'fr'
+              {fr
                 ? 'Aucun sujet ne permet encore une grille pour ce niveau et ce type.'
                 : 'No topic can make a grid yet for this level and type.'}
             </p>
           )}
           {!noPlayableSubject && subjectUnavailable && (
             <p className="crossword-select__hint">
-              {language === 'fr'
+              {fr
                 ? 'Pas assez de mots pour une grille sur ce sujet : choisis un autre sujet.'
                 : 'Not enough words for a grid on this topic: choose another topic.'}
             </p>
@@ -355,44 +393,57 @@ export default function CrosswordGame() {
           {/* Filet de sécurité */}
           {subject !== '' && listReady && vocabularyReady && !subjectUnavailable && vocabulary.length === 0 && (
             <p className="crossword-select__hint">
-              {language === 'fr' ? 'Aucun mot disponible pour ce niveau/sujet.' : 'No words available for this level/topic.'}
+              {fr ? 'Aucun mot disponible pour ce niveau/sujet.' : 'No words available for this level/topic.'}
             </p>
           )}
-        </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'unavailable') {
     return (
-      <div className="crossword-finished">
-        <div className="crossword-finished__container">
-          <p role="status">
-            {language === 'fr'
-              ? 'Cette grille n\'est pas disponible pour le moment. Essaie une nouvelle grille.'
-              : 'This grid is not available right now. Try a new grid.'}
-          </p>
-          <button className="crossword-finished__button" onClick={handleNewGrid}>
-            {language === 'fr' ? 'Nouvelle grille' : 'New grid'}
-          </button>
-          <button className="crossword-finished__button" onClick={() => setGameState('select')}>
-            {language === 'fr' ? 'Retour' : 'Back'}
-          </button>
-        </div>
+      <div className={pageClass('crossword-finished')}>
+        <DibieCard as="main" padding="lg" className="crossword-finished__container">
+          <h1 className="crossword-select__title">{fr ? 'Mots croisés' : 'Crossword'}</h1>
+          <DibieEmptyState
+            icon="🧩"
+            message={
+              <span role="status">
+                {fr
+                  ? 'Cette grille n\'est pas disponible pour le moment. Essaie une nouvelle grille.'
+                  : 'This grid is not available right now. Try a new grid.'}
+              </span>
+            }
+          />
+          <div className="crossword-finished__actions">
+            <DibieButton size="lg" fullWidth className="crossword-finished__button" onClick={handleNewGrid}>
+              {fr ? 'Nouvelle grille' : 'New grid'}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="crossword-finished__button" onClick={() => setGameState('select')}>
+              {fr ? 'Retour' : 'Back'}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'playing') {
     return (
-      <div className="crossword-game">
-        <div className="crossword-game__header">
-          <h1>{libelleNiveau(level, language)} ({typeLabel(puzzleType)})</h1>
-          <p className="crossword-game__seed">
-            {language === 'fr' ? 'Grille n°' : 'Grid no.'} {game?.seed}
-          </p>
-          <div className="crossword-game__score">Score: <strong>{score}</strong></div>
-        </div>
+      <div className={pageClass('crossword-game')}>
+        <DibieHeader
+          variant="light"
+          logoSize="sm"
+          className="crossword-game__header"
+          title={`${libelleNiveau(level, language)} (${typeLabel(puzzleType)})`}
+          subtitle={<span className="crossword-game__seed">{fr ? 'Grille n°' : 'Grid no.'} {game?.seed}</span>}
+          actions={
+            <DibieBadge tone="neutral" icon="⭐" className="crossword-game__score">
+              Score : <strong>{score}</strong>
+            </DibieBadge>
+          }
+        />
         <div className="crossword-game__container">
           {game ? (
             <>
@@ -406,47 +457,53 @@ export default function CrosswordGame() {
                 onLettersChange={setHasLetters}
                 subject={titreDeGrille(game, subject, language)}
               />
-              <div className="crossword-game__progress">
-                <p>{answered.length} / {placedCount} {language === 'fr' ? 'mots' : 'words'}</p>
-                {placedCount > 0 && answered.length >= Math.floor(placedCount * 0.7) && (
-                  <button className="crossword-game__finish" onClick={handleFinishGame}>
-                    {language === 'fr' ? 'Terminer' : 'Finish'}
-                  </button>
-                )}
-                <button className="crossword-game__new" onClick={handleNewGrid}>
-                  {language === 'fr' ? 'Nouvelle grille' : 'New grid'}
-                </button>
-              </div>
-              {confirmNewGrid && (
-                <div className="crossword-confirm__overlay">
-                  <div
-                    className="crossword-confirm"
-                    role="alertdialog"
-                    aria-modal="true"
-                    aria-labelledby="crossword-confirm-text"
-                    onKeyDown={e => { if (e.key === 'Escape') setConfirmNewGrid(false) }}
-                  >
-                    <p id="crossword-confirm-text">
-                      {language === 'fr'
-                        ? 'Abandonner cette grille et en commencer une nouvelle ? Les mots trouvés ne seront pas comptés.'
-                        : 'Leave this grid and start a new one? The words you found will not be counted.'}
-                    </p>
-                    <div className="crossword-confirm__buttons">
-                      <button ref={cancelNewGridRef} className="crossword-confirm__cancel" onClick={() => setConfirmNewGrid(false)}>
-                        {language === 'fr' ? 'Non, continuer' : 'No, keep playing'}
-                      </button>
-                      <button className="crossword-confirm__ok" onClick={startNewGrid}>
-                        {language === 'fr' ? 'Oui, nouvelle grille' : 'Yes, new grid'}
-                      </button>
-                    </div>
-                  </div>
+              <DibieCard tone="brand" className="crossword-game__progress">
+                <DibieProgress
+                  value={answered.length}
+                  max={placedCount}
+                  label={fr ? 'Mots trouvés' : 'Words found'}
+                  valueText={`${answered.length} / ${placedCount} ${fr ? 'mots' : 'words'}`}
+                />
+                <div className="crossword-game__actions">
+                  {placedCount > 0 && answered.length >= Math.floor(placedCount * 0.7) && (
+                    <DibieButton variant="success" className="crossword-game__finish" onClick={handleFinishGame}>
+                      {fr ? 'Terminer' : 'Finish'}
+                    </DibieButton>
+                  )}
+                  <DibieButton variant="secondary" className="crossword-game__new" onClick={handleNewGrid}>
+                    {fr ? 'Nouvelle grille' : 'New grid'}
+                  </DibieButton>
                 </div>
+              </DibieCard>
+              {confirmNewGrid && (
+                <DibieModal
+                  open
+                  role="alertdialog"
+                  className="crossword-confirm"
+                  title={fr ? 'Nouvelle grille ?' : 'New grid?'}
+                  closeLabel={fr ? 'Fermer' : 'Close'}
+                  onClose={() => setConfirmNewGrid(false)}
+                  actions={
+                    <>
+                      <DibieButton ref={cancelNewGridRef} variant="secondary" className="crossword-confirm__cancel" onClick={() => setConfirmNewGrid(false)}>
+                        {fr ? 'Non, continuer' : 'No, keep playing'}
+                      </DibieButton>
+                      <DibieButton className="crossword-confirm__ok" onClick={startNewGrid}>
+                        {fr ? 'Oui, nouvelle grille' : 'Yes, new grid'}
+                      </DibieButton>
+                    </>
+                  }
+                >
+                  <p id="crossword-confirm-text">
+                    {fr
+                      ? 'Abandonner cette grille et en commencer une nouvelle ? Les mots trouvés ne seront pas comptés.'
+                      : 'Leave this grid and start a new one? The words you found will not be counted.'}
+                  </p>
+                </DibieModal>
               )}
             </>
           ) : (
-            <div className="crossword-game__loading">
-              {language === 'fr' ? 'Aucun mot' : 'No words'}
-            </div>
+            <DibieEmptyState className="crossword-game__loading" icon="🧩" message={fr ? 'Aucun mot' : 'No words'} />
           )}
         </div>
       </div>
@@ -455,22 +512,25 @@ export default function CrosswordGame() {
 
   if (gameState === 'finished') {
     return (
-      <div className="crossword-finished">
-        <div className="crossword-finished__container">
-          <h1>🎉 {language === 'fr' ? 'Bravo!' : 'Great!'}</h1>
-          <div className="crossword-finished__score">
-            <p className="crossword-finished__score-value">{score}</p>
-          </div>
-          <p className="crossword-game__seed">
-            {language === 'fr' ? 'Grille n°' : 'Grid no.'} {game?.seed} · {libelleSujet(subject, language)}
+      <div className={pageClass('crossword-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="crossword-finished__container">
+          <h1 className="crossword-select__title"><span aria-hidden="true">🎉 </span>{fr ? 'Bravo !' : 'Great!'}</h1>
+          <p className="crossword-finished__score">
+            <span className="crossword-finished__score-value">{score}</span>
+            <span className="crossword-finished__unit">{fr ? 'points' : 'points'}</span>
           </p>
-          <button className="crossword-finished__button" onClick={handleNewGrid}>
-            {language === 'fr' ? 'Nouvelle grille' : 'New grid'}
-          </button>
-          <button className="crossword-finished__button" onClick={handleBackToDashboard}>
-            {language === 'fr' ? 'Retour' : 'Back'}
-          </button>
-        </div>
+          <p className="crossword-finished__seed">
+            {fr ? 'Grille n°' : 'Grid no.'} {game?.seed} · {libelleSujet(subject, language)}
+          </p>
+          <div className="crossword-finished__actions">
+            <DibieButton size="lg" fullWidth className="crossword-finished__button" onClick={handleNewGrid}>
+              {fr ? 'Nouvelle grille' : 'New grid'}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="crossword-finished__button" onClick={handleBackToDashboard}>
+              {fr ? 'Retour' : 'Back'}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
