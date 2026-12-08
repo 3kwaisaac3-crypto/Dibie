@@ -1,77 +1,172 @@
-/* Grilles du maître (L16, phase 6, lot B) : liste des grilles et en-têtes.
-   La grille elle-même est celle des mots croisés (EclipseGrid.css) ; les
-   écrans réutilisent les classes de CrosswordGame.css. */
+/* Grilles du maître (L16, phase 6, lot B), refaites avec les composants du
+   Dibiè Design System (2026-12-08). La grille elle-même reste celle des mots
+   croisés (EclipseGrid.css) dans .crossword-game__container : la taille des
+   cases en dépend. Couleurs : jetons de tokens.css uniquement. */
 
-.master-grid-select h1 {
-  font-size: 1.6rem;
+/* --- Page (choix et fin) --- */
+.master-grid-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--dibie-space-5);
+  background: var(--dibie-backdrop);
+}
+
+.master-grid-select,
+.master-grid-finished {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-5);
+  width: 100%;
+  max-width: 640px;
+}
+
+.master-grid-finished {
+  max-width: 440px;
+  text-align: center;
+}
+
+.master-grid-select__title,
+.master-grid-finished__title {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-2xl);
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
 .master-grid-select__level {
-  margin: 0 0 20px;
-  text-align: center;
-  color: #333;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dibie-space-2);
+  color: var(--dibie-text);
+}
+
+/* --- Choix --- */
+.master-grid-select__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
+}
+
+.master-grid-select__label {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
 }
 
 .master-grid-select__matieres {
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--dibie-space-2);
 }
 
-.master-grid-select__matieres .crossword-select__btn {
+.master-grid-select__matieres .dibie-btn {
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .master-grid-list {
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  list-style: none;
 }
 
-.master-grid-list__item {
+/* Carte de jeu en ligne : icône à gauche, titre et détails à droite */
+.master-grid-list .master-grid-list__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--dibie-space-3);
   width: 100%;
-  min-height: 48px;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  background: white;
   text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: border-color 0.2s ease;
 }
 
-.master-grid-list__item:hover,
-.master-grid-list__item:focus-visible {
-  border-color: var(--dibie-primary);
+.master-grid-list__item .dibie-game-card__icon {
+  grid-row: span 2;
 }
 
 .master-grid-list__title {
-  font-weight: bold;
-  color: #333;
   overflow-wrap: anywhere;
 }
 
 .master-grid-list__meta {
-  font-size: 0.9rem;
-  color: #555;
+  color: var(--dibie-text-muted);
 }
 
-.master-grid-game .crossword-game__header h1 {
-  font-size: 1.3rem;
+.master-grid-select__hint,
+.master-grid-game__hint {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+}
+
+/* --- Fin --- */
+.master-grid-finished__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--dibie-success-text);
+}
+
+.master-grid-finished__score .crossword-finished__score-value {
   margin: 0;
+  color: inherit;
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-3xl);
+  font-weight: var(--dibie-weight-bold);
+  line-height: 1.1;
+}
+
+.master-grid-finished__unit {
+  font-weight: var(--dibie-weight-bold);
+}
+
+.master-grid-finished__grid,
+.master-grid-finished__count {
+  color: var(--dibie-text);
   overflow-wrap: anywhere;
 }
 
-.master-grid-game__done {
-  font-weight: bold;
+.master-grid-finished__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
 }
 
-.master-grid-finished__count {
-  color: #333;
+/* --- Partie --- */
+.master-grid-game__header {
+  margin-bottom: var(--dibie-space-5);
+}
+
+.master-grid-game__header .dibie-header__title {
+  font-size: var(--dibie-text-lg);
+}
+
+.master-grid-game__progress {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--dibie-space-4);
+  margin-top: var(--dibie-space-5);
+  text-align: center;
+}
+
+.master-grid-game__progress .dibie-feedback {
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .master-grid-page {
+    padding: var(--dibie-space-3);
+  }
+
+  .master-grid-game__header {
+    margin: 0 var(--dibie-space-2) var(--dibie-space-4);
+    padding: var(--dibie-space-3);
+  }
 }

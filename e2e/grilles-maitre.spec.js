@@ -21,6 +21,13 @@ const scoresL16 = async (page) =>
 const lignesL16 = async (page) =>
   (await page.evaluate(() => JSON.parse(localStorage.getItem('dibieProgress') || '[]'))).filter(l => l.gameType === 'masterGrid')
 
+// Progression de la partie : barre accessible (DibieProgress), texte visible et annoncé
+async function progression(page, texte) {
+  const barre = page.getByRole('progressbar', { name: 'Mots trouvés' })
+  await expect(barre).toHaveAttribute('aria-valuetext', texte)
+  await expect(page.locator('.master-grid-game__progress .dibie-progress__value')).toHaveText(texte)
+}
+
 const caseGrille = (page, r, c) => page.locator(`.eclipse-input[aria-label="Ligne ${r + 1}, colonne ${c + 1}"]`)
 
 async function entrer(page, niveau, pseudo = 'Eleve L16') {
@@ -110,14 +117,14 @@ test('Partie complète (G017, CE1-CE2) : 10 points par mot, score enregistré un
   await expect(page.locator('.eclipse-input')).toHaveCount(ouvertes)
   await expect(page.locator('.eclipse-header h2')).toHaveText(mg.titre)
   await expect(page.locator('.clue')).toHaveCount(mg.mots.length)
-  await expect(page.getByTestId('mg-progress')).toHaveText(`0 / ${mg.mots.length} mots`)
+  await progression(page, `0 / ${mg.mots.length} mots`)
 
   for (let r = 0; r < mg.hauteur; r++) {
     for (let c = 0; c < mg.largeur; c++) {
       if (mg.lignes[r][c] !== '.') await ecrire(page, r, c, mg.lignes[r][c].toLowerCase())
     }
   }
-  await expect(page.getByTestId('mg-progress')).toHaveText(`${mg.mots.length} / ${mg.mots.length} mots`)
+  await progression(page, `${mg.mots.length} / ${mg.mots.length} mots`)
   await expect(page.getByTestId('mg-score')).toHaveText(String(mg.mots.length * 10))
   await expect(page.locator('.master-grid-game__done')).toHaveText(`Grille terminée ! ${mg.mots.length * 10} points enregistrés.`)
 
@@ -152,7 +159,7 @@ test('Saisie comme les mots croisés : lettres accentuées acceptées, mot perdu
   await caseGrille(page, mot.ligne, mot.colonne).click()
   await page.keyboard.press('Backspace')
   await expect(page.getByTestId('mg-score')).toHaveText('0')
-  await expect(page.getByTestId('mg-progress')).toHaveText(`0 / ${mg.mots.length} mots`)
+  await progression(page, `0 / ${mg.mots.length} mots`)
   // Aucun score enregistré tant que la partie n'est pas finie ; la ligne de progression reste
   expect(await scoresL16(page)).toHaveLength(0)
   expect((await lignesL16(page)).map(l => l.itemId)).toEqual([mot.id])
