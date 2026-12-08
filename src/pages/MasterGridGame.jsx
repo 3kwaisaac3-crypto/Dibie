@@ -15,6 +15,18 @@ import {
   canFinish
 } from '../utils/grillesMaitrePlay'
 import { libelleNiveau } from '../data/niveaux'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieEmptyState,
+  DibieFeedback,
+  DibieGameCard,
+  DibieHeader,
+  DibieProgress,
+  levelClass,
+  levelMeta
+} from '../components/dibie'
 import '../styles/CrosswordGame.css'
 import '../styles/MasterGridGame.css'
 
@@ -130,100 +142,126 @@ export default function MasterGridGame() {
     libelleLangueGrille(g.langue, language)
   ].join(' · ')
 
+  const meta = levelMeta(level)
+  const levelBadge = (lvl) => {
+    const m = levelMeta(lvl)
+    return (
+      <DibieBadge tone={m?.tone ?? 'neutral'} icon={m?.symbol}>
+        {libelleNiveau(lvl, language)}
+      </DibieBadge>
+    )
+  }
+  const pageClass = `master-grid-page ${levelClass(level)}`.trim()
+
   if (gameState === 'select') {
     return (
-      <div className="crossword-select">
-        <div className="crossword-select__container master-grid-select">
-          <h1>{title}</h1>
+      <div className={pageClass}>
+        <DibieCard as="main" padding="lg" className="master-grid-select">
+          <h1 className="master-grid-select__title">{title}</h1>
           <p className="master-grid-select__level">
-            {t('Niveau', 'Level')} : <strong>{libelleNiveau(level, language)}</strong>
+            {t('Niveau', 'Level')} : {levelBadge(level)}
           </p>
 
           {grids.length === 0 ? (
-            <p className="crossword-select__empty" role="status">
-              {t('Pas encore de grille pour ton niveau.', 'No grids for your level yet.')}
-            </p>
+            <DibieEmptyState
+              icon={meta?.symbol ?? '🗂️'}
+              message={<span role="status">{t('Pas encore de grille pour ton niveau.', 'No grids for your level yet.')}</span>}
+            />
           ) : (
             <>
-              <div className="crossword-select__section">
-                <label id="master-grid-matiere-label">{t('Matière', 'Subject area')}</label>
-                <div className="crossword-select__options master-grid-select__matieres" role="group" aria-labelledby="master-grid-matiere-label">
+              <section className="master-grid-select__section" aria-labelledby="master-grid-matiere-label">
+                <h2 id="master-grid-matiere-label" className="master-grid-select__label">{t('Matière', 'Subject area')}</h2>
+                <div className="master-grid-select__matieres" role="group" aria-labelledby="master-grid-matiere-label">
                   {[MATIERE_TOUTES, ...matieres].map(m => (
-                    <button
+                    <DibieButton
                       key={m}
-                      className={`crossword-select__btn ${matiere === m ? 'active' : ''}`}
+                      variant={matiere === m ? 'primary' : 'secondary'}
                       onClick={() => setMatiere(m)}
                       aria-pressed={matiere === m}
                     >
                       {m === MATIERE_TOUTES ? t('Toutes', 'All') : libelleMatiereGrille(m, language)}
-                    </button>
+                    </DibieButton>
                   ))}
                 </div>
-              </div>
+              </section>
 
-              <div className="crossword-select__section">
-                <label id="master-grid-list-label">{t('Grilles', 'Grids')}</label>
+              <section className="master-grid-select__section" aria-labelledby="master-grid-list-label">
+                <h2 id="master-grid-list-label" className="master-grid-select__label">{t('Grilles', 'Grids')}</h2>
                 <ul className="master-grid-list" aria-labelledby="master-grid-list-label">
                   {shown.map(g => (
                     <li key={g.id}>
-                      <button className="master-grid-list__item" data-grid={g.id} onClick={() => startGrid(g)}>
-                        <span className="master-grid-list__title" lang={g.langue}>{g.titre}</span>
-                        <span className="master-grid-list__meta">{gridLine(g)}</span>
-                      </button>
+                      <DibieGameCard
+                        className="master-grid-list__item"
+                        data-grid={g.id}
+                        icon="✏️"
+                        name={<span className="master-grid-list__title" lang={g.langue}>{g.titre}</span>}
+                        description={<span className="master-grid-list__meta">{gridLine(g)}</span>}
+                        onClick={() => startGrid(g)}
+                      />
                     </li>
                   ))}
                 </ul>
                 {grids.some(g => g.langue !== (language === 'fr' ? 'fr' : 'en')) && (
-                  <p className="crossword-select__hint">
+                  <p className="master-grid-select__hint">
                     {t('Chaque grille reste dans la langue où son auteur l\'a écrite.',
                       'Each grid stays in the language its author wrote it in.')}
                   </p>
                 )}
-              </div>
+              </section>
             </>
           )}
 
-          <button className="crossword-select__back" onClick={backToDashboard}>
+          <DibieButton variant="ghost" icon="←" onClick={backToDashboard}>
             {t('Retour', 'Back')}
-          </button>
-        </div>
+          </DibieButton>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'finished') {
     return (
-      <div className="crossword-finished">
-        <div className="crossword-finished__container">
-          <h1>🎉 {t('Bravo !', 'Great!')}</h1>
-          <div className="crossword-finished__score">
-            <p className="crossword-finished__score-value">{score}</p>
-          </div>
-          <p className="crossword-game__seed" lang={masterGrid?.langue}>{masterGrid?.titre}</p>
+      <div className={pageClass}>
+        <DibieCard as="main" padding="lg" tone="success" className="master-grid-finished">
+          <h1 className="master-grid-finished__title"><span aria-hidden="true">🎉 </span>{t('Bravo !', 'Great!')}</h1>
+          <p className="master-grid-finished__score">
+            <span className="crossword-finished__score-value">{score}</span>
+            <span className="master-grid-finished__unit">{t('points', 'points')}</span>
+          </p>
+          <p className="master-grid-finished__grid" lang={masterGrid?.langue}>{masterGrid?.titre}</p>
           <p className="master-grid-finished__count">
             {t(`${answered.length} mots trouvés sur ${wordCount}`, `${answered.length} of ${wordCount} words found`)}
           </p>
-          <button className="crossword-finished__button" onClick={backToList}>
-            {t('Autre grille', 'Another grid')}
-          </button>
-          <button className="crossword-finished__button" onClick={backToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="master-grid-finished__actions">
+            <DibieButton size="lg" fullWidth onClick={backToList}>
+              {t('Autre grille', 'Another grid')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth onClick={backToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   // gameState === 'playing'
+  // La grille garde la mise en page des mots croisés (crossword-game__container) :
+  // la taille des cases en dépend (EclipseGrid.css, test des 320 px).
   return (
-    <div className="crossword-game master-grid-game">
-      <div className="crossword-game__header">
-        <h1>{title}</h1>
-        <p className="crossword-game__seed">
-          {[libelleNiveau(masterGrid.niveau, language), libelleMatiereGrille(masterGrid.matiere, language)].join(' · ')}
-        </p>
-        <div className="crossword-game__score">{t('Points', 'Points')} : <strong data-testid="mg-score">{score}</strong></div>
-      </div>
+    <div className={`crossword-game master-grid-game ${levelClass(level)}`.trim()}>
+      <DibieHeader
+        className="master-grid-game__header"
+        variant="light"
+        logoSize="sm"
+        title={title}
+        subtitle={[libelleNiveau(masterGrid.niveau, language), libelleMatiereGrille(masterGrid.matiere, language)].join(' · ')}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐" className="master-grid-game__score">
+            {t('Points', 'Points')} : <strong data-testid="mg-score">{score}</strong>
+          </DibieBadge>
+        }
+      />
       <div className="crossword-game__container">
         <EclipseGrid
           game={game}
@@ -233,22 +271,29 @@ export default function MasterGridGame() {
           onBack={backToList}
           title={<span lang={masterGrid.langue}>{masterGrid.titre}</span>}
         />
-        <div className="crossword-game__progress">
-          <p data-testid="mg-progress">{answered.length} / {wordCount} {t('mots', 'words')}</p>
+        <DibieCard tone="brand" className="master-grid-game__progress">
+          <DibieProgress
+            value={answered.length}
+            max={wordCount}
+            label={t('Mots trouvés', 'Words found')}
+            valueText={`${answered.length} / ${wordCount} ${t('mots', 'words')}`}
+          />
           {saved && (
-            <p className="master-grid-game__done" role="status">
-              {t(`Grille terminée ! ${score} points enregistrés.`, `Grid complete! ${score} points saved.`)}
-            </p>
+            <DibieFeedback tone="success">
+              <span className="master-grid-game__done">
+                {t(`Grille terminée ! ${score} points enregistrés.`, `Grid complete! ${score} points saved.`)}
+              </span>
+            </DibieFeedback>
           )}
           {canFinish(answered.length, wordCount) && (
-            <button className="crossword-game__finish" onClick={handleFinish}>
+            <DibieButton size="lg" onClick={handleFinish}>
               {t('Terminer', 'Finish')}
-            </button>
+            </DibieButton>
           )}
-          <p className="crossword-select__hint">
+          <p className="master-grid-game__hint">
             {t(`${POINTS_PER_WORD} points par mot trouvé.`, `${POINTS_PER_WORD} points per word found.`)}
           </p>
-        </div>
+        </DibieCard>
       </div>
     </div>
   )
