@@ -414,7 +414,7 @@ export default function CrossNumberGame() {
 
   if (gameState === 'select') {
     return (
-      <div className="pyramid-select">
+      <div className="pyramid-select cn-screen">
         <div className="pyramid-select__container">
           <h1>{title}</h1>
           <p className="pyramid-select__intro">
@@ -470,7 +470,7 @@ export default function CrossNumberGame() {
 
   if (gameState === 'unavailable') {
     return (
-      <div className="pyramid-select">
+      <div className="pyramid-select cn-screen">
         <div className="pyramid-select__container">
           <h1>{title}</h1>
           <p className="pyramid-select__intro" role="status" data-testid="cn-unavailable">
@@ -496,7 +496,7 @@ export default function CrossNumberGame() {
   if (gameState === 'finished') {
     const s = playSummary(play)
     return (
-      <div className="pyramid-finished cn-finished">
+      <div className="pyramid-finished cn-screen cn-finished">
         <div className="pyramid-finished__container">
           <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
           <p>
@@ -540,7 +540,7 @@ export default function CrossNumberGame() {
   const resolvedCount = game.entries.filter(e => isResolved(play, e.id)).length
 
   return (
-    <div className="pyramid-game cn-game" ref={gameRef} style={{ paddingBottom: bottomHeight + 16 }}>
+    <div className="pyramid-game cn-screen cn-game" ref={gameRef} style={{ paddingBottom: bottomHeight + 16 }}>
       <div className="pyramid-game__header cn-header">
         <h1>{title} - {game.className}</h1>
         <div className="pyramid-game__progress" data-testid="cn-progress">

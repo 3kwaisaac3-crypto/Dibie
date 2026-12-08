@@ -1,195 +1,183 @@
-/* Pyramides — même palette que les anagrammes (AnagramGame.css) */
+/* Pyramides, refaites avec les composants du Dibiè Design System (2026-12-08).
+   Couleurs : jetons de tokens.css uniquement. Les nombres croisés gardent
+   l'ancien dessin de ces écrans par .cn-screen (CrossNumberGame.css) jusqu'à
+   leur propre passage aux composants : les règles d'écran ci-dessous ne visent
+   que les pyramides (:where(.py-screen), sans poids). */
 
-.pyramid-select,
-.pyramid-finished {
-  width: 100%;
-  min-height: 100vh;
+/* --- Pages (choix, indisponible, fin) --- */
+:where(.py-screen).pyramid-select,
+:where(.py-screen).pyramid-finished {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--dibie-space-5);
   background: var(--dibie-backdrop);
-  padding: 20px;
 }
 
-.pyramid-select__container,
-.pyramid-finished__container {
-  background: white;
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  max-width: 600px;
+:where(.py-screen) .pyramid-select__container,
+:where(.py-screen) .pyramid-finished__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-5);
   width: 100%;
+  max-width: 600px;
+}
+
+:where(.py-screen) .pyramid-finished__container {
+  max-width: 440px;
   text-align: center;
 }
 
-.pyramid-select__container h1,
-.pyramid-finished__container h1 {
-  font-size: 2rem;
-  margin-bottom: 16px;
-  color: #333;
+:where(.py-screen) .pyramid-select__title {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-2xl);
+  text-align: center;
 }
 
-.pyramid-select__intro {
-  color: #555;
-  margin-bottom: 12px;
+:where(.py-screen) .pyramid-select__intro,
+:where(.py-screen) .pyramid-finished__text {
+  color: var(--dibie-text-muted);
+  text-align: center;
 }
 
-.pyramid-select__class {
-  color: var(--dibie-primary-hover);
-  font-weight: bold;
-  margin-bottom: 24px;
-  overflow-wrap: anywhere;
+:where(.py-screen) .pyramid-select__class {
+  padding: var(--dibie-space-3);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-info-light);
+  color: var(--dibie-info-text);
+  font-size: var(--dibie-text-sm);
+  text-align: center;
 }
 
-.pyramid-select__section {
-  margin-bottom: 24px;
-  text-align: left;
-}
-
-.pyramid-select__label {
-  display: block;
-  margin-bottom: 10px;
-  font-weight: bold;
-  color: #333;
-}
-
-.pyramid-select__options {
+/* --- Choix --- */
+:where(.py-screen) .pyramid-select__section {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--dibie-space-3);
 }
 
-.pyramid-select__btn {
-  flex: 1;
-  min-width: 120px;
-  min-height: 48px;
-  padding: 10px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
+:where(.py-screen) .pyramid-select__label {
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
+  font-weight: var(--dibie-weight-bold);
+}
+
+:where(.py-screen) .pyramid-select__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-3);
+}
+
+:where(.py-screen) .pyramid-select__options .pyramid-select__btn {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: auto;
+  padding-block: var(--dibie-space-3);
+}
+
+:where(.py-screen) .pyramid-select__btn .dibie-btn__label {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.pyramid-select__btn.active {
-  border-color: var(--dibie-primary);
-  background-color: var(--dibie-primary);
-  color: white;
+:where(.py-screen) .pyramid-select__size {
+  font-size: var(--dibie-text-xs);
+  font-weight: var(--dibie-weight-regular);
 }
 
-.pyramid-select__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.pyramid-select__size {
-  font-size: 0.8rem;
-  font-weight: normal;
-}
-
-.pyramid-select__seed {
+:where(.py-screen) .pyramid-select__seed {
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 2px solid #ddd;
-  border-radius: 6px;
-  font-size: 1rem;
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-3);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-size: var(--dibie-text-md);
 }
 
-.pyramid-select__hint {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: #666;
+:where(.py-screen) .pyramid-select__seed.is-invalid {
+  border-color: var(--dibie-error);
 }
 
-.pyramid-select__start,
-.pyramid-select__back {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
+:where(.py-screen) .pyramid-select__hint {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
 }
 
-.pyramid-select__start {
-  background: var(--dibie-primary);
-  color: white;
+:where(.py-screen) .pyramid-select__hint.is-error {
+  color: var(--dibie-error);
+  font-weight: var(--dibie-weight-bold);
 }
 
-.pyramid-select__start:disabled {
-  opacity: 0.5;
-  cursor: default;
+:where(.py-screen) .pyramid-select__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dibie-space-3);
 }
 
-.pyramid-select__back {
-  background: #eee;
-  color: #333;
+/* --- Fin --- */
+:where(.py-screen) .pyramid-finished__points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--dibie-success-text);
 }
 
-.pyramid-finished__score {
-  font-size: 3rem;
-  font-weight: bold;
-  color: var(--dibie-primary);
-  margin: 16px 0;
+:where(.py-screen) .pyramid-finished__score {
+  font-family: var(--dibie-font-title);
+  font-size: var(--dibie-text-3xl);
+  font-weight: var(--dibie-weight-bold);
+  line-height: 1.1;
 }
 
-.pyramid-finished__errors {
-  color: #555;
-  margin-bottom: 12px;
+:where(.py-screen) .pyramid-finished__unit {
+  font-weight: var(--dibie-weight-bold);
 }
 
-/* Partie en cours */
+:where(.py-screen) .pyramid-finished__errors {
+  color: var(--dibie-text);
+}
 
-.pyramid-game {
+:where(.py-screen) .pyramid-finished__seed {
+  color: var(--dibie-text-muted);
+  font-size: var(--dibie-text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* --- Partie --- */
+:where(.py-screen).pyramid-game {
   min-height: 100vh;
-  background: var(--dibie-backdrop);
-  padding: 16px;
+  padding: var(--dibie-space-4);
   padding-bottom: 72px; /* place pour le sélecteur de langue global */
+  background: var(--dibie-backdrop);
 }
 
-.pyramid-game__header {
-  color: white;
-  text-align: center;
-  margin-bottom: 16px;
+:where(.py-screen) .pyramid-game__header {
+  max-width: 560px;
+  margin: 0 auto var(--dibie-space-4);
 }
 
-.pyramid-game__header h1 {
-  font-size: 1.5rem;
-  margin-bottom: 6px;
+:where(.py-screen) .pyramid-game__header .dibie-header__title {
+  font-size: var(--dibie-text-lg);
 }
 
-.pyramid-game__progress {
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
-.pyramid-game__seed {
-  font-size: 0.85rem;
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
-.pyramid-game__card {
-  background: white;
-  border-radius: 10px;
-  padding: 16px 10px;
-  width: min(100%, 600px);
+:where(.py-screen) .pyramid-game__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dibie-space-4);
+  max-width: 560px;
   margin: 0 auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  text-align: center;
 }
 
-.pyramid-game__rule {
-  color: #555;
-  margin-bottom: 12px;
+:where(.py-screen) .pyramid-game__rule {
+  color: var(--dibie-text);
+  font-weight: var(--dibie-weight-bold);
+  text-align: center;
 }
 
 /* Pyramide : chaque rangée est centrée ; toutes les cases ont la même largeur
@@ -200,7 +188,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--py-gap);
-  margin: 0 auto 8px;
+  margin: 0 auto;
   width: min(100%, 440px);
   font-size: 1.4rem;
   touch-action: manipulation;
@@ -226,12 +214,13 @@
   align-items: center;
   justify-content: center;
   border: 2px solid var(--dibie-primary);
-  border-radius: 6px;
+  border-radius: var(--dibie-radius-sm);
   background: var(--dibie-red-light);
+  font-family: var(--dibie-font-title);
   font-size: inherit;
-  font-weight: bold;
+  font-weight: var(--dibie-weight-bold);
   font-variant-numeric: tabular-nums;
-  color: #333;
+  color: var(--dibie-text);
   line-height: 1.15;
   flex-wrap: wrap;
   text-align: center;
@@ -245,26 +234,30 @@
   white-space: nowrap;
 }
 
+/* Réponse montrée (sans points) : gris */
 .pyramid-cell--shown {
-  background: #eceff1;
-  border-color: #90a4ae;
-  color: #455a64;
+  border-color: var(--dibie-gray-mid);
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-gray-dark);
 }
 
+/* Case donnée au départ */
 .pyramid-cell--given {
-  background: #ffe082;
-  border-color: #ff9800;
+  border-color: var(--dibie-warning);
+  background: var(--dibie-warning-light);
 }
 
+/* Case trouvée */
 .pyramid-cell--found {
-  background: #c8f2d0;
-  border-color: #4caf50;
-  color: #1b5e20;
+  border-color: var(--dibie-success);
+  background: var(--dibie-success-light);
+  color: var(--dibie-success-text);
 }
 
+/* Case à trouver : pointillés (pas seulement la couleur) */
 .pyramid-cell--hidden {
-  background: white;
   border-style: dashed;
+  background: var(--dibie-surface);
   cursor: pointer;
 }
 
@@ -272,80 +265,57 @@
   border-style: solid;
   border-color: var(--dibie-primary-hover);
   background: var(--dibie-red-light);
-  box-shadow: 0 0 0 3px rgba(142, 29, 20, 0.35);
+  box-shadow: 0 0 0 3px var(--dibie-red-muted);
 }
 
 .pyramid-cell--wrong {
-  border-color: #e53935;
+  border-color: var(--dibie-error);
 }
 
 /* Les deux cases dont dépend une case fausse */
 .pyramid-cell--hint {
-  outline: 3px solid #1e88e5;
+  outline: 3px solid var(--dibie-info);
   outline-offset: 1px;
 }
 
 .pyramid-cell:focus-visible {
-  outline: 3px solid var(--dibie-primary-hover);
+  outline: 3px solid var(--dibie-focus-ring);
   outline-offset: 2px;
+  box-shadow: none;
 }
-
-.pyramid-game__feedback {
-  min-height: 1.5em;
-  font-weight: bold;
-  color: var(--dibie-primary-hover);
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-}
-
-.pyramid-game__footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.pyramid-game__btn {
-  flex: 1;
-  min-width: 90px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--dibie-primary);
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.pyramid-game__btn--secondary {
-  background: #eee;
-  color: #333;
-}
-
-.pyramid-game__btn--validate {
-  background: #4caf50;
-}
-
-.pyramid-game__next {
-  width: 100%;
-  font-size: 1.1rem;
-}
-
-.pyramid-game__btn--answer {
-  display: block;
-  width: 100%;
-  margin-bottom: 12px;
-  background: #ff9800;
-}
-
-.pyramid-game__btn--answer:hover { background: #fb8c00; }
 
 /* Le survol global (index.css, button:hover) ne change pas les couleurs des cases */
-.pyramid-cell--hidden:hover { background: var(--dibie-red-light); }
-.pyramid-cell--selected:hover { background: var(--dibie-red-light); }
-.pyramid-select__btn.active:hover { background-color: var(--dibie-primary-hover); }
-.pyramid-select__start:hover { background: var(--dibie-primary-hover); }
-.pyramid-game__btn--validate:hover { background: #43a047; }
+.pyramid-cell--hidden:hover,
+.pyramid-cell--selected:hover {
+  background: var(--dibie-red-light);
+}
+
+:where(.py-screen) .pyramid-game__feedback {
+  min-height: 1.5em;
+  color: var(--dibie-primary);
+  font-weight: var(--dibie-weight-bold);
+  text-align: center;
+}
+
+:where(.py-screen) .pyramid-game__next,
+:where(.py-screen) .pyramid-game__btn--answer {
+  align-self: center;
+}
+
+:where(.py-screen) .pyramid-game__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dibie-space-3);
+}
+
+@media (max-width: 600px) {
+  :where(.py-screen).pyramid-select,
+  :where(.py-screen).pyramid-finished {
+    padding: var(--dibie-space-3);
+  }
+
+  :where(.py-screen).pyramid-game {
+    padding: var(--dibie-space-3) var(--dibie-space-2) 72px;
+  }
+}
