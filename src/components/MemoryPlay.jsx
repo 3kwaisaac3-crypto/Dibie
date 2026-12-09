@@ -12,6 +12,7 @@ import {
   memoryPairText,
   MISMATCH_DELAY_MS
 } from '../utils/pairsGame'
+import { DibieBadge, DibieButton, DibieCard, DibieHeader, levelClass } from '../components/dibie'
 import '../styles/AnagramGame.css'
 import '../styles/PairsGame.css'
 import '../styles/MemoryGame.css'
@@ -37,6 +38,8 @@ import '../styles/MemoryGame.css'
 // - onPairFound(pair) : paire trouvée (saveUserProgress) ;
 // - onLastPair(state) : dernière paire trouvée (saveScore, une fois) ;
 // - onNewGame, onBackToSelect, onBackToDashboard.
+const pageClass = (base, level) => `${base} an-screen pairs-select ${level ? levelClass(level) : ''}`.trim()
+
 export default function MemoryPlay({
   game, title, infoLine, t, sideInfo = () => null, instruction,
   onPairFound, onLastPair, onNewGame, onBackToSelect, onBackToDashboard
@@ -119,23 +122,28 @@ export default function MemoryPlay({
 
   if (phase === 'finished') {
     return (
-      <div className="anagram-finished pairs-select memory-play">
-        <div className="anagram-finished__container">
-          <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
-          <p>
+      <div className={pageClass('anagram-finished memory-play', game.level)}>
+        <DibieCard as="main" padding="lg" tone="success" className="anagram-finished__container">
+          <h1 className="anagram-select__title"><span aria-hidden="true">🎉 </span>{t('Partie terminée !', 'Game over!')}</h1>
+          <p className="anagram-finished__text">
             {t(`Tu as trouvé les ${game.pairs.length} paires.`, `You found all ${game.pairs.length} pairs.`)}
           </p>
-          <p className="anagram-finished__score">{score}</p>
+          <p className="anagram-finished__points">
+            <span className="anagram-finished__score">{score}</span>
+            <span className="anagram-finished__unit">{t('points', 'points')}</span>
+          </p>
           <p className="memory-finished__moves">{movesText(mem.moves)}</p>
           {foundList('memory-found memory-recap')}
           <p className="anagram-game__seed">{infoLine}</p>
-          <button className="anagram-select__start" onClick={onNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-select__back" onClick={onBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={onNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={onBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -190,16 +198,21 @@ export default function MemoryPlay({
   }
 
   return (
-    <div className="anagram-game pairs-game memory-play">
-      <div className="anagram-game__header">
-        <h1>{title}</h1>
-        <div className="anagram-game__progress">
-          {t('Paires', 'Pairs')} {mem.resolved.length} / {game.pairs.length} · {score} {t('points', 'points')} · {movesText(mem.moves)}
-        </div>
-        <p className="anagram-game__seed">{infoLine}</p>
-      </div>
+    <div className={pageClass('anagram-game pairs-game memory-play', game.level)}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="anagram-game__header"
+        title={title}
+        subtitle={<span className="anagram-game__seed">{infoLine}</span>}
+        actions={
+          <DibieBadge tone="neutral" className="anagram-game__progress">
+            {t('Paires', 'Pairs')} {mem.resolved.length} / {game.pairs.length} · {score} {t('points', 'points')} · {movesText(mem.moves)}
+          </DibieBadge>
+        }
+      />
 
-      <div className="anagram-game__card">
+      <DibieCard as="main" padding="md" className="anagram-game__card">
         <p className="pairs-game__instruction">{instruction}</p>
         <ul className={`memory-board memory-board--${game.cards.length}`} aria-label={t('Cartes', 'Cards')}>
           {game.cards.map(renderCard)}
@@ -215,20 +228,20 @@ export default function MemoryPlay({
         )}
 
         {finished && (
-          <button className="anagram-select__start" onClick={() => setPhase('finished')}>
+          <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={() => setPhase('finished')}>
             {t('Terminer', 'Finish')}
-          </button>
+          </DibieButton>
         )}
 
         <div className="anagram-game__footer">
-          <button className="anagram-game__btn anagram-game__btn--secondary" onClick={onNewGame}>
+          <DibieButton variant="secondary" icon="↻" onClick={onNewGame}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-game__btn anagram-game__btn--secondary anagram-game__back" onClick={onBackToSelect}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="anagram-game__back" onClick={onBackToSelect}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
     </div>
   )
 }

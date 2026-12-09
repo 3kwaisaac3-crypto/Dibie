@@ -23,9 +23,9 @@
   min-height: 72px;
   padding: 18px 4px 8px;
   border: 2px solid var(--dibie-primary);
-  border-radius: 10px;
-  background: white;
-  color: #333;
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
   font-size: clamp(0.78rem, 3.6vw, 1.05rem);
   font-weight: bold;
   line-height: 1.15;
@@ -49,7 +49,7 @@
   padding: 8px 4px;
   background: var(--dibie-backdrop);
   border-color: var(--dibie-primary-hover);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .memory-card__back {
@@ -75,7 +75,7 @@
 }
 
 /* Carte dans la langue de l'interface (P5) : fond jaune pâle, étiquette pleine */
-.memory-card--up.memory-card--primary { background: #fff8df; border-color: #c0a000; }
+.memory-card--up.memory-card--primary { background: var(--dibie-warning-light); border-color: var(--dibie-warning); }
 
 .memory-card__tag {
   position: absolute;
@@ -84,7 +84,7 @@
   padding: 0 4px;
   border: 1px solid var(--dibie-primary);
   border-radius: 4px;
-  background: white;
+  background: var(--dibie-surface);
   color: var(--dibie-primary);
   font-size: 0.65rem;
   line-height: 14px;
@@ -93,7 +93,7 @@
 .memory-card--primary .memory-card__tag {
   border-color: var(--dibie-warning-text);
   background: var(--dibie-warning-text);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .memory-card__badge {
@@ -103,8 +103,8 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: white;
+  background: var(--dibie-text-muted);
+  color: var(--dibie-text-on-brand);
   font-size: 0.65rem;
   line-height: 16px;
   text-align: center;
@@ -114,7 +114,7 @@
 
 /* Deux cartes qui ne vont pas ensemble : bordure rouge jusqu'à ce qu'elles se referment */
 .memory-card--wrong,
-.memory-card--wrong:hover { border-color: #e57373; background: #ffebee; }
+.memory-card--wrong:hover { border-color: var(--dibie-error); background: var(--dibie-error-light); }
 
 /* Paire trouvée : couleur de la paire (PairsGame.css), carte inactive */
 .memory-card--found { cursor: default; }
@@ -156,14 +156,14 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: white;
+  background: var(--dibie-text-muted);
+  color: var(--dibie-text-on-brand);
   font-size: 0.7rem;
   line-height: 18px;
   text-align: center;
 }
 
-.memory-finished__moves { color: #555; margin-bottom: 12px; }
+.memory-finished__moves { color: var(--dibie-text-muted); margin-bottom: 12px; }
 
 /* Choix des tables (M7) */
 .memory-select__tables .anagram-select__btn { min-width: 64px; }
@@ -171,14 +171,14 @@
 .memory-select__notice {
   padding: 12px;
   border-radius: 6px;
-  background: #fff8df;
-  color: #5f4a00;
+  background: var(--dibie-warning-light);
+  color: var(--dibie-warning-text);
   font-size: 0.95rem;
   text-align: center;
 }
 
 .memory-select__class {
-  color: #555;
+  color: var(--dibie-text-muted);
   font-size: 0.9rem;
   margin-bottom: 12px;
   overflow-wrap: anywhere;
