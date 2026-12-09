@@ -20,6 +20,13 @@ import {
 import { createIntrusGame, intrusPlayableItems, GAME_TYPE_INTRUS, INTRUS_LEVELS, ITEMS_PER_GAME } from '../utils/intrusGame'
 import { newSeed, isValidSeed } from '../utils/pairsGame'
 import { libelleNiveau } from '../data/niveaux'
+import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieHeader,
+  levelClass
+} from '../components/dibie'
 import collection from '../data/intrus.json'
 import '../styles/AnagramGame.css'
 import '../styles/PairsGame.css'
@@ -139,11 +146,15 @@ export default function IntrusGame() {
     setGameState('finished')
   }
 
+  // Écrans refaits avec les composants Dibiè : an-screen porte le dessin des
+  // anagrammes (AnagramGame.css), partagé avec le Quiz
+  const pageClass = (base) => `${base} an-screen pairs-select ${levelClass(level)}`.trim()
+
   if (gameState === 'select') {
     return (
-      <div className="anagram-select pairs-select">
-        <div className="anagram-select__container">
-          <h1>{title}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{title}</h1>
           <p className="anagram-select__intro">
             {t('Parmi quatre mots, touche celui qui n\'appartient pas au groupe.',
               'Among four words, tap the one that does not belong to the group.')}
@@ -155,13 +166,14 @@ export default function IntrusGame() {
             </p>
           )}
 
-          <div className="anagram-select__section">
-            <span className="anagram-select__label" id="intrus-level-label">{t('Niveau', 'Level')}</span>
+          <section className="anagram-select__section" aria-labelledby="intrus-level-label">
+            <h2 className="anagram-select__label" id="intrus-level-label">{t('Niveau', 'Level')}</h2>
             <div className="anagram-select__options" role="group" aria-labelledby="intrus-level-label">
               {INTRUS_LEVELS.map(l => (
-                <button
+                <DibieButton
                   key={l}
-                  className={`anagram-select__btn ${level === l ? 'active' : ''}`}
+                  variant={level === l ? 'primary' : 'secondary'}
+                  className={`anagram-select__btn ${level === l ? 'active' : ''}`.trim()}
                   onClick={() => setLevel(l)}
                   aria-pressed={level === l}
                 >
@@ -169,7 +181,7 @@ export default function IntrusGame() {
                   <span className="anagram-select__size">
                     {t(`${ITEMS_PER_GAME[l]} intrus`, `${ITEMS_PER_GAME[l]} items`)}
                   </span>
-                </button>
+                </DibieButton>
               ))}
             </div>
             {playableCount === 0 && (
@@ -177,15 +189,16 @@ export default function IntrusGame() {
                 {t('Pas encore d\'intrus validés pour ce niveau.', 'No validated odd-one-out items for this level yet.')}
               </p>
             )}
-          </div>
+          </section>
 
-          <div className="anagram-select__section">
+          <section className="anagram-select__section">
             <label className="anagram-select__label" htmlFor="intrus-seed">
               {t('Numéro de partie (facultatif)', 'Game number (optional)')}
             </label>
             <input
               id="intrus-seed"
-              className="anagram-select__seed"
+              className={`anagram-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+              aria-invalid={seedError}
               type="text"
               inputMode="numeric"
               value={seedInput}
@@ -193,21 +206,24 @@ export default function IntrusGame() {
               placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
               aria-describedby="intrus-seed-hint"
             />
-            <p id="intrus-seed-hint" className="anagram-select__hint">
+            <p id="intrus-seed-hint" className={`anagram-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, le même niveau et la même langue donnent les mêmes intrus.',
                   'With the same version of the app, the same number, level and language give the same items.')}
             </p>
-          </div>
+          </section>
 
-          <button className="anagram-select__start" onClick={handleStart} disabled={playableCount === 0}>
-            {t('Commencer', 'Start')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleStart} disabled={playableCount === 0}>
+              {t('Commencer', 'Start')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -222,19 +238,23 @@ export default function IntrusGame() {
     const missed = new Set(missedIds(play).map(id => game.questions.find(q => q.id === id).itemId))
     const items = game.questions.filter(q => q.kind === 'intrus')
     return (
-      <div className="anagram-finished pairs-select">
-        <div className="anagram-finished__container">
-          <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
-          <p>
+      <div className={pageClass('anagram-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="anagram-finished__container">
+          <h1 className="anagram-select__title"><span aria-hidden="true">🎉 </span>{t('Partie terminée !', 'Game over!')}</h1>
+          <p className="anagram-finished__text">
             {t(`Sur ${game.questions.length} questions : ${first} du premier coup, ${second} au deuxième essai.`,
               `Out of ${game.questions.length} questions: ${first} on the first try, ${second} on the second try.`)}
           </p>
-          <p className="anagram-finished__score">{quizScore(play)}</p>
+          <p className="anagram-finished__points">
+            <span className="anagram-finished__score">{quizScore(play)}</span>
+            <span className="anagram-finished__unit">{t('points', 'points')}</span>
+          </p>
           <ul className="quiz-recap">
             {items.map(q => {
               const wasMissed = missed.has(q.itemId)
               return (
                 <li key={q.itemId} lang={game.language} className={wasMissed ? 'quiz-recap__item--missed' : 'quiz-recap__item--found'}>
+                  <span aria-hidden="true">{wasMissed ? '✗ ' : '✓ '}</span>
                   <span className="quiz-recap__word">{q.feedback.intrus}</span>
                   <span aria-hidden="true"> : </span>
                   <span className="quiz-recap__definition">{q.feedback.raison}</span>
@@ -246,13 +266,15 @@ export default function IntrusGame() {
           <p className="anagram-game__seed">
             {seedLine} · {libelleNiveau(level, language)}
           </p>
-          <button className="anagram-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -290,17 +312,22 @@ export default function IntrusGame() {
   const reason = answer && !intrusFirstStep ? question.feedback.raison : ''
 
   return (
-    <div className="anagram-game quiz-game">
-      <div className="anagram-game__header">
-        <h1>{title} - {libelleNiveau(level, language)}</h1>
-        <div className="anagram-game__progress">
-          <span className="quiz-progress">Question {play.position + 1} / {total}</span>
-          {' · '}{quizScore(play)} {t('points', 'points')}
-        </div>
-        <p className="anagram-game__seed">{seedLine}</p>
-      </div>
+    <div className={pageClass('anagram-game quiz-game')}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="anagram-game__header"
+        title={`${title} - ${libelleNiveau(level, language)}`}
+        subtitle={<span className="anagram-game__seed">{seedLine}</span>}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐" className="anagram-game__progress">
+            <span className="quiz-progress">Question {play.position + 1} / {total}</span>
+            {' · '}{quizScore(play)} {t('points', 'points')}
+          </DibieBadge>
+        }
+      />
 
-      <div className="anagram-game__card quiz-board">
+      <DibieCard as="main" padding="md" className="anagram-game__card quiz-board">
         {retry && (
           <p className="quiz-retry" role="status">
             {t('On revoit les questions ratées', 'Let\'s review the missed questions')}
@@ -325,19 +352,19 @@ export default function IntrusGame() {
         <p className="quiz-feedback" role="status" aria-live="polite">{feedback}</p>
         <p className="intrus-reason" lang={game.language}>{reason}</p>
 
-        <button className="anagram-select__start quiz-next" onClick={handleNext} disabled={answer === null}>
+        <DibieButton size="lg" fullWidth className="anagram-select__start quiz-next" onClick={handleNext} disabled={answer === null}>
           {t('Suivant', 'Next')}
-        </button>
+        </DibieButton>
 
         <div className="anagram-game__footer">
-          <button className="anagram-game__btn anagram-game__btn--secondary" onClick={() => { if (!tapGuarded()) handleNewGame() }}>
+          <DibieButton variant="secondary" icon="↻" onClick={() => { if (!tapGuarded()) handleNewGame() }}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-game__btn anagram-game__btn--secondary anagram-game__back" onClick={() => { if (!tapGuarded()) handleBackToSelect() }}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="anagram-game__back" onClick={() => { if (!tapGuarded()) handleBackToSelect() }}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-/* L'intrus (phase 7, lot C ; docs/intrus.md) : s'appuie sur QuizGame.css.
+/* L'intrus (phase 7, lot C ; docs/intrus.md), refait avec les composants Dibiè : s'appuie sur QuizGame.css (an-screen).
    Les raisons (question « pourquoi ? » du CM) sont des phrases : une seule
    colonne, texte aligné à gauche, casse normale. */
 
@@ -12,7 +12,7 @@
 .intrus-reason {
   min-height: 1.4em;
   margin: 0 0 12px;
-  color: #333;
+  color: var(--dibie-text);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
