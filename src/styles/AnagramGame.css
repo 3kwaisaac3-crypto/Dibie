@@ -481,6 +481,32 @@
   gap: var(--dibie-space-3);
 }
 
+/* Choix par boutons (niveau, matière) : plusieurs lignes, texte sur deux lignes
+   (nom, puis indication) */
+:where(.an-screen) .anagram-select__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dibie-space-3);
+}
+
+:where(.an-screen) .anagram-select__options .anagram-select__btn {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: auto;
+  padding-block: var(--dibie-space-3);
+}
+
+:where(.an-screen) .anagram-select__btn .dibie-btn__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+:where(.an-screen) .anagram-select__size {
+  font-size: var(--dibie-text-xs);
+  font-weight: var(--dibie-weight-regular);
+}
+
 :where(.an-screen) .anagram-select__seed {
   width: 100%;
   min-height: var(--dibie-touch-min);
@@ -562,6 +588,7 @@
 
 :where(.an-screen) .anagram-game__header .dibie-header__title {
   font-size: var(--dibie-text-lg);
+  text-wrap: balance;
 }
 
 :where(.an-screen) .anagram-game__card {

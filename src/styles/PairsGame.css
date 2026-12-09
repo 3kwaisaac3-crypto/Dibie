@@ -1,8 +1,12 @@
+/* Écran de choix : les règles de sujets, matières et messages sont gardées pour les jeux pas encore
+   refaits par :where(:not(.an-screen *)) (sans poids) ; le nouveau dessin est dans la section
+   "Écrans refaits" en bas de ce fichier et dans AnagramGame.css. */
+
 /* Associations FR ↔ EN (moteur C « Paires »). Conteneurs, boutons et écran de
    fin : AnagramGame.css (même palette). Ici : sujets, colonnes, couleurs des paires. */
 
 /* Écran de choix : matières sur plusieurs lignes, sujets en grille */
-.pairs-select__matieres .anagram-select__btn {
+.pairs-select__matieres .anagram-select__btn:where(:not(.an-screen *)) {
   min-width: 120px;
 }
 
@@ -12,7 +16,7 @@
   gap: 8px;
 }
 
-.pairs-select__subject {
+.pairs-select__subject:where(:not(.an-screen *)) {
   min-height: 48px;
   padding: 8px;
   border: 2px solid #ddd;
@@ -23,14 +27,14 @@
   overflow-wrap: anywhere;
 }
 
-.pairs-select__subject.active {
+.pairs-select__subject.active:where(:not(.an-screen *)) {
   border-color: var(--dibie-primary);
   background-color: var(--dibie-primary);
   color: white;
 }
 
 /* Sujet sans partie complète possible : grisé (modèle des mots croisés) */
-.pairs-select__subject:disabled {
+.pairs-select__subject:disabled:where(:not(.an-screen *)) {
   background: #f3f3f3;
   color: #999;
   border-style: dashed;
@@ -44,7 +48,7 @@
   font-style: italic;
 }
 
-.pairs-select__empty {
+.pairs-select__empty:where(:not(.an-screen *)) {
   padding: 12px;
   border-radius: 6px;
   background: #fff8df;
@@ -206,7 +210,7 @@
 
 @media (max-width: 400px) {
   .pairs-game .anagram-game__card { padding: 12px 10px; }
-  .pairs-select .anagram-select__container { padding: 20px 14px; }
+  .pairs-select .anagram-select__container:where(:not(.an-screen *)) { padding: 20px 14px; }
 }
 
 /* Mot ↔ définition (L4, lot C). CHOIX PROVISOIRE : sur téléphone, mots en
@@ -249,3 +253,55 @@
 
 .pairs-recap--definitions li { text-align: left; }
 .pairs-recap--definitions .pairs-recap__definition { font-weight: normal; }
+
+/* ===== Écrans refaits (an-screen) : choix du sujet ===== */
+
+:where(.an-screen) .pairs-select__subject {
+  min-height: var(--dibie-touch-min);
+  padding: var(--dibie-space-2) var(--dibie-space-3);
+  border: 2px solid var(--dibie-border);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
+  font-weight: var(--dibie-weight-medium);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+:where(.an-screen) .pairs-select__subject:hover:not(:disabled) {
+  background: var(--dibie-primary-soft);
+}
+
+/* Sujet choisi : couleur et coche (pas seulement la couleur) */
+:where(.an-screen) .pairs-select__subject.active,
+:where(.an-screen) .pairs-select__subject.active:hover {
+  border-color: var(--dibie-primary);
+  background: var(--dibie-primary);
+  color: var(--dibie-text-on-brand);
+}
+
+:where(.an-screen) .pairs-select__subject.active::before {
+  content: '✓ ';
+}
+
+/* Sujet sans partie complète possible : grisé, en tirets */
+:where(.an-screen) .pairs-select__subject:disabled {
+  border-style: dashed;
+  background: var(--dibie-surface-muted);
+  color: var(--dibie-text-muted);
+  cursor: not-allowed;
+}
+
+:where(.an-screen) .pairs-select__subject:focus-visible {
+  outline: 3px solid var(--dibie-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(.an-screen) .pairs-select__empty {
+  padding: var(--dibie-space-3);
+  border-radius: var(--dibie-radius-md);
+  background: var(--dibie-warning-light);
+  color: var(--dibie-warning-text);
+  font-size: var(--dibie-text-sm);
+  text-align: center;
+}
