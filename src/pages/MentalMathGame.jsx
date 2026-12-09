@@ -4,6 +4,13 @@ import { saveScore, saveUserProgress } from '../db/index'
 import { resolveMathClass } from '../data/reglages-maths'
 import NumberPad from '../components/NumberPad'
 import {
+  DibieBadge,
+  DibieButton,
+  DibieCard,
+  DibieHeader,
+  levelClass
+} from '../components/dibie'
+import {
   GAME_TYPE_MENTAL_MATH, MIXED,
   classFamilies, familyName, calcText, calcHint, solvedText, formatNumber,
   createMentalSeries, maxDigits, createMentalState, currentCalc, currentEntry,
@@ -175,12 +182,16 @@ export default function MentalMathGame() {
     setGameState('finished')
   }
 
+  // Écrans refaits avec les composants Dibiè : an-screen porte le dessin des
+  // anagrammes (AnagramGame.css), partagé avec le Quiz et L'intrus
+  const pageClass = (base) => `${base} an-screen pairs-select ${levelClass(mathClass.level)}`.trim()
+
   if (gameState === 'select') {
     const choices = [MIXED, ...families]
     return (
-      <div className="anagram-select pairs-select">
-        <div className="anagram-select__container">
-          <h1>{title}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{title}</h1>
           <p className="anagram-select__intro">
             {t('Calcule de tête, puis tape la réponse sur le pavé.', 'Work it out in your head, then type the answer on the pad.')}
           </p>
@@ -190,29 +201,31 @@ export default function MentalMathGame() {
               'Demo: generated sums, settings still to be checked by an English-speaking teacher.')}
           </p>
 
-          <div className="anagram-select__section">
-            <span className="anagram-select__label" id="mm-family-label">{t('Calculs', 'Sums')}</span>
+          <section className="anagram-select__section" aria-labelledby="mm-family-label">
+            <h2 className="anagram-select__label" id="mm-family-label">{t('Calculs', 'Sums')}</h2>
             <div className="anagram-select__options mm-families" role="group" aria-labelledby="mm-family-label">
               {choices.map(f => (
-                <button
+                <DibieButton
                   key={f}
+                  variant={family === f ? 'primary' : 'secondary'}
                   className={`anagram-select__btn mm-family ${family === f ? 'active' : ''}`}
                   onClick={() => setFamily(f)}
                   aria-pressed={family === f}
                 >
                   {f === MIXED ? t('Mélange de la classe', 'Class mix') : familyName(f, lang)}
-                </button>
+                </DibieButton>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="anagram-select__section">
+          <section className="anagram-select__section">
             <label className="anagram-select__label" htmlFor="mm-seed">
               {t('Numéro de partie (facultatif)', 'Game number (optional)')}
             </label>
             <input
               id="mm-seed"
-              className="anagram-select__seed"
+              className={`anagram-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+              aria-invalid={seedError}
               type="text"
               inputMode="numeric"
               value={seedInput}
@@ -220,21 +233,24 @@ export default function MentalMathGame() {
               placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
               aria-describedby="mm-seed-hint"
             />
-            <p id="mm-seed-hint" className="anagram-select__hint">
+            <p id="mm-seed-hint" className={`anagram-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, la même classe et le même choix de calculs donnent la même série.',
                   'With the same version of the app, the same number, class and choice of sums give the same series.')}
             </p>
-          </div>
+          </section>
 
-          <button className="anagram-select__start mm-start" onClick={handleStart}>
-            {t('Commencer', 'Start')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start mm-start" onClick={handleStart}>
+              {t('Commencer', 'Start')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -247,25 +263,30 @@ export default function MentalMathGame() {
     const found = foundCount(play)
     const revealed = revealedCount(play)
     return (
-      <div className="anagram-finished pairs-select">
-        <div className="anagram-finished__container">
-          <h1>🎉 {t('Série terminée !', 'Series complete!')}</h1>
-          <p>
+      <div className={pageClass('anagram-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="anagram-finished__container">
+          <h1 className="anagram-select__title"><span aria-hidden="true">🎉 </span>{t('Série terminée !', 'Series complete!')}</h1>
+          <p className="anagram-finished__text">
             {t(`Sur ${series.calcs.length} calculs : ${found} trouvés, ${revealed} réponses vues.`,
               `Out of ${series.calcs.length} sums: ${found} found, ${revealed} answers shown.`)}
           </p>
-          <p className="anagram-finished__score mm-score">{mentalScore(play)}</p>
+          <p className="anagram-finished__points">
+            <span className="anagram-finished__score mm-score">{mentalScore(play)}</span>
+            <span className="anagram-finished__unit">{t('points', 'points')}</span>
+          </p>
           <ul className="mm-recap">
             {series.calcs.map(c => <li key={c.id}>{solvedText(c, lang)}</li>)}
           </ul>
           <p className="anagram-game__seed">{seedLine}</p>
-          <button className="anagram-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -283,17 +304,22 @@ export default function MentalMathGame() {
   else if (current.errors > 0) message = t('Ce n\'est pas ça. Essaie encore.', 'Not quite. Try again.')
 
   return (
-    <div className="anagram-game mm-game">
-      <div className="anagram-game__header">
-        <h1>{title}</h1>
-        <div className="anagram-game__progress">
-          <span className="mm-progress">{t('Calcul', 'Sum')} {play.position + 1} / {total}</span>
-          {' · '}{mentalScore(play)} {t('points', 'points')}
-        </div>
-        <p className="anagram-game__seed">{seedLine}</p>
-      </div>
+    <div className={pageClass('anagram-game mm-game')}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="anagram-game__header"
+        title={title}
+        subtitle={<span className="anagram-game__seed">{seedLine}</span>}
+        actions={
+          <DibieBadge tone="neutral" icon="⭐" className="anagram-game__progress">
+            <span className="mm-progress">{t('Calcul', 'Sum')} {play.position + 1} / {total}</span>
+            {' · '}{mentalScore(play)} {t('points', 'points')}
+          </DibieBadge>
+        }
+      />
 
-      <div className="anagram-game__card mm-board">
+      <DibieCard as="main" padding="md" className="anagram-game__card mm-board">
         {retry && (
           <p className="quiz-retry mm-retry" role="status">
             {t('On revoit les calculs', 'Let\'s review the sums')}
@@ -306,14 +332,14 @@ export default function MentalMathGame() {
         <p className="mm-message" role="status" aria-live="polite">{message}</p>
         {showHint(current) && !resolved && <p className="mm-hint" lang={lang}>{calcHint(calc, lang)}</p>}
         {canReveal(current) && (
-          <button className="anagram-game__btn anagram-game__btn--secondary mm-reveal" onClick={handleReveal}>
+          <DibieButton variant="secondary" className="mm-reveal" onClick={handleReveal}>
             {t('Voir la réponse', 'Show the answer')}
-          </button>
+          </DibieButton>
         )}
 
-        <button className="anagram-select__start mm-next" onClick={handleNext} disabled={!resolved}>
+        <DibieButton size="lg" fullWidth className="anagram-select__start mm-next" onClick={handleNext} disabled={!resolved}>
           {t('Suivant', 'Next')}
-        </button>
+        </DibieButton>
 
         <NumberPad
           onDigit={handleDigit}
@@ -325,14 +351,14 @@ export default function MentalMathGame() {
         />
 
         <div className="anagram-game__footer">
-          <button className="anagram-game__btn anagram-game__btn--secondary" onClick={() => { if (!tapGuarded()) handleNewGame() }}>
+          <DibieButton variant="secondary" icon="↻" onClick={() => { if (!tapGuarded()) handleNewGame() }}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-game__btn anagram-game__btn--secondary anagram-game__back" onClick={() => { if (!tapGuarded()) handleBackToSelect() }}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="anagram-game__back" onClick={() => { if (!tapGuarded()) handleBackToSelect() }}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
     </div>
   )
 }
