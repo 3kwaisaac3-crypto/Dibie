@@ -12,6 +12,7 @@ import {
 } from '../utils/pairsGame'
 import { resolveMathClass } from '../data/reglages-maths'
 import { libelleNiveau } from '../data/niveaux'
+import { DibieButton, DibieCard, levelClass } from '../components/dibie'
 import MemoryPlay from '../components/MemoryPlay'
 import '../styles/AnagramGame.css'
 import '../styles/PairsGame.css'
@@ -115,6 +116,7 @@ export default function TablesMemoryGame() {
   }
 
   const title = t('Mémoire des tables', 'Times tables memory')
+  const pageClass = (base) => `${base} an-screen pairs-select ${levelClass(mathClass.level)}`.trim()
   const tablesText = (tables) => tables.join(', ')
   const scopeText = (g) => (g.table === null
     ? t(`tables ${tablesText(g.tables)}`, `tables ${tablesText(g.tables)}`)
@@ -166,24 +168,26 @@ export default function TablesMemoryGame() {
 
   if (gameState === 'unavailable') {
     return (
-      <div className="anagram-select pairs-select">
-        <div className="anagram-select__container">
-          <h1>{title}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{title}</h1>
           <p className="anagram-select__intro" role="status">
             {t('Cette partie n\'est pas disponible pour le moment.', 'This game is not available right now.')}
           </p>
-          <button className="anagram-select__back" onClick={handleBackToSelect}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={handleBackToSelect}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   return (
-    <div className="anagram-select pairs-select">
-      <div className="anagram-select__container">
-        <h1>{title}</h1>
+    <div className={pageClass('anagram-select')}>
+      <DibieCard as="main" padding="lg" className="anagram-select__container">
+        <h1 className="anagram-select__title">{title}</h1>
         <p className="anagram-select__intro">
           {t('Les cartes sont face cachée. Retourne-les deux par deux pour retrouver chaque multiplication et son résultat.',
             'The cards are face down. Turn them over two at a time to find each multiplication and its result.')}
@@ -199,59 +203,63 @@ export default function TablesMemoryGame() {
           </p>
         ) : (
           <>
-            <div className="anagram-select__section">
-              <span className="anagram-select__label" id="tables-mode-label">{t('Tables', 'Tables')}</span>
+            <section className="anagram-select__section" aria-labelledby="tables-mode-label">
+              <h2 className="anagram-select__label" id="tables-mode-label">{t('Tables', 'Tables')}</h2>
               <div className="anagram-select__options" role="group" aria-labelledby="tables-mode-label">
-                <button
+                <DibieButton
+                  variant={mode === 'all' ? 'primary' : 'secondary'}
                   className={`anagram-select__btn ${mode === 'all' ? 'active' : ''}`}
                   onClick={() => setMode('all')}
                   aria-pressed={mode === 'all'}
                 >
                   {t('Toutes mes tables', 'All my tables')}
                   <span className="anagram-select__size">{tablesText(allSetup.tables)}</span>
-                </button>
+                </DibieButton>
                 {tableOptions.length > 0 && (
-                  <button
+                  <DibieButton
+                    variant={mode === 'single' ? 'primary' : 'secondary'}
                     className={`anagram-select__btn ${mode === 'single' ? 'active' : ''}`}
                     onClick={() => setMode('single')}
                     aria-pressed={mode === 'single'}
                   >
                     {t('Une seule table', 'One table only')}
-                  </button>
+                  </DibieButton>
                 )}
               </div>
               <p className="anagram-select__hint">
                 {t(`${allSetup.count} paires ; facteurs de 1 à 10 ; jamais deux multiplications de même résultat.`,
                   `${allSetup.count} pairs; factors 1 to 10; never two multiplications with the same result.`)}
               </p>
-            </div>
+            </section>
 
             {mode === 'single' && (
-              <div className="anagram-select__section">
-                <span className="anagram-select__label" id="tables-table-label">{t('Table', 'Table')}</span>
+              <section className="anagram-select__section" aria-labelledby="tables-table-label">
+                <h2 className="anagram-select__label" id="tables-table-label">{t('Table', 'Table')}</h2>
                 <div className="anagram-select__options memory-select__tables" role="group" aria-labelledby="tables-table-label">
                   {tableOptions.map(n => (
-                    <button
+                    <DibieButton
                       key={n}
+                      variant={chosenTable === n ? 'primary' : 'secondary'}
                       className={`anagram-select__btn ${chosenTable === n ? 'active' : ''}`}
                       onClick={() => setTable(n)}
                       aria-pressed={chosenTable === n}
                       aria-label={t(`Table de ${n}`, `${n} times table`)}
                     >
                       × {n}
-                    </button>
+                    </DibieButton>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            <div className="anagram-select__section">
+            <section className="anagram-select__section">
               <label className="anagram-select__label" htmlFor="tables-seed">
                 {t('Numéro de partie (facultatif)', 'Game number (optional)')}
               </label>
               <input
                 id="tables-seed"
-                className="anagram-select__seed"
+                className={`anagram-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+                aria-invalid={seedError}
                 type="text"
                 inputMode="numeric"
                 value={seedInput}
@@ -259,23 +267,26 @@ export default function TablesMemoryGame() {
                 placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
                 aria-describedby="tables-seed-hint"
               />
-              <p id="tables-seed-hint" className="anagram-select__hint">
+              <p id="tables-seed-hint" className={`anagram-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+                {seedError && <span aria-hidden="true">⚠ </span>}
                 {seedError
                   ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                   : t('Avec la même version de l\'application, le même numéro, la même classe et les mêmes tables donnent les mêmes cartes aux mêmes places.',
                     'With the same version of the app, the same number, class and tables give the same cards in the same places.')}
               </p>
-            </div>
+            </section>
           </>
         )}
 
-        <button className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
-          {t('Commencer', 'Start')}
-        </button>
-        <button className="anagram-select__back" onClick={handleBackToDashboard}>
-          {t('Retour', 'Back')}
-        </button>
-      </div>
+        <div className="anagram-select__actions">
+          <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
+            {t('Commencer', 'Start')}
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={handleBackToDashboard}>
+            {t('Retour', 'Back')}
+          </DibieButton>
+        </div>
+      </DibieCard>
     </div>
   )
 }
