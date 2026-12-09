@@ -26,6 +26,7 @@ import {
 import { defaultCrosswordSubject } from '../utils/crosswordLayout'
 import { MATIERES, MATIERE_TOUTES, filtrerParMatiere, libelleMatiere, libelleSujet } from '../data/sujets-matieres'
 import { libelleNiveau } from '../data/niveaux'
+import { DibieBadge, DibieButton, DibieCard, DibieHeader, levelClass } from '../components/dibie'
 import '../styles/AnagramGame.css'
 import '../styles/PairsGame.css'
 
@@ -255,23 +256,27 @@ export default function PairsGame() {
     setGameState('finished')
   }
 
+  const title = t('Associations FR ↔ EN', 'Matching FR ↔ EN')
+  const pageClass = (base) => `${base} an-screen pairs-select ${levelClass(level)}`.trim()
+
   if (gameState === 'select') {
     const count = translationPairCount(level)
     return (
-      <div className="anagram-select pairs-select">
-        <div className="anagram-select__container">
-          <h1>{t('Associations FR ↔ EN', 'Matching FR ↔ EN')}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{title}</h1>
           <p className="anagram-select__intro">
             {t('Relie chaque mot à sa traduction : touche un mot, puis sa traduction dans l\'autre colonne.',
               'Match each word with its translation: tap a word, then its translation in the other column.')}
           </p>
 
-          <div className="anagram-select__section">
-            <span className="anagram-select__label" id="pairs-level-label">{t('Niveau', 'Level')}</span>
+          <section className="anagram-select__section" aria-labelledby="pairs-level-label">
+            <h2 className="anagram-select__label" id="pairs-level-label">{t('Niveau', 'Level')}</h2>
             <div className="anagram-select__options" role="group" aria-labelledby="pairs-level-label">
               {TRANSLATION_LEVELS.map(l => (
-                <button
+                <DibieButton
                   key={l}
+                  variant={level === l ? 'primary' : 'secondary'}
                   className={`anagram-select__btn ${level === l ? 'active' : ''}`}
                   onClick={() => setLevel(l)}
                   aria-pressed={level === l}
@@ -280,29 +285,30 @@ export default function PairsGame() {
                   <span className="anagram-select__size">
                     {t(`${translationPairCount(l)} paires`, `${translationPairCount(l)} pairs`)}
                   </span>
-                </button>
+                </DibieButton>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="anagram-select__section">
-            <span className="anagram-select__label" id="pairs-matiere-label">{t('Matière', 'Subject area')}</span>
+          <section className="anagram-select__section" aria-labelledby="pairs-matiere-label">
+            <h2 className="anagram-select__label" id="pairs-matiere-label">{t('Matière', 'Subject area')}</h2>
             <div className="anagram-select__options pairs-select__matieres" role="group" aria-labelledby="pairs-matiere-label">
               {MATIERES.map(m => (
-                <button
+                <DibieButton
                   key={m.id}
+                  variant={matiere === m.id ? 'primary' : 'secondary'}
                   className={`anagram-select__btn ${matiere === m.id ? 'active' : ''}`}
                   onClick={() => chooseMatiere(m.id)}
                   aria-pressed={matiere === m.id}
                 >
                   {libelleMatiere(m.id, language)}
-                </button>
+                </DibieButton>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="anagram-select__section">
-            <span className="anagram-select__label" id="pairs-subject-label">{t('Sujet', 'Topic')}</span>
+          <section className="anagram-select__section" aria-labelledby="pairs-subject-label">
+            <h2 className="anagram-select__label" id="pairs-subject-label">{t('Sujet', 'Topic')}</h2>
             {emptyMatiere && (
               <p className="pairs-select__empty" role="status">
                 {t(`Aucun sujet en ${libelleMatiere(matiere, language)} pour ce niveau. Choisis une autre matière ou un autre niveau.`,
@@ -331,15 +337,16 @@ export default function PairsGame() {
                   `No topic in this subject area has enough words for ${count} pairs.`)}
               </p>
             )}
-          </div>
+          </section>
 
-          <div className="anagram-select__section">
+          <section className="anagram-select__section">
             <label className="anagram-select__label" htmlFor="pairs-seed">
               {t('Numéro de partie (facultatif)', 'Game number (optional)')}
             </label>
             <input
               id="pairs-seed"
-              className="anagram-select__seed"
+              className={`anagram-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+              aria-invalid={seedError}
               type="text"
               inputMode="numeric"
               value={seedInput}
@@ -347,38 +354,43 @@ export default function PairsGame() {
               placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
               aria-describedby="pairs-seed-hint"
             />
-            <p id="pairs-seed-hint" className="anagram-select__hint">
+            <p id="pairs-seed-hint" className={`anagram-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, le même niveau et le même sujet donnent les mêmes paires (toute la classe peut jouer la même partie).',
                   'With the same version of the app, the same number, level and topic give the same pairs (the whole class can play the same game).')}
             </p>
-          </div>
+          </section>
 
-          <button className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
-            {t('Commencer', 'Start')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
+              {t('Commencer', 'Start')}
+            </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (gameState === 'unavailable') {
     return (
-      <div className="anagram-select pairs-select">
-        <div className="anagram-select__container">
-          <h1>{t('Associations FR ↔ EN', 'Matching FR ↔ EN')}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{title}</h1>
           <p className="anagram-select__intro" role="status">
             {t('Cette partie n\'est pas disponible pour le moment. Choisis un autre sujet.',
               'This game is not available right now. Choose another topic.')}
           </p>
-          <button className="anagram-select__back" onClick={handleBackToSelect}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={handleBackToSelect}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -390,14 +402,17 @@ export default function PairsGame() {
   if (gameState === 'finished') {
     const found = foundCount(pairs)
     return (
-      <div className="anagram-finished pairs-select">
-        <div className="anagram-finished__container">
-          <h1>🎉 {t('Partie terminée !', 'Game over!')}</h1>
-          <p>
+      <div className={pageClass('anagram-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="anagram-finished__container">
+          <h1 className="anagram-select__title"><span aria-hidden="true">🎉 </span>{t('Partie terminée !', 'Game over!')}</h1>
+          <p className="anagram-finished__text">
             {t(`Tu as trouvé ${found} paire(s) sur ${game.pairs.length}.`,
               `You found ${found} pair(s) out of ${game.pairs.length}.`)}
           </p>
-          <p className="anagram-finished__score">{score}</p>
+          <p className="anagram-finished__points">
+            <span className="anagram-finished__score">{score}</span>
+            <span className="anagram-finished__unit">{t('points', 'points')}</span>
+          </p>
           {/* Récapitulatif des paires (fiche L3) */}
           <ul className="pairs-recap">
             {game.leftOrder.map(id => {
@@ -416,13 +431,15 @@ export default function PairsGame() {
           <p className="anagram-game__seed">
             {seedLine} · {libelleNiveau(level, language)}
           </p>
-          <button className="anagram-select__start" onClick={handleNewGame}>
-            {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-select__back" onClick={handleBackToDashboard}>
-            {t('Retour', 'Back')}
-          </button>
-        </div>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleNewGame}>
+              {t('Nouvelle partie', 'New game')}
+            </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={handleBackToDashboard}>
+              {t('Retour', 'Back')}
+            </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -477,16 +494,21 @@ export default function PairsGame() {
   const rightLang = leftLang === 'fr' ? 'en' : 'fr'
 
   return (
-    <div className="anagram-game pairs-game">
-      <div className="anagram-game__header">
-        <h1>{t('Associations FR ↔ EN', 'Matching FR ↔ EN')} - {libelleNiveau(level, language)}</h1>
-        <div className="anagram-game__progress">
-          {t('Paires', 'Pairs')} {pairs.resolved.length} / {game.pairs.length} · {score} {t('points', 'points')}
-        </div>
-        <p className="anagram-game__seed">{seedLine}</p>
-      </div>
+    <div className={pageClass('anagram-game pairs-game')}>
+      <DibieHeader
+        variant="light"
+        logoSize="sm"
+        className="anagram-game__header"
+        title={`${title} - ${libelleNiveau(level, language)}`}
+        subtitle={<span className="anagram-game__seed">{seedLine}</span>}
+        actions={
+          <DibieBadge tone="neutral" className="anagram-game__progress">
+            {t('Paires', 'Pairs')} {pairs.resolved.length} / {game.pairs.length} · {score} {t('points', 'points')}
+          </DibieBadge>
+        }
+      />
 
-      <div className="anagram-game__card">
+      <DibieCard as="main" padding="md" className="anagram-game__card">
         <p className="pairs-game__instruction">
           {t('Touche un mot, puis sa traduction.', 'Tap a word, then its translation.')}
         </p>
@@ -518,25 +540,25 @@ export default function PairsGame() {
           )}
         </div>
         {answerAvailable && (
-          <button className="anagram-game__btn anagram-game__btn--solution" onClick={handleShowAnswer}>
+          <DibieButton variant="secondary" className="anagram-game__btn--solution" onClick={handleShowAnswer}>
             {t('Voir la réponse', 'Show the answer')}
-          </button>
+          </DibieButton>
         )}
         {finished && (
-          <button className="anagram-select__start" onClick={finishGame}>
+          <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={finishGame}>
             {t('Terminer', 'Finish')}
-          </button>
+          </DibieButton>
         )}
 
         <div className="anagram-game__footer">
-          <button className="anagram-game__btn anagram-game__btn--secondary" onClick={handleNewGame}>
+          <DibieButton variant="secondary" icon="↻" onClick={handleNewGame}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-          <button className="anagram-game__btn anagram-game__btn--secondary anagram-game__back" onClick={handleBackToSelect}>
+          </DibieButton>
+          <DibieButton variant="ghost" icon="←" className="anagram-game__back" onClick={handleBackToSelect}>
             {t('Retour', 'Back')}
-          </button>
+          </DibieButton>
         </div>
-      </div>
+      </DibieCard>
     </div>
   )
 }
