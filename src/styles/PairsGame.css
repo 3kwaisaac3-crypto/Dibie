@@ -1,14 +1,10 @@
-/* Écran de choix : les règles de sujets, matières et messages sont gardées pour les jeux pas encore
-   refaits par :where(:not(.an-screen *)) (sans poids) ; le nouveau dessin est dans la section
+/* Choix du sujet, matières et messages : le dessin est dans la section
    "Écrans refaits" en bas de ce fichier et dans AnagramGame.css. */
 
 /* Associations FR ↔ EN (moteur C « Paires »). Conteneurs, boutons et écran de
    fin : AnagramGame.css (même palette). Ici : sujets, colonnes, couleurs des paires. */
 
 /* Écran de choix : matières sur plusieurs lignes, sujets en grille */
-.pairs-select__matieres .anagram-select__btn:where(:not(.an-screen *)) {
-  min-width: 120px;
-}
 
 .pairs-select__grid {
   display: grid;
@@ -16,45 +12,13 @@
   gap: 8px;
 }
 
-.pairs-select__subject:where(:not(.an-screen *)) {
-  min-height: 48px;
-  padding: 8px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 6px;
-  cursor: pointer;
-  color: #333;
-  overflow-wrap: anywhere;
-}
-
-.pairs-select__subject.active:where(:not(.an-screen *)) {
-  border-color: var(--dibie-primary);
-  background-color: var(--dibie-primary);
-  color: white;
-}
-
 /* Sujet sans partie complète possible : grisé (modèle des mots croisés) */
-.pairs-select__subject:disabled:where(:not(.an-screen *)) {
-  background: #f3f3f3;
-  color: #999;
-  border-style: dashed;
-  cursor: not-allowed;
-}
 
 .pairs-select__soon {
   display: block;
   margin-top: 2px;
   font-size: 0.75rem;
   font-style: italic;
-}
-
-.pairs-select__empty:where(:not(.an-screen *)) {
-  padding: 12px;
-  border-radius: 6px;
-  background: #fff8df;
-  color: #5f4a00;
-  font-size: 0.95rem;
-  text-align: center;
 }
 
 /* Partie */
@@ -210,7 +174,6 @@
 
 @media (max-width: 400px) {
   .pairs-game .anagram-game__card { padding: 12px 10px; }
-  .pairs-select .anagram-select__container:where(:not(.an-screen *)) { padding: 20px 14px; }
 }
 
 /* Mot ↔ définition (L4, lot C). CHOIX PROVISOIRE : sur téléphone, mots en

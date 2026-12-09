@@ -1,83 +1,19 @@
-/* Anagrammes, refaites avec les composants du Dibiè Design System (2026-12-09).
-   Couleurs : jetons de tokens.css uniquement.
+/* Coque commune des jeux (anagrammes, mystères, définitions, intrus, calcul
+   mental, paires, quiz, mémoire, tables), faite avec les composants du Dibiè
+   Design System (2026-12-09). Couleurs : jetons de tokens.css uniquement.
 
-   Huit autres jeux (définitions, intrus, calcul mental, mystères, paires, quiz,
-   mémoire, tables) réutilisent les classes anagram-select / anagram-finished /
-   anagram-game et ce fichier. Jusqu'à leur propre passage aux composants :
-   - « Ancien dessin » : leurs règles d'origine, qui ne visent plus les
-     anagrammes (:where(:not(.an-screen *)), sans poids : ni la spécificité ni
-     l'ordre des règles ne changent pour ces jeux) ;
-   - « Anagrammes » : le nouveau dessin, sous :where(.an-screen), sans poids.
-   Le plateau (cases et tuiles, src/components/AnagramBoard.jsx, partagé avec
-   les mystères) est commun aux deux. */
+   Tous les écrans de ces jeux portent la classe an-screen : leur dessin est sous
+   :where(.an-screen) (sans poids). Le socle sans préfixe ci-dessous reste la
+   base que ces règles complètent. Le plateau (cases et tuiles,
+   src/components/AnagramBoard.jsx) est partagé par les anagrammes et les
+   mystères. Nettoyage de l'ancien dessin : 2026-12-09. */
 
-/* ===== Ancien dessin (autres jeux) ===== */
-
-.anagram-select:where(:not(.an-screen)),
-.anagram-finished:where(:not(.an-screen)) {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--dibie-backdrop);
-  padding: 20px;
-}
-
-.anagram-select__container:where(:not(.an-screen *)),
-.anagram-finished__container:where(:not(.an-screen *)) {
-  background: var(--dibie-surface);
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: var(--dibie-shadow-lg);
-  max-width: 600px;
-  width: 100%;
-  text-align: center;
-}
-
-.anagram-select__container:where(:not(.an-screen *)) h1,
-.anagram-finished__container:where(:not(.an-screen *)) h1 {
-  font-size: 2rem;
-  margin-bottom: 16px;
-  color: var(--dibie-text);
-}
-
-.anagram-select__intro:where(:not(.an-screen *)) {
-  color: var(--dibie-text-muted);
-  margin-bottom: 24px;
-}
-
-.anagram-select__section:where(:not(.an-screen *)) {
-  margin-bottom: 24px;
-  text-align: left;
-}
-
-.anagram-select__label:where(:not(.an-screen *)) {
-  display: block;
-  margin-bottom: 10px;
-  font-weight: bold;
-  color: var(--dibie-text);
-}
+/* ===== Socle commun ===== */
 
 .anagram-select__options {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.anagram-select__btn:where(:not(.an-screen *)) {
-  flex: 1;
-  min-width: 100px;
-  min-height: 48px;
-  padding: 10px;
-  border: 2px solid var(--dibie-border);
-  background: var(--dibie-surface);
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .anagram-select__btn.active {
@@ -89,52 +25,6 @@
 .anagram-select__size {
   font-size: 0.8rem;
   font-weight: normal;
-}
-
-.anagram-select__seed:where(:not(.an-screen *)) {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 2px solid var(--dibie-border);
-  border-radius: 6px;
-  font-size: 1rem;
-}
-
-.anagram-select__hint:where(:not(.an-screen *)) {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: var(--dibie-text-muted);
-}
-
-.anagram-select__start:where(:not(.an-screen *)),
-.anagram-select__back:where(:not(.an-screen *)) {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.anagram-select__start:where(:not(.an-screen *)) {
-  background: var(--dibie-primary);
-  color: var(--dibie-text-on-brand);
-}
-
-.anagram-select__back:where(:not(.an-screen *)) {
-  background: var(--dibie-surface-muted);
-  color: var(--dibie-text);
-}
-
-.anagram-finished__score:where(:not(.an-screen *)) {
-  font-size: 3rem;
-  font-weight: bold;
-  color: var(--dibie-primary);
-  margin: 16px 0;
 }
 
 .anagram-finished__words {
@@ -166,45 +56,6 @@
 
 /* Partie en cours */
 
-.anagram-game:where(:not(.an-screen)) {
-  min-height: 100vh;
-  background: var(--dibie-backdrop);
-  padding: 16px;
-  padding-bottom: 72px; /* place pour le sélecteur de langue global */
-}
-
-.anagram-game__header:where(:not(.an-screen *)) {
-  color: var(--dibie-text-on-brand);
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-.anagram-game__header:where(:not(.an-screen *)) h1 {
-  font-size: 1.6rem;
-  margin-bottom: 6px;
-}
-
-.anagram-game__progress:where(:not(.an-screen *)) {
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
-.anagram-game__seed:where(:not(.an-screen *)) {
-  font-size: 0.85rem;
-  opacity: 0.85;
-  margin-top: 4px;
-}
-
-.anagram-game__card:where(:not(.an-screen *)) {
-  background: var(--dibie-surface);
-  border-radius: 10px;
-  padding: 16px;
-  width: min(100%, 600px);
-  margin: 0 auto;
-  box-shadow: var(--dibie-shadow-lg);
-  text-align: center;
-}
-
 .anagram-game__clue-title {
   font-size: 1rem;
   color: var(--dibie-primary-hover);
@@ -229,39 +80,6 @@
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--dibie-border);
-}
-
-.anagram-game__btn:where(:not(.an-screen *)) {
-  flex: 1;
-  min-width: 90px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--dibie-primary);
-  color: var(--dibie-text-on-brand);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.anagram-game__btn:where(:not(.an-screen *)):disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.anagram-game__btn--secondary:where(:not(.an-screen *)) {
-  background: var(--dibie-surface-muted);
-  color: var(--dibie-text);
-}
-
-.anagram-game__btn--validate:where(:not(.an-screen *)) {
-  background: var(--dibie-success-text);
-}
-
-.anagram-game__btn--solution:where(:not(.an-screen *)) {
-  width: 100%;
-  background: var(--dibie-warning-text);
-  margin-bottom: 8px;
 }
 
 .anagram-game__feedback {
