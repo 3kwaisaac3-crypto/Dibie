@@ -1,35 +1,10 @@
 /* Quiz « définition → mot » (phase 7, lot A ; docs/quiz.md C5), refait avec les
    composants du Dibiè Design System (2026-12-09). Couleurs : jetons uniquement.
 
-   L'intrus et le calcul mental réutilisent ces classes tant qu'ils n'ont pas
-   été refaits : leur dessin d'origine est gardé par :where(:not(.an-screen *))
-   (sans poids : ni la spécificité ni l'ordre ne changent) ; le nouveau dessin
-   est sous :where(.an-screen), sans poids, comme dans AnagramGame.css. */
+   L'intrus et le calcul mental réutilisent ces classes. Le dessin est sous
+   :where(.an-screen), sans poids, comme dans AnagramGame.css. */
 
-/* ===== Ancien dessin (autres jeux) ===== */
-
-.quiz-retry:where(:not(.an-screen *)) {
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--dibie-warning-light);
-  color: var(--dibie-warning-text);
-  font-weight: bold;
-  text-align: center;
-}
-
-.quiz-question:where(:not(.an-screen *)) {
-  margin: 0 0 16px;
-  padding: 12px;
-  border-left: 4px solid var(--dibie-primary-hover);
-  border-radius: 4px;
-  background: var(--dibie-surface-muted);
-  color: var(--dibie-text);
-  font-size: clamp(1rem, 4.2vw, 1.15rem);
-  line-height: 1.4;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
+/* ===== Socle commun ===== */
 
 .quiz-options {
   display: grid;
@@ -37,41 +12,6 @@
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-}
-
-.quiz-option:where(:not(.an-screen *)) {
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 10px;
-  border: 2px solid var(--dibie-primary);
-  border-radius: 8px;
-  background: var(--dibie-red-light);
-  color: var(--dibie-text);
-  font-size: clamp(0.9rem, 4vw, 1.05rem);
-  font-weight: bold;
-  line-height: 1.2;
-  cursor: pointer;
-  touch-action: manipulation;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-
-.quiz-option:where(:not(.an-screen *)):hover:not(:disabled) { background: var(--dibie-red-light); }
-.quiz-option:where(:not(.an-screen *)):disabled { cursor: default; }
-
-.quiz-option--correct:where(:not(.an-screen *)),
-.quiz-option--correct:where(:not(.an-screen *)):disabled {
-  background: var(--dibie-success-light);
-  border-color: var(--dibie-success);
-  color: var(--dibie-success-text);
-}
-
-.quiz-option--wrong:where(:not(.an-screen *)),
-.quiz-option--wrong:where(:not(.an-screen *)):disabled {
-  background: var(--dibie-error-light);
-  border-color: var(--dibie-error);
-  color: var(--dibie-error);
-  text-decoration: line-through;
 }
 
 .quiz-feedback {

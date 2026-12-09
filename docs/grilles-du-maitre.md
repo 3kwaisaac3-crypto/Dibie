@@ -106,7 +106,7 @@ Lancé sur instruction d'Isaac du 2026-11-09 (« Lance le lot B »). Décisions 
 | `src/styles/MasterGridGame.css` | **Nouveau**. Liste et en-têtes ; les écrans réutilisent les classes de `CrosswordGame.css` |
 | `src/components/EclipseGrid.jsx` | Taille lue dans `game.grid` : bornes des flèches (au lieu de `GRID_SIZE`) et variables CSS `--eclipse-cols`, `--eclipse-rows` posées sur `.eclipse-grid` ; titre facultatif `title` (absent aux mots croisés : titre inchangé) |
 | `src/styles/EclipseGrid.css` | `repeat(15, …)` et `/ 15` remplacés par `var(--eclipse-cols, 15)` et `var(--eclipse-rows, 15)` (valeur 15 par défaut) |
-| `src/pages/StudentDashboard.jsx` | Carte « Grilles du maître » / « Teacher's grids » (📝) |
+| `src/pages/StudentDashboard.jsx` | Carte « Grilles du maître » / « Master Crosswords » (📝) |
 | `src/App.jsx` | Page `masterGridGame` (élève), sans attente du vocabulaire |
 | `e2e/grilles-maitre.spec.js` | **Nouveau**. 12 tests × 3 projets (§8.4) |
 
@@ -151,7 +151,7 @@ Les 11 choix n° 1, 2 et 4 à 12 ont été confirmés par Isaac le 2026-11-09 (�
 2. **Niveau** : celui du profil seulement, sans choix à l'écran (comme les nombres croisés) ; aucune grille en SIL-CP, d'où un message.
 3. **Statut** — **n'est plus un choix provisoire : décision d'Isaac du 2026-11-09** (« Je valide les 12 »), après la réserve du reviewer (contraire au cadrage §4.1). Seules les grilles au statut `VALIDÉE PAR ISAAC` ou plus (`VALIDÉ`, `PUBLIÉ`) sont proposées aux élèves ; `BROUILLON` et `À VÉRIFIER` n'apparaissent jamais. Les 12 grilles sont `VALIDÉE PAR ISAAC` ; usage avec des élèves réels après validation par un enseignant (D14). Le statut est enregistré avec le score.
 4. **Nom du `gameType`** : `masterGrid`.
-5. **Libellés anglais** : carte « Teacher's grids », titre « Teacher's grids — Exam preparation », matières « French », « English », « Mathematics », « Science (health) / vocabulary ».
+5. **Libellés anglais** : carte « Master Crosswords », titre « Master Crosswords — Exam preparation », matières « French », « English », « Mathematics », « Science (health) / vocabulary ».
 6. **En-têtes HORIZONTALEMENT / VERTICALEMENT** et boutons dans la langue de l'interface, même pour une grille d'une autre langue.
 7. **Score enregistré une seule fois** : au dernier mot trouvé (automatiquement) ou à « Terminer » (dès 70 % des mots, comme les mots croisés). Après l'enregistrement, effacer une lettre ne retire plus de points.
 8. **Progression** : `wordId` à `null` et identifiant du mot dans `itemId` (comme les nombres croisés), pour ne pas mêler ces identifiants à ceux du vocabulaire.

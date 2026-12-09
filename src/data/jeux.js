@@ -15,7 +15,7 @@ const NOMS = {
   pairsMultiplication: ['Mémoire des tables', 'Times tables memory'],
   crossNumber: ['Nombres croisés', 'Number crossword'],
   mentalMath: ['Calcul mental', 'Mental maths'],
-  masterGrid: ['Grilles du maître', 'Teacher\'s grids']
+  masterGrid: ['Grilles du maître', 'Master Crosswords']
 }
 
 // Type inconnu : renvoyé tel quel ; absent : un tiret

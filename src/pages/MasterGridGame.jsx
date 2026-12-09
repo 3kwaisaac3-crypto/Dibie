@@ -65,7 +65,7 @@ export default function MasterGridGame() {
   const savedForRef = useRef(null)
   const [saved, setSaved] = useState(false)
 
-  const title = t('Grilles du maître — Préparation aux examens', 'Teacher\'s grids — Exam preparation')
+  const title = t('Grilles du maître — Préparation aux examens', 'Master Crosswords — Exam preparation')
   const wordCount = game?.placements.length || 0
   const score = masterGridScore(answered.length)
 
