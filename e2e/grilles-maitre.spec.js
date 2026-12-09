@@ -14,7 +14,7 @@ const collection = JSON.parse(readFileSync(new URL('../src/data/grilles-maitre.j
 const grille = id => collection.grilles.find(g => g.id === id)
 
 const TITRE_FR = 'Grilles du maître — Préparation aux examens'
-const TITRE_EN = 'Teacher\'s grids — Exam preparation'
+const TITRE_EN = 'Master Crosswords — Exam preparation'
 
 const scoresL16 = async (page) =>
   (await page.evaluate(() => JSON.parse(localStorage.getItem('dibieScores') || '[]'))).filter(s => s.gameType === 'masterGrid')
@@ -36,7 +36,7 @@ async function entrer(page, niveau, pseudo = 'Eleve L16') {
 }
 
 async function ouvrirGrilles(page, langue = 'fr') {
-  await page.getByRole('button', { name: langue === 'fr' ? /Grilles du maître/ : /Teacher's grids/ }).click()
+  await page.getByRole('button', { name: langue === 'fr' ? /Grilles du maître/ : /Master Crosswords/ }).click()
   await expect(page.getByRole('heading', { name: langue === 'fr' ? TITRE_FR : TITRE_EN })).toBeVisible()
 }
 
@@ -56,7 +56,7 @@ test('Carte « Grilles du maître » au tableau de bord, en français et en angl
   await entrer(page, 'CM1-CM2')
   await expect(page.locator('.game-card', { hasText: 'Grilles du maître' })).toBeVisible()
   await page.getByRole('button', { name: 'English' }).click()
-  await expect(page.locator('.game-card', { hasText: 'Teacher\'s grids' })).toBeVisible()
+  await expect(page.locator('.game-card', { hasText: 'Master Crosswords' })).toBeVisible()
   await ouvrirGrilles(page, 'en')
   await expect(page.locator('.master-grid-select__level')).toContainText('Class 5-6')
   await expect(page.locator('.master-grid-list__item[data-grid="G153"] .master-grid-list__meta')).toHaveText('English · 19 words · in English')

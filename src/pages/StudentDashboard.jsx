@@ -54,7 +54,7 @@ export default function StudentDashboard() {
     // Phase 6, lot B : Grilles du maître (L16), élèves seuls (P9 a, D11) ; carte
     // visible à tous les niveaux, la page dit s'il n'y a pas encore de grille
     // pour le niveau du profil (SIL-CP). Nom anglais : CHOIX PROVISOIRE
-    { id: 'masterGrid', tone: 'creative', name: language === 'fr' ? 'Grilles du maître' : 'Teacher\'s grids', icon: '📝', available: true, page: 'masterGridGame' },
+    { id: 'masterGrid', tone: 'creative', name: language === 'fr' ? 'Grilles du maître' : 'Master Crosswords', icon: '📝', available: true, page: 'masterGridGame' },
   ]
 
   return (
