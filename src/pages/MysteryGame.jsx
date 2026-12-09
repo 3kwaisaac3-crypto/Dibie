@@ -55,6 +55,7 @@ import { libelleNiveau } from '../data/niveaux'
 import AnagramBoard from '../components/AnagramBoard'
 import '../styles/AnagramGame.css'
 import '../styles/MysteryGame.css'
+import { DibieBadge, DibieButton, DibieCard, DibieHeader, levelClass } from '../components/dibie'
 
 // Anagrammes mystères (famille B du module anagrammes ; lots 1, 2 et 3 de
 // docs/anagrammes-mysteres.md, architecture validée par Isaac le 2026-11-03).
@@ -275,39 +276,45 @@ export default function MysteryGame() {
 
   // --- Écrans hors partie ---
 
+  const pageClass = (base) => `${base} an-screen ${levelClass(path?.level ?? level)}`.trim()
+
   if (screen === 'resume' && saved) {
     return (
-      <div className="anagram-select">
-        <div className="anagram-select__container">
-          <h1>{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
           <p className="anagram-select__intro" role="status">
             {t('Tu as un mystère en cours : ', 'You have a mystery in progress: ')}
             <strong>{gameName(saved.path.game)}</strong> · {libelleNiveau(saved.path.level, language)}
           </p>
-          <button className="anagram-select__start" onClick={handleResume}>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleResume}>
             {t('Reprendre', 'Resume')}
-          </button>
-          <button className="anagram-select__back" onClick={() => setScreen('choose')}>
+          </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={() => setScreen('choose')}>
             {t('Nouvelle partie', 'New game')}
-          </button>
-        </div>
+          </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
 
   if (screen === 'unavailable') {
     return (
-      <div className="anagram-select">
-        <div className="anagram-select__container">
-          <h1>{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
           <p className="anagram-select__intro" role="status">
             {t('Ce mystère n\'est pas disponible pour le moment. Essaie un autre numéro ou un autre jeu.',
               'This mystery is not available right now. Try another number or another game.')}
           </p>
-          <button className="anagram-select__back" onClick={backToChoose}>
+          <div className="anagram-select__actions">
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={backToChoose}>
             {t('Retour', 'Back')}
-          </button>
-        </div>
+          </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -318,9 +325,9 @@ export default function MysteryGame() {
     const noPreset = isPresetChoice && presetCounts[gameId] === 0
     const canStart = !generating && (gameId !== 'theme' || themeId !== null) && !noPreset
     return (
-      <div className="anagram-select">
-        <div className="anagram-select__container">
-          <h1>{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
+      <div className={pageClass('anagram-select')}>
+        <DibieCard as="main" padding="lg" className="anagram-select__container">
+          <h1 className="anagram-select__title">{t('Anagrammes mystères', 'Mystery anagrams')}</h1>
           <p className="anagram-select__intro">
             {t('Résous des anagrammes pour gagner des éléments secrets, puis perce le mystère !',
               'Solve anagrams to win secret clues, then solve the mystery!')}
@@ -348,14 +355,15 @@ export default function MysteryGame() {
             <span className="anagram-select__label" id="mystery-level-label">{t('Niveau', 'Level')}</span>
             <div className="anagram-select__options" role="group" aria-labelledby="mystery-level-label">
               {ANAGRAM_LEVELS.map(l => (
-                <button
+                <DibieButton
                   key={l}
+                  variant={level === l ? 'primary' : 'secondary'}
                   className={`anagram-select__btn ${level === l ? 'active' : ''}`}
                   onClick={() => setLevel(l)}
                   aria-pressed={level === l}
                 >
                   {libelleNiveau(l, language)}
-                </button>
+                </DibieButton>
               ))}
             </div>
           </div>
@@ -372,14 +380,15 @@ export default function MysteryGame() {
                 : (
                   <div className="anagram-select__options" role="group" aria-labelledby="mystery-theme-label">
                     {themes.map((th, i) => (
-                      <button
+                      <DibieButton
                         key={th.id}
+                        variant={themeId === th.id ? 'primary' : 'secondary'}
                         className={`anagram-select__btn ${themeId === th.id ? 'active' : ''}`}
                         onClick={() => setThemeId(th.id)}
                         aria-pressed={themeId === th.id}
                       >
                         {t(`Série ${i + 1}`, `Set ${i + 1}`)}
-                      </button>
+                      </DibieButton>
                     ))}
                   </div>
                 )}
@@ -392,7 +401,8 @@ export default function MysteryGame() {
             </label>
             <input
               id="mystery-seed"
-              className="anagram-select__seed"
+              className={`anagram-select__seed ${seedError ? 'is-invalid' : ''}`.trim()}
+              aria-invalid={seedError}
               type="text"
               inputMode="numeric"
               value={seedInput}
@@ -400,7 +410,8 @@ export default function MysteryGame() {
               placeholder={t('Laisser vide pour une nouvelle partie', 'Leave empty for a new game')}
               aria-describedby="mystery-seed-hint"
             />
-            <p id="mystery-seed-hint" className="anagram-select__hint">
+            <p id="mystery-seed-hint" className={`anagram-select__hint ${seedError ? 'is-error' : ''}`.trim()}>
+              {seedError && <span aria-hidden="true">⚠ </span>}
               {seedError
                 ? t('Numéro invalide : un nombre entier de 0 à 4294967295.', 'Invalid number: a whole number from 0 to 4294967295.')
                 : t('Avec la même version de l\'application, le même numéro, le même jeu, le même niveau et la même langue donnent le même mystère.',
@@ -422,13 +433,15 @@ export default function MysteryGame() {
                 'Demonstration: mysteries made automatically from the vocabulary, being checked by a teacher.')}
           </p>
 
-          <button className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleStart} disabled={!canStart}>
             {t('Commencer', 'Start')}
-          </button>
-          <button className="anagram-select__back" onClick={backToModule}>
+          </DibieButton>
+            <DibieButton variant="ghost" icon="←" className="anagram-select__back" onClick={backToModule}>
             {t('Retour', 'Back')}
-          </button>
-        </div>
+          </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -452,18 +465,25 @@ export default function MysteryGame() {
   const score = computeScore(mstate)
   const elements = collectedElements(path, mstate)
   const header = (
-    <div className="anagram-game__header">
-      <h1>{gameName(path.game)} - {libelleNiveau(path.level, language)}</h1>
-      <div className="anagram-game__progress">
-        {mstate.phase === 'steps'
-          ? `${t('Anagramme', 'Anagram')} ${mstate.current + 1} / ${path.steps.length} · `
-          : ''}
-        {score} {t('points', 'points')}
-      </div>
-      <p className="anagram-game__seed">
-        {t('Partie n°', 'Game no.')} {path.seed} · {pathLanguage} · {statusText}
-      </p>
-    </div>
+    <DibieHeader
+      variant="light"
+      logoSize="sm"
+      className="anagram-game__header"
+      title={`${gameName(path.game)} - ${libelleNiveau(path.level, language)}`}
+      subtitle={
+        <span className="anagram-game__seed">
+          {t('Partie n°', 'Game no.')} {path.seed} · {pathLanguage} · {statusText}
+        </span>
+      }
+      actions={
+        <DibieBadge tone="neutral" className="anagram-game__progress">
+          {mstate.phase === 'steps'
+            ? `${t('Anagramme', 'Anagram')} ${mstate.current + 1} / ${path.steps.length} · `
+            : ''}
+          {score} {t('points', 'points')}
+        </DibieBadge>
+      }
+    />
   )
 
   // Barre des éléments gagnés (« ? » pour une étape non résolue). Jeu 5 : les
@@ -547,9 +567,9 @@ export default function MysteryGame() {
 
   const footer = (
     <div className="anagram-game__footer">
-      <button className="anagram-game__btn anagram-game__btn--secondary anagram-game__back" onClick={backToChoose}>
+      <DibieButton variant="ghost" icon="←" className="anagram-game__back" onClick={backToChoose}>
         {t('Retour', 'Back')}
-      </button>
+      </DibieButton>
     </div>
   )
 
@@ -564,9 +584,9 @@ export default function MysteryGame() {
 
   if (mstate.phase === 'mission') {
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
-        <div className="anagram-game__card mystery-mission">
+        <DibieCard as="main" padding="md" className="anagram-game__card mystery-mission">
           <h2 className="anagram-game__clue-title">{t('Ta mission', 'Your mission')}</h2>
           {isWordGame && (
             <p className="anagram-game__clue">
@@ -617,11 +637,13 @@ export default function MysteryGame() {
               {givenWords}
             </>
           )}
-          <button className="anagram-select__start" onClick={() => update(startSteps(mstate))}>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={() => update(startSteps(mstate))}>
             {t('C\'est parti !', 'Let\'s go!')}
-          </button>
+          </DibieButton>
+          </div>
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -642,10 +664,10 @@ export default function MysteryGame() {
     const riddleType = isRiddleGame ? step.element?.type : null
     const showSyllables = isSyllableGame || riddleType === 'syllable'
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
         {elementsBar}
-        <div className="anagram-game__card">
+        <DibieCard as="main" padding="md" className="anagram-game__card">
           <h2 className="anagram-game__clue-title">{t('Définition', 'Definition')}</h2>
           <p className="anagram-game__clue">{step.definition}</p>
           <AnagramBoard
@@ -687,7 +709,7 @@ export default function MysteryGame() {
           </AnagramBoard>
           {notebook}
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -704,9 +726,9 @@ export default function MysteryGame() {
         ? t('Très bien ! La prochaine fois, essaie sans indice.', 'Very good! Next time, try without a hint.')
         : t('Tu es allé jusqu\'au bout : continue, tu progresses !', 'You went all the way: keep going, you are improving!')
     return (
-      <div className="anagram-finished">
-        <div className="anagram-finished__container">
-          <h1>{found ? t('Mystère résolu !', 'Mystery solved!') : t('Parcours terminé', 'Path completed')}</h1>
+      <div className={pageClass('anagram-finished')}>
+        <DibieCard as="main" padding="lg" tone="success" className="anagram-finished__container">
+          <h1 className="anagram-select__title">{found ? t('Mystère résolu !', 'Mystery solved!') : t('Parcours terminé', 'Path completed')}</h1>
           <p className="mystery-victory__solution">
             {isWordGame && t('Le mot mystère : ', 'The mystery word: ')}
             {isCodeGame && t('Le message décodé : ', 'The decoded message: ')}
@@ -744,16 +766,18 @@ export default function MysteryGame() {
           <p className="anagram-game__seed">
             {t('Partie n°', 'Game no.')} {path.seed} · {pathLanguage} · {libelleNiveau(path.level, language)}
           </p>
-          <button className="anagram-select__start" onClick={handleReplay} disabled={generating}>
+          <div className="anagram-select__actions">
+            <DibieButton size="lg" fullWidth className="anagram-select__start" onClick={handleReplay} disabled={generating}>
             {t('Rejouer', 'Play again')}
-          </button>
-          <button className="anagram-select__back" onClick={backToChoose}>
+          </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={backToChoose}>
             {t('Autre mystère', 'Another mystery')}
-          </button>
-          <button className="anagram-select__back" onClick={backToDashboard}>
+          </DibieButton>
+            <DibieButton variant="secondary" fullWidth className="anagram-select__back" onClick={backToDashboard}>
             {t('Retour', 'Back')}
-          </button>
-        </div>
+          </DibieButton>
+          </div>
+        </DibieCard>
       </div>
     )
   }
@@ -830,10 +854,10 @@ export default function MysteryGame() {
     }
     const shownAnswer = mstate.final.status === 'found' ? mstate.final.answer?.display : path.final.display
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
         {elementsBar}
-        <div className="anagram-game__card">
+        <DibieCard as="main" padding="md" className="anagram-game__card">
           <h2 className="anagram-game__clue-title">
             {isSyllableGame ? t('Le mot mystère', 'The mystery word') : t('La phrase secrète', 'The secret sentence')}
           </h2>
@@ -910,7 +934,7 @@ export default function MysteryGame() {
             </div>
           )}
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -949,10 +973,10 @@ export default function MysteryGame() {
     }
     const shownAnswer = mstate.final.status === 'found' ? mstate.final.answer?.display : path.final.display
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
         {elementsBar}
-        <div className="anagram-game__card">
+        <DibieCard as="main" padding="md" className="anagram-game__card">
           <h2 className="anagram-game__clue-title">{t('La grande énigme', 'The great riddle')}</h2>
           <p className="anagram-game__clue">{path.final.prompt}</p>
           {notebook}
@@ -1009,7 +1033,7 @@ export default function MysteryGame() {
             </div>
           )}
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -1018,10 +1042,10 @@ export default function MysteryGame() {
     const item = finalAsAnagram(path)
     const hintShown = mstate.final.hints > 0
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
         {elementsBar}
-        <div className="anagram-game__card">
+        <DibieCard as="main" padding="md" className="anagram-game__card">
           <h2 className="anagram-game__clue-title">{t('Le mot mystère', 'The mystery word')}</h2>
           <p className="anagram-game__clue">
             {t('Remets les lettres gagnées dans l\'ordre pour écrire le mot mystère.',
@@ -1057,7 +1081,7 @@ export default function MysteryGame() {
             onNext={() => setReviewFinal(false)}
           />
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -1121,10 +1145,10 @@ export default function MysteryGame() {
       progressFinal(false)
     }
     return (
-      <div className="anagram-game">
+      <div className={pageClass('anagram-game mystery-game')}>
         {header}
         {elementsBar}
-        <div className="anagram-game__card">
+        <DibieCard as="main" padding="md" className="anagram-game__card">
           <h2 className="anagram-game__clue-title">{t('Le message codé', 'The coded message')}</h2>
           <p className="anagram-game__clue">{path.final.prompt}</p>
           <div className="mystery-code" role="group" aria-label={t('Message à décoder', 'Message to decode')} ref={codeRef}>
@@ -1181,7 +1205,7 @@ export default function MysteryGame() {
             </div>
           )}
           {footer}
-        </div>
+        </DibieCard>
       </div>
     )
   }
@@ -1218,10 +1242,10 @@ export default function MysteryGame() {
   }
 
   return (
-    <div className="anagram-game">
+    <div className={pageClass('anagram-game mystery-game')}>
       {header}
       {elementsBar}
-      <div className="anagram-game__card">
+      <DibieCard as="main" padding="md" className="anagram-game__card">
         <h2 className="anagram-game__clue-title">{t('Le thème mystère', 'The mystery theme')}</h2>
         <p className="anagram-game__clue">
           {t('Quel thème relie tous les mots trouvés ?', 'Which theme links all the words you found?')}
@@ -1258,7 +1282,7 @@ export default function MysteryGame() {
           </div>
         )}
         {footer}
-      </div>
+      </DibieCard>
     </div>
   )
 }
