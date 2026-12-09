@@ -258,14 +258,15 @@
 
 :where(.an-screen) .pairs-select__subject {
   min-height: var(--dibie-touch-min);
-  padding: var(--dibie-space-2) var(--dibie-space-3);
+  padding: var(--dibie-space-2);
   border: 2px solid var(--dibie-border);
   border-radius: var(--dibie-radius-md);
   background: var(--dibie-surface);
   color: var(--dibie-text);
   font-weight: var(--dibie-weight-medium);
   cursor: pointer;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 :where(.an-screen) .pairs-select__subject:hover:not(:disabled) {
@@ -304,4 +305,10 @@
   color: var(--dibie-warning-text);
   font-size: var(--dibie-text-sm);
   text-align: center;
+}
+
+/* Pastille de progression : l'étoile est décorative et reste hors du texte lu par les tests */
+:where(.an-screen).pairs-game .anagram-game__progress::before {
+  content: "⭐";
+  margin-right: var(--dibie-space-1);
 }
