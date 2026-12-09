@@ -9,8 +9,8 @@
 .mystery-games__btn {
   min-height: 48px;
   padding: 8px;
-  border: 2px solid #ddd;
-  background: white;
+  border: 2px solid var(--dibie-border);
+  background: var(--dibie-surface);
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
@@ -19,31 +19,31 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: #333;
+  color: var(--dibie-text);
 }
 
 .mystery-games__btn.active {
   border-color: var(--dibie-primary);
   background-color: var(--dibie-primary);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .mystery-games__btn:disabled {
   opacity: 0.6;
   cursor: default;
-  background: #f5f5f5;
+  background: var(--dibie-surface-muted);
 }
 
 .mystery-games__soon {
   font-size: 0.75rem;
   font-weight: normal;
-  color: #8a4b00;
+  color: var(--dibie-warning-text);
 }
 
 .mystery-demo {
   font-size: 0.85rem;
-  color: #6d4c00;
-  background: #fff8e1;
+  color: var(--dibie-warning-text);
+  background: var(--dibie-warning-light);
   border-radius: 6px;
   padding: 8px;
   margin-bottom: 8px;
@@ -67,8 +67,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: #ffe082;
-  color: #4a3a00;
+  background: var(--dibie-warning);
+  color: var(--dibie-text);
   font-weight: bold;
   font-size: 1.1rem;
   overflow-wrap: anywhere;
@@ -80,7 +80,7 @@
 
 .mystery-elements__item--hidden {
   background: rgba(255, 255, 255, 0.35);
-  color: white;
+  color: var(--dibie-text-on-brand);
 }
 
 .mystery-won {
@@ -93,11 +93,11 @@
 }
 
 .mystery-final__hint {
-  background: #fff8e1;
+  background: var(--dibie-warning-light);
   border-radius: 6px;
   padding: 8px;
   margin-bottom: 12px;
-  color: #4a3a00;
+  color: var(--dibie-warning-text);
   overflow-wrap: anywhere;
 }
 
@@ -118,24 +118,24 @@
   padding: 8px;
   border: 2px solid var(--dibie-primary);
   border-radius: 8px;
-  background: white;
-  color: #333;
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
   font-weight: bold;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
 .mystery-options__btn--out {
-  border-color: #ddd;
-  color: #999;
+  border-color: var(--dibie-border);
+  color: var(--dibie-text-muted);
   text-decoration: line-through;
   cursor: default;
 }
 
 .mystery-options__btn--right {
-  background: #c8f2d0;
-  border-color: #4caf50;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  border-color: var(--dibie-success);
+  color: var(--dibie-success-text);
 }
 
 .mystery-options__btn:disabled { opacity: 1; }
@@ -146,13 +146,13 @@
 
 .mystery-victory__solution {
   font-size: 1.2rem;
-  color: #333;
+  color: var(--dibie-text);
   overflow-wrap: anywhere;
 }
 
 .mystery-stars {
   font-size: 2.5rem;
-  color: #ff9800;
+  color: var(--dibie-warning);
   margin: 8px 0 0;
   letter-spacing: 4px;
 }
@@ -180,7 +180,7 @@
 .mystery-skills ul {
   margin: 0;
   padding-left: 18px;
-  color: #444;
+  color: var(--dibie-text);
 }
 
 /* Jeu 5, message codé : lignes de la clé, message en nombres, une case sous
@@ -230,19 +230,19 @@
   text-transform: uppercase;
   font-size: 1.4rem;
   font-weight: bold;
-  color: #333;
-  background: white;
+  color: var(--dibie-text);
+  background: var(--dibie-surface);
 }
 
 .mystery-code__input:focus {
-  outline: 3px solid #ffb300;
+  outline: 3px solid var(--dibie-focus-ring);
   outline-offset: 1px;
 }
 
 .mystery-code__box--revealed .mystery-code__input {
-  background: #fff8e1;
-  border-color: #ffb300;
-  color: #4a3a00;
+  background: var(--dibie-warning-light);
+  border-color: var(--dibie-warning);
+  color: var(--dibie-warning-text);
 }
 
 /* Jeux 2 et 3 (lot 3) : syllabe gagnée signalée dans le mot trouvé (I11),
@@ -251,22 +251,22 @@
 .mystery-syllables {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #444;
+  color: var(--dibie-text);
   letter-spacing: 1px;
   overflow-wrap: anywhere;
 }
 
 .mystery-syllables__cut {
-  color: #999;
+  color: var(--dibie-text-muted);
   margin: 0 2px;
 }
 
 .mystery-syllables__won {
-  background: #ffe082;
-  color: #4a3a00;
+  background: var(--dibie-warning);
+  color: var(--dibie-text);
   border-radius: 6px;
   padding: 0 4px;
-  outline: 2px solid #ffb300;
+  outline: 2px solid var(--dibie-focus-ring);
 }
 
 .mystery-given {
@@ -312,8 +312,8 @@
 
 .mystery-labels__slot {
   border: 2px solid var(--dibie-primary);
-  background: white;
-  color: #333;
+  background: var(--dibie-surface);
+  color: var(--dibie-text);
 }
 
 .mystery-labels__slot--empty {
@@ -323,36 +323,36 @@
 }
 
 .mystery-labels__slot--found {
-  background: #c8f2d0;
-  border-color: #4caf50;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  border-color: var(--dibie-success);
+  color: var(--dibie-success-text);
 }
 
 .mystery-labels__slot:disabled { opacity: 1; }
 
 .mystery-labels__label {
-  border: 2px solid #ffb300;
-  background: #ffe082;
-  color: #4a3a00;
+  border: 2px solid var(--dibie-warning);
+  background: var(--dibie-warning);
+  color: var(--dibie-text);
 }
 
 .mystery-labels__label--used {
   background: rgba(255, 255, 255, 0.35);
-  border-color: #ddd;
+  border-color: var(--dibie-border);
   cursor: default;
 }
 
 .mystery-labels__point {
   font-size: 1.6rem;
   font-weight: bold;
-  color: #333;
+  color: var(--dibie-text);
 }
 
 /* Jeu 6 « Grande énigme » (lot 3, partie 2) : consigne, carnet d'indices,
    réponse tapée. CHOIX PROVISOIRE, à valider par un enseignant. */
 .mystery-elements__item--clue {
-  background: #e8f5e9;
-  color: #1b5e20;
+  background: var(--dibie-success-light);
+  color: var(--dibie-success-text);
 }
 
 .mystery-riddle__prompt {
@@ -365,11 +365,11 @@
 }
 
 .mystery-notebook {
-  background: #e8f5e9;
+  background: var(--dibie-success-light);
   border-radius: 6px;
   padding: 8px;
   margin: 12px 0;
-  color: #1b3a1f;
+  color: var(--dibie-success-text);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -418,5 +418,11 @@
 }
 
 .mystery-riddle__input:read-only {
-  background: #f5f5f5;
+  background: var(--dibie-surface-muted);
+}
+
+/* Pastille de progression : l'étoile est décorative, hors du texte lu par les tests */
+:where(.an-screen).mystery-game .anagram-game__progress::before {
+  content: "⭐";
+  margin-right: var(--dibie-space-1);
 }
